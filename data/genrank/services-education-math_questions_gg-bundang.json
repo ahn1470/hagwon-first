@@ -1,0 +1,58 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": null,
+  "measured_at": null,
+  "generated_at": "2027-01-01T14:00:38.372Z"
+ },
+ "category": {
+  "key": "services-education-math",
+  "name_ko": "수학학원",
+  "name_en": "Math Academies",
+  "name_ja": "数学塾",
+  "level": 3,
+  "geo_mode": null,
+  "priority": null,
+  "t": "organization"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "86c7d577-a018-44e0-9aa5-d96331ba0b26",
+   "slug": "services-education-math--gg-bundang",
+   "text": "분당 수학학원 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "region_id": "34ceabd7-566b-4845-98b6-f81a75fc72da",
+   "status": "active",
+   "retired_at": null,
+   "replaced_by": null,
+   "rank": {
+    "score": 88.46,
+    "search_component": 88.46,
+    "estimate_component": null,
+    "basis": "search_only",
+    "computed_at": "2026-12-09T05:02:46.076+00:00"
+   },
+   "signals": {
+    "naver_pc": 9,
+    "naver_mobile": null,
+    "google": null,
+    "fetched_at": "2026-10-20"
+   },
+   "estimates": [],
+   "first_measured_week": "2026-10-25",
+   "weeks_measured": 10,
+   "gate": {
+    "published": true,
+    "entities": 56,
+    "models_agreeing": 4,
+    "weeks": 4
+   }
+  }
+ ]
+}

@@ -1,0 +1,2024 @@
+{
+ "datasets": {
+  "seoul_gangnam1": {
+   "rows": 42493,
+   "distinct_names": 1278,
+   "distinct_name_addr": 1278,
+   "blank": {
+    "minutes": 1206,
+    "tuition": 71,
+    "period": 6
+   },
+   "hourly_computable_rows": 41241,
+   "hourly_computable_pct": 97.1,
+   "hourly_won_median": 16744,
+   "hourly_won_p10": 16744,
+   "hourly_won_p90": 16667,
+   "monthly_won_median": 320000,
+   "by_sheet": {
+    "강남구1": 42493
+   },
+   "as_of": "2026-01-01",
+   "source": "seoul_gangnam1_20260101.xls"
+  },
+  "seoul_gangnam2": {
+   "rows": 20500,
+   "distinct_names": 1292,
+   "distinct_name_addr": 1293,
+   "blank": {
+    "minutes": 82,
+    "tuition": 7,
+    "period": 1
+   },
+   "hourly_computable_rows": 20414,
+   "hourly_computable_pct": 99.6,
+   "hourly_won_median": 16071,
+   "hourly_won_p10": 12245,
+   "hourly_won_p90": 27000,
+   "monthly_won_median": 353256,
+   "by_sheet": {
+    "강남구2": 20500
+   },
+   "as_of": "2026-01-01",
+   "source": "seoul_gangnam2_20260101.xls"
+  },
+  "seoul_seocho": {
+   "rows": 34595,
+   "distinct_names": 1198,
+   "distinct_name_addr": 1198,
+   "blank": {
+    "minutes": 638,
+    "tuition": 10,
+    "period": 1
+   },
+   "hourly_computable_rows": 33952,
+   "hourly_computable_pct": 98.1,
+   "hourly_won_median": 15625,
+   "hourly_won_p10": 8833,
+   "hourly_won_p90": 10510,
+   "monthly_won_median": 260000,
+   "by_sheet": {
+    "서초구": 34595
+   },
+   "as_of": "2026-01-01",
+   "source": "seoul_seocho_20260101.xls"
+  },
+  "seoul_gyoseupso_gangnam": {
+   "rows": 30447,
+   "distinct_names": 5674,
+   "distinct_name_addr": 5970,
+   "blank": {
+    "tuition": 60,
+    "minutes": 21
+   },
+   "hourly_computable_rows": 30385,
+   "hourly_computable_pct": 99.8,
+   "hourly_won_median": 11529,
+   "hourly_won_p10": 7143,
+   "hourly_won_p90": 9524,
+   "monthly_won_median": null,
+   "by_sheet": {
+    "강서구, 양천구": 8535,
+    "영등포구, 구로구, 금천구": 4849,
+    "동작구, 관악구": 3953,
+    "강남구, 서초구": 6714,
+    "강동구, 송파구": 6396
+   },
+   "as_of": "2026-01-01",
+   "source": "seoul_gyoseupso_gangnam_20260101.xls"
+  },
+  "gyeonggi": {
+   "rows": 321296,
+   "distinct_names": 24814,
+   "distinct_name_addr": 27442,
+   "blank": {
+    "tuition": 2047,
+    "minutes": 2576,
+    "period": 221
+   },
+   "hourly_computable_rows": 317703,
+   "hourly_computable_pct": 98.9,
+   "hourly_won_median": 11765,
+   "hourly_won_p10": 12000,
+   "hourly_won_p90": 11429,
+   "monthly_won_median": 220000,
+   "by_sheet": {
+    "수원": 31917,
+    "성남": 32935,
+    "안양": 19853,
+    "과천": 7361,
+    "부천": 17112,
+    "광명": 6933,
+    "안산": 10618,
+    "평택": 11308,
+    "군포": 5782,
+    "의왕": 2963,
+    "여주": 926,
+    "화성오산": 23451,
+    "화성센터": 5853,
+    "광주": 5167,
+    "하남": 7239,
+    "양평": 760,
+    "이천": 3887,
+    "용인": 23717,
+    "안성": 2623,
+    "김포": 14545,
+    "시흥": 11675,
+    "의정부": 8527,
+    "동두천": 992,
+    "양주": 5389,
+    "고양": 25384,
+    "남양주": 16175,
+    "구리": 5032,
+    "파주": 11267,
+    "연천": 218,
+    "포천": 1349,
+    "가평": 338
+   },
+   "as_of": "2026-09-30",
+   "source": "gyeonggi_hagwon_20260930.xlsx"
+  },
+  "jeju": {
+   "rows": 13607,
+   "distinct_names": 1303,
+   "distinct_name_addr": 1308,
+   "blank": {
+    "minutes": 809,
+    "tuition": 64
+   },
+   "hourly_computable_rows": 12773,
+   "hourly_computable_pct": 93.9,
+   "hourly_won_median": 8370,
+   "hourly_won_p10": 9917,
+   "hourly_won_p90": 8250,
+   "monthly_won_median": 216000,
+   "by_sheet": {
+    "csv": 13607
+   },
+   "as_of": "2026-10-20",
+   "source": "jeju_hagwon_20261020.csv"
+  },
+  "gyeongbuk": {
+   "rows": 31574,
+   "distinct_names": 3749,
+   "distinct_name_addr": 3935,
+   "blank": {
+    "tuition": 31574,
+    "minutes": 31574,
+    "period": 31574
+   },
+   "hourly_computable_rows": 24584,
+   "hourly_computable_pct": 77.9,
+   "hourly_won_median": 9524,
+   "hourly_won_p10": 9600,
+   "hourly_won_p90": 6444,
+   "monthly_won_median": null,
+   "by_sheet": {
+    "csv": 31574
+   },
+   "as_of": "2025-09-17",
+   "source": "gyeongbuk_hagwon_20250917.csv"
+  },
+  "jeonbuk": {
+   "rows": 36257,
+   "distinct_names": 3504,
+   "distinct_name_addr": 3631,
+   "blank": {
+    "minutes": 98,
+    "tuition": 51
+   },
+   "hourly_computable_rows": 36124,
+   "hourly_computable_pct": 99.6,
+   "hourly_won_median": 10179,
+   "hourly_won_p10": 10476,
+   "hourly_won_p90": 7667,
+   "monthly_won_median": 200000,
+   "by_sheet": {
+    "csv": 36257
+   },
+   "as_of": "2026-06-30",
+   "source": "jeonbuk_hagwon_20260630.csv"
+  },
+  "busan": {
+   "rows": 81511,
+   "distinct_names": 8025,
+   "distinct_name_addr": 8592,
+   "blank": {
+    "period": 81511,
+    "minutes": 163,
+    "tuition": 115
+   },
+   "hourly_computable_rows": 81320,
+   "hourly_computable_pct": 99.8,
+   "hourly_won_median": 10204,
+   "hourly_won_p10": 15345,
+   "hourly_won_p90": 11000,
+   "monthly_won_median": null,
+   "by_sheet": {
+    "csv": 81511
+   },
+   "as_of": "2026-06-15",
+   "source": "busan_hagwon_20260615.csv"
+  }
+ },
+ "name_shapes": {
+  "seoul_gangnam1": {
+   "names": 1278,
+   "with_parentheses_pct": 11.3,
+   "with_corp_marker_pct": 0.5,
+   "with_branch_tail_pct": 0.0,
+   "core_collisions": 1
+  },
+  "seoul_seocho": {
+   "names": 1198,
+   "with_parentheses_pct": 10.4,
+   "with_corp_marker_pct": 0.5,
+   "with_branch_tail_pct": 0.0,
+   "core_collisions": 0
+  },
+  "gyeonggi": {
+   "names": 24814,
+   "with_parentheses_pct": 4.2,
+   "with_corp_marker_pct": 0.1,
+   "with_branch_tail_pct": 0.2,
+   "core_collisions": 140
+  }
+ },
+ "findings": {
+  "gangnam_보습_rows": 40667,
+  "gangnam_보습_hourly_median": 16667,
+  "gangnam_보습_monthly_median": 300000,
+  "gyeonggi_보습_rows": 199353,
+  "gyeonggi_보습_hourly_median": 11628,
+  "gyeonggi_보습_monthly_median": 230000,
+  "ai_recommended_matched_hourly_median": 16471,
+  "gangnam_rows_per_academy_median": 9,
+  "gangnam_rows_per_academy_max": 2594,
+  "responses_with_amount": 1,
+  "responses_total": 6,
+  "high_confidence_matches(exact+core+branch)": 46
+ },
+ "genrank": {
+  "question": {
+   "id": "5890a15e-732e-4db2-b916-314ebf3d1fc0",
+   "slug": "services-education-math--seoul-gangnam",
+   "text": "강남 수학학원 추천해 줘",
+   "status": "active",
+   "replaced_by": null,
+   "region_id": "befffe4d-52bd-4197-83cc-1cb24b6e9884",
+   "intent": "best",
+   "topic": null,
+   "categories": [
+    "services-education-math"
+   ]
+  },
+  "week_start": "2026-12-27",
+  "methodology_version": "7.3",
+  "models": [
+   "Claude Haiku 5.5",
+   "Gemini 3.5 Flash-Lite",
+   "GPT-6 Luna",
+   "Google AI Overviews",
+   "Naver AI Tab",
+   "Naver AI Briefing"
+  ],
+  "n_responses": 6,
+  "n_entities_all": 73,
+  "n_entities_in_responses": 36,
+  "entity_names_all": [
+   "키멤버스(KeyMembers)학원",
+   "시대인재",
+   "강남대성학원",
+   "매그너스학원",
+   "더프라임수학학원",
+   "라포에듀",
+   "패스트캠퍼스강남학원",
+   "클라디학원 대치본관",
+   "대치동고등수학학원",
+   "23학원",
+   "비엠아이 수학학원",
+   "미래탐구",
+   "프리미어학원",
+   "생각하는수학학원",
+   "이관우 수학연구소",
+   "짱솔",
+   "잠룡승천수학학원",
+   "가인아카데미학원",
+   "깊은생각",
+   "그리핀수학",
+   "황소수학",
+   "김현정수학학원",
+   "두각",
+   "상승수학학원",
+   "최상위권수학학원",
+   "하이원학원",
+   "해법수학해법영어학원",
+   "세정학원",
+   "러셀대치학원",
+   "짱솔학원",
+   "뿌리깊은수학학원",
+   "다원영재학원",
+   "이루리 수학관",
+   "금비수학",
+   "수학전문 더원학원",
+   "대치 M&M 엠앤엠수학학원",
+   "로드맵학원",
+   "청담에이프릴어학원",
+   "생각하는황소 대치본원",
+   "세이노학원 본점",
+   "시대인재앤(N)관학원",
+   "한수위수학교습소",
+   "에스에이(SA)쎈학원",
+   "대치파인만학원 초등영재관 중등의대관",
+   "자곡동 수서정상어학원",
+   "엠솔",
+   "필즈더클래식",
+   "준토에듀수학학원",
+   "황수비수학학원 대치점",
+   "영재관",
+   "이루리학원",
+   "대치명인학원",
+   "CMS에듀",
+   "짱솔학원 대치본점",
+   "주연학원 2관학원",
+   "블루스카이",
+   "올바른수학학원",
+   "모노스학원",
+   "대찬학원",
+   "세이노학원 대치",
+   "자곡래미안해법수학교습소",
+   "다원교육",
+   "더킹고등수학전문학원",
+   "시대인재 고등수학스쿨",
+   "탑티어학원 대치 본관",
+   "대치탑수학",
+   "수이학원",
+   "시대인재서바이벌관학원",
+   "시대인재수학관학원",
+   "델탑수학",
+   "메이드학원",
+   "생각하는 황소",
+   "대치해법학원"
+  ],
+  "entity_names_in_responses": [
+   "시대인재",
+   "23학원",
+   "세정학원",
+   "러셀대치학원",
+   "다원영재학원",
+   "생각하는수학학원",
+   "강남대성학원",
+   "키멤버스(KeyMembers)학원",
+   "패스트캠퍼스강남학원",
+   "최상위권수학학원",
+   "뿌리깊은수학학원",
+   "김현정수학학원",
+   "두각",
+   "깊은생각",
+   "미래탐구",
+   "황소수학",
+   "클라디학원 대치본관",
+   "수학전문 더원학원",
+   "매그너스학원",
+   "대치 M&M 엠앤엠수학학원",
+   "짱솔",
+   "그리핀수학",
+   "이루리 수학관",
+   "금비수학",
+   "상승수학학원",
+   "프리미어학원",
+   "하이원학원",
+   "잠룡승천수학학원",
+   "가인아카데미학원",
+   "짱솔학원",
+   "더프라임수학학원",
+   "비엠아이 수학학원",
+   "해법수학해법영어학원",
+   "이관우 수학연구소",
+   "대치동고등수학학원",
+   "라포에듀"
+  ],
+  "mentions_4w_top": [
+   {
+    "name": "시대인재",
+    "mentions_4w": 8,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "미래탐구",
+    "mentions_4w": 6,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "잠룡승천수학학원",
+    "mentions_4w": 6,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "깊은생각",
+    "mentions_4w": 6,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "더프라임수학학원",
+    "mentions_4w": 5,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "클라디학원 대치본관",
+    "mentions_4w": 5,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "준토에듀수학학원",
+    "mentions_4w": 5,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "강남대성학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "두각",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "상승수학학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "세정학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "러셀대치학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "다원영재학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "수학전문 더원학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   },
+   {
+    "name": "메이드학원",
+    "mentions_4w": 4,
+    "trials_4w": 24,
+    "models_named": 6
+   }
+  ],
+  "response_cost_mentions": [
+   {
+    "model_id": "anthropic/claude-haiku-5.5",
+    "status": "ok",
+    "chars": 1471,
+    "response_entities": 12,
+    "citations": 8,
+    "cost_word": false,
+    "amount_hits": []
+   },
+   {
+    "model_id": "google/gemini-3.5-flash-lite",
+    "status": "ok",
+    "chars": 1233,
+    "response_entities": 9,
+    "citations": 4,
+    "cost_word": false,
+    "amount_hits": []
+   },
+   {
+    "model_id": "openai/gpt-6-luna",
+    "status": "ok",
+    "chars": 1183,
+    "response_entities": 5,
+    "citations": 5,
+    "cost_word": true,
+    "amount_hits": []
+   },
+   {
+    "model_id": "serpapi/google-ai-overview",
+    "status": "ok",
+    "chars": 1955,
+    "response_entities": 11,
+    "citations": 1,
+    "cost_word": true,
+    "amount_hits": []
+   },
+   {
+    "model_id": "serpapi/naver-ai-mode",
+    "status": "ok",
+    "chars": 2288,
+    "response_entities": 5,
+    "citations": 9,
+    "cost_word": true,
+    "amount_hits": [
+     "60만 원"
+    ]
+   },
+   {
+    "model_id": "serpapi/naver-ai-overview",
+    "status": "ok",
+    "chars": 793,
+    "response_entities": 1,
+    "citations": 4,
+    "cost_word": true,
+    "amount_hits": []
+   }
+  ],
+  "responses_with_amount": 1,
+  "responses_with_cost_word": 4
+ },
+ "matching": {
+  "n_entities": 73,
+  "matched": 64,
+  "matched_pct": 87.7,
+  "n_entities_in_responses": 36,
+  "matched_in_responses": 30,
+  "matched_in_responses_pct": 83.3,
+  "tiers": {
+   "none": 9,
+   "core": 10,
+   "exact": 31,
+   "prefix": 13,
+   "branch": 5,
+   "partial": 2,
+   "loose": 3
+  },
+  "ambiguous": 5,
+  "details": [
+   {
+    "name": "키멤버스(KeyMembers)학원",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "시대인재",
+    "in_response": true,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|시대인재학원|서울특별시 강남구 도곡로 460, 1층일부 3층 4층 6층(대치동)",
+     "name": "시대인재학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 57,
+    "top_academy_hourly_median": 24546,
+    "top_academy_tuition_median": 100000,
+    "candidates": [
+     "시대인재학원",
+     "시대인재2관2학원",
+     "시대인재2관학원",
+     "시대인재3관학원"
+    ]
+   },
+   {
+    "name": "강남대성학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|강남대성학원|서울특별시 강남구 테헤란로4길 39, , 1층 일부,2~4층 (역삼동, 강남대성빌딩)",
+     "name": "강남대성학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 35,
+    "top_academy_hourly_median": 17857,
+    "top_academy_tuition_median": 280000,
+    "candidates": [
+     "강남대성학원",
+     "강남대성SII S관퀀텀라이브러리독서실",
+     "강남대성SII두각본관퀀텀라이브러리독서실",
+     "강남대성두원퀀텀라이브러리독서실"
+    ]
+   },
+   {
+    "name": "매그너스학원",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|매그너스수학학원|서울특별시 강남구 남부순환로 2911-1, , 2층 일부 (대치동)",
+     "name": "매그너스수학학원",
+     "sgg": "강남구",
+     "score": 86,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 33,
+    "top_academy_hourly_median": 16604,
+    "top_academy_tuition_median": 400000,
+    "candidates": [
+     "매그너스수학학원"
+    ]
+   },
+   {
+    "name": "더프라임수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|더프라임수학학원|서울특별시 강남구 도곡로 521, , 301호,302호,303호 (대치동)",
+     "name": "더프라임수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 44,
+    "top_academy_hourly_median": 16000,
+    "top_academy_tuition_median": 179850,
+    "candidates": [
+     "더프라임수학학원"
+    ]
+   },
+   {
+    "name": "라포에듀",
+    "in_response": true,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|라포에듀학원|서울특별시 강남구 역삼로 443, , 2층 (대치동)",
+     "name": "라포에듀학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 7,
+    "top_academy_hourly_median": 83333,
+    "top_academy_tuition_median": 500000,
+    "candidates": [
+     "라포에듀학원"
+    ]
+   },
+   {
+    "name": "패스트캠퍼스강남학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|패스트캠퍼스강남학원|서울특별시 강남구 강남대로 364, , 10층 및 11층 (역삼동, 미왕빌딩)",
+     "name": "패스트캠퍼스강남학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 657,
+    "top_academy_hourly_median": 27000,
+    "top_academy_tuition_median": 1000000,
+    "candidates": [
+     "패스트캠퍼스강남학원"
+    ]
+   },
+   {
+    "name": "클라디학원 대치본관",
+    "in_response": true,
+    "tier": "branch",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|클라디학원|서울특별시 강남구 도곡로77길 14, , 4층, 5층 일부 (대치동, 양지빌딩)",
+     "name": "클라디학원",
+     "sgg": "강남구",
+     "score": 90,
+     "why": "지점 표기 제거 후 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 54,
+    "top_academy_hourly_median": 15625,
+    "top_academy_tuition_median": 142125,
+    "candidates": [
+     "클라디학원"
+    ]
+   },
+   {
+    "name": "대치동고등수학학원",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "23학원",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "비엠아이 수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|비엠아이(BMI-Butterfly Math Institute)수학학원|서울특별시 강남구 남부순환로 2936, , 406호 (대치동,대치동 507 제2종근린생활시설)",
+     "name": "비엠아이(BMI-Butterfly Math Institute)수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 8,
+    "top_academy_hourly_median": 16750,
+    "top_academy_tuition_median": 339000,
+    "candidates": [
+     "비엠아이(BMI-Butterfly Math Institute)수학학원"
+    ]
+   },
+   {
+    "name": "미래탐구",
+    "in_response": true,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|미래탐구학원|서울특별시 강남구 도곡로63길 12, 403-1호, 404호, 405호(대치동)",
+     "name": "미래탐구학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 24,
+    "top_academy_hourly_median": 18723,
+    "top_academy_tuition_median": 264400,
+    "candidates": [
+     "미래탐구학원",
+     "미래탐구고등학원",
+     "미래탐구논증과추론학원",
+     "미래탐구단우학원"
+    ]
+   },
+   {
+    "name": "프리미어학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|프리미어학원|서울특별시 강남구 남부순환로 2935, , 대치프라자6층 (대치동)",
+     "name": "프리미어학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 17,
+    "top_academy_hourly_median": 17250,
+    "top_academy_tuition_median": 216000,
+    "candidates": [
+     "프리미어학원",
+     "프리미어소마학원"
+    ]
+   },
+   {
+    "name": "생각하는수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|생각하는수학학원|서울특별시 강남구 역삼로 461, , 2층(대치동)",
+     "name": "생각하는수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 8,
+    "top_academy_hourly_median": 16094,
+    "top_academy_tuition_median": 640000,
+    "candidates": [
+     "생각하는수학학원"
+    ]
+   },
+   {
+    "name": "이관우 수학연구소",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "짱솔",
+    "in_response": true,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|짱솔학원|서울특별시 강남구 남부순환로 2935, , 4층 (대치동, 대치 프라자)",
+     "name": "짱솔학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 9,
+    "top_academy_hourly_median": 18000,
+    "top_academy_tuition_median": 288000,
+    "candidates": [
+     "짱솔학원",
+     "압구정짱솔학원"
+    ]
+   },
+   {
+    "name": "잠룡승천수학학원",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|잠룡승천학원|서울특별시 강남구 남부순환로 2941, , 대치프라자 605,606호 (대치동)",
+     "name": "잠룡승천학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 12,
+    "top_academy_hourly_median": 15625,
+    "top_academy_tuition_median": 615000,
+    "candidates": [
+     "잠룡승천학원"
+    ]
+   },
+   {
+    "name": "가인아카데미학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|가인아카데미학원|서울특별시 강남구 역삼로 536, , 2층 (대치동)",
+     "name": "가인아카데미학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 38,
+    "top_academy_hourly_median": 16000,
+    "top_academy_tuition_median": 179850,
+    "candidates": [
+     "가인아카데미학원"
+    ]
+   },
+   {
+    "name": "깊은생각",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": true,
+    "top": {
+     "uid": "학원|강남구|깊은생각256학원|서울특별시 강남구 도곡로 501, , 6층 (대치동,SM TOWER)",
+     "name": "깊은생각256학원",
+     "sgg": "강남구",
+     "score": 86,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 10,
+    "top_academy_hourly_median": 16000,
+    "top_academy_tuition_median": 583200,
+    "candidates": [
+     "깊은생각256학원",
+     "깊은생각김성호수학학원",
+     "깊은생각로두스학원",
+     "깊은생각상담센터학원"
+    ]
+   },
+   {
+    "name": "그리핀수학",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|그리핀수학보습학원|서울특별시 강남구 남부순환로 2936, , 507호 (대치동, 대치동 507 제2종근린생활시설)",
+     "name": "그리핀수학보습학원",
+     "sgg": "강남구",
+     "score": 86,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 23,
+    "top_academy_hourly_median": 17500,
+    "top_academy_tuition_median": 480000,
+    "candidates": [
+     "그리핀수학보습학원"
+    ]
+   },
+   {
+    "name": "황소수학",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "김현정수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|김현정수학학원|서울특별시 강남구 삼성로 225, , 304,305,306호 (대치동)",
+     "name": "김현정수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 4,
+    "top_academy_rows": 9,
+    "top_academy_hourly_median": 12667,
+    "top_academy_tuition_median": 630000,
+    "candidates": [
+     "김현정수학학원",
+     "김현정수학개념학원",
+     "김현정수학플러스학원",
+     "정수학학원"
+    ]
+   },
+   {
+    "name": "두각",
+    "in_response": true,
+    "tier": "branch",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|두각본관학원|서울특별시 강남구 도곡로77길 3, 1층 일부, 2층, 3층(대치동)",
+     "name": "두각본관학원",
+     "sgg": "강남구",
+     "score": 90,
+     "why": "지점 표기 제거 후 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 51,
+    "top_academy_hourly_median": 24514,
+    "top_academy_tuition_median": 200000,
+    "candidates": [
+     "두각본관학원"
+    ]
+   },
+   {
+    "name": "상승수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|상승수학학원|서울특별시 강남구 역삼로 423, , 7층 전체 (대치동, 화남빌딩)",
+     "name": "상승수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 11,
+    "top_academy_hourly_median": 15476,
+    "top_academy_tuition_median": 375000,
+    "candidates": [
+     "상승수학학원"
+    ]
+   },
+   {
+    "name": "최상위권수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|최상위권수학학원|서울특별시 강남구 선릉로 225, , 301호 (도곡동)",
+     "name": "최상위권수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 3,
+    "top_academy_rows": 28,
+    "top_academy_hourly_median": 17229,
+    "top_academy_tuition_median": 650000,
+    "candidates": [
+     "최상위권수학학원",
+     "최상위학원",
+     "상위권수학학원"
+    ]
+   },
+   {
+    "name": "하이원학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|하이원학원|서울특별시 강남구 남부순환로 2941, , 405호,406호 (대치동)",
+     "name": "하이원학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 20,
+    "top_academy_hourly_median": 16458,
+    "top_academy_tuition_median": 253125,
+    "candidates": [
+     "하이원학원"
+    ]
+   },
+   {
+    "name": "해법수학해법영어학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|해법수학해법영어학원|서울특별시 강남구 개포로22길 84, , 3층 (개포동)",
+     "name": "해법수학해법영어학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 5,
+    "top_academy_rows": 14,
+    "top_academy_hourly_median": 12381,
+    "top_academy_tuition_median": 260000,
+    "candidates": [
+     "해법수학해법영어학원",
+     "대치해법수학학원",
+     "도곡해법수학교습소",
+     "역삼해법수학학원"
+    ]
+   },
+   {
+    "name": "세정학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|세정학원|서울특별시 강남구 삼성로 306, , 3층(대치동)",
+     "name": "세정학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 82,
+    "top_academy_hourly_median": 20833,
+    "top_academy_tuition_median": 260000,
+    "candidates": [
+     "세정학원"
+    ]
+   },
+   {
+    "name": "러셀대치학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|러셀대치학원|서울특별시 강남구 남부순환로 2942, , 2층 전체, 601-1호, 701-2호  (대치동, 풍림프라자)",
+     "name": "러셀대치학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 2594,
+    "top_academy_hourly_median": 22500,
+    "top_academy_tuition_median": 144950,
+    "candidates": [
+     "러셀대치학원",
+     "러셀대치2관학원"
+    ]
+   },
+   {
+    "name": "짱솔학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|짱솔학원|서울특별시 강남구 남부순환로 2935, , 4층 (대치동, 대치 프라자)",
+     "name": "짱솔학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 9,
+    "top_academy_hourly_median": 18000,
+    "top_academy_tuition_median": 288000,
+    "candidates": [
+     "짱솔학원",
+     "압구정짱솔학원"
+    ]
+   },
+   {
+    "name": "뿌리깊은수학학원",
+    "in_response": true,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|뿌리깊은수학학원|서울특별시 강남구 선릉로 225, , 401호,407-1호 (도곡동,도곡렉슬상가)",
+     "name": "뿌리깊은수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 5,
+    "top_academy_hourly_median": 15714,
+    "top_academy_tuition_median": 450000,
+    "candidates": [
+     "뿌리깊은수학학원"
+    ]
+   },
+   {
+    "name": "다원영재학원",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": true,
+    "top": {
+     "uid": "학원|강남구|대치다원영재4관학원|서울특별시 강남구 삼성로 343, 1층 101호, 4층(대치동)",
+     "name": "대치다원영재4관학원",
+     "sgg": "강남구",
+     "score": 80,
+     "why": "지역명 뗀 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 42,
+    "top_academy_hourly_median": 15556,
+    "top_academy_tuition_median": 200000,
+    "candidates": [
+     "대치다원영재4관학원",
+     "대치다원영재5관학원"
+    ]
+   },
+   {
+    "name": "이루리 수학관",
+    "in_response": true,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|이루리학원|서울특별시 강남구 도곡로 440,   청운빌딩 4층일부 (대치동)",
+     "name": "이루리학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 13,
+    "top_academy_hourly_median": 15152,
+    "top_academy_tuition_median": 350000,
+    "candidates": [
+     "이루리학원"
+    ]
+   },
+   {
+    "name": "금비수학",
+    "in_response": true,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|금비수학학원|서울특별시 강남구 선릉로62길 13, , 3층(대치동)",
+     "name": "금비수학학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 14,
+    "top_academy_hourly_median": 16500,
+    "top_academy_tuition_median": 481250,
+    "candidates": [
+     "금비수학학원"
+    ]
+   },
+   {
+    "name": "수학전문 더원학원",
+    "in_response": true,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "대치 M&M 엠앤엠수학학원",
+    "in_response": true,
+    "tier": "partial",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|엠앤엠수학학원|서울특별시 강남구 도곡로 521, , 201호 (대치동)",
+     "name": "엠앤엠수학학원",
+     "sgg": "강남구",
+     "score": 70,
+     "why": "지역명 뗀 이름 부분 포함"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 16,
+    "top_academy_hourly_median": 15901,
+    "top_academy_tuition_median": 370000,
+    "candidates": [
+     "엠앤엠수학학원"
+    ]
+   },
+   {
+    "name": "로드맵학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|로드맵학원|서울특별시 강남구 선릉로 225, , 408호 일부, 508호(도곡동)",
+     "name": "로드맵학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 8,
+    "top_academy_hourly_median": 14062,
+    "top_academy_tuition_median": 150000,
+    "candidates": [
+     "로드맵학원",
+     "로드맵어학원"
+    ]
+   },
+   {
+    "name": "청담에이프릴어학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|청담에이프릴어학원|서울특별시 강남구 삼성로119길 14, , 2층,3층 (삼성동, 주호빌딩)",
+     "name": "청담에이프릴어학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 3,
+    "top_academy_rows": 31,
+    "top_academy_hourly_median": 15790,
+    "top_academy_tuition_median": 300000,
+    "candidates": [
+     "청담에이프릴어학원",
+     "대치에이프릴어학원",
+     "세곡에이프릴어학원"
+    ]
+   },
+   {
+    "name": "생각하는황소 대치본원",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|생각하는황소학원|서울특별시 강남구 영동대로 302, , 6층(대치동)",
+     "name": "생각하는황소학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 3,
+    "top_academy_hourly_median": 16484,
+    "top_academy_tuition_median": 450000,
+    "candidates": [
+     "생각하는황소학원"
+    ]
+   },
+   {
+    "name": "세이노학원 본점",
+    "in_response": false,
+    "tier": "loose",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|대치세이노학원|서울특별시 강남구 삼성로57길 31, 2층(대치동)",
+     "name": "대치세이노학원",
+     "sgg": "강남구",
+     "score": 88,
+     "why": "지역명·지점 제거 후 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 31,
+    "top_academy_hourly_median": 15000,
+    "top_academy_tuition_median": 340000,
+    "candidates": [
+     "대치세이노학원",
+     "대치세이노대치역점학원"
+    ]
+   },
+   {
+    "name": "시대인재앤(N)관학원",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|시대인재학원|서울특별시 강남구 도곡로 460, 1층일부 3층 4층 6층(대치동)",
+     "name": "시대인재학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 57,
+    "top_academy_hourly_median": 24546,
+    "top_academy_tuition_median": 100000,
+    "candidates": [
+     "시대인재학원"
+    ]
+   },
+   {
+    "name": "한수위수학교습소",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "교습소|강남구|한수위수학교습소|서울특별시 강남구 압구정로29길 68, , 204호 일부 (압구정동)",
+     "name": "한수위수학교습소",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 6,
+    "top_academy_hourly_median": 15193,
+    "top_academy_tuition_median": 460000,
+    "candidates": [
+     "한수위수학교습소"
+    ]
+   },
+   {
+    "name": "에스에이(SA)쎈학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|에스에이(SA)쎈학원|서울특별시 강남구 영동대로112길 5, , 201호 및 202호 (삼성동, 대광빌딩)",
+     "name": "에스에이(SA)쎈학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 12,
+    "top_academy_hourly_median": 16786,
+    "top_academy_tuition_median": 217000,
+    "candidates": [
+     "에스에이(SA)쎈학원"
+    ]
+   },
+   {
+    "name": "대치파인만학원 초등영재관 중등의대관",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|대치파인만학원|서울특별시 강남구 남부순환로 3032, , 305호,312호,313호,314호 (대치동)",
+     "name": "대치파인만학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 20,
+    "top_academy_hourly_median": 15625,
+    "top_academy_tuition_median": 350000,
+    "candidates": [
+     "대치파인만학원"
+    ]
+   },
+   {
+    "name": "자곡동 수서정상어학원",
+    "in_response": false,
+    "tier": "partial",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|수서정상어학원|서울특별시 강남구 밤고개로 219, , 2층 205호~209호 (자곡동, 강남블루지움)",
+     "name": "수서정상어학원",
+     "sgg": "강남구",
+     "score": 74,
+     "why": "핵심 이름 부분 포함"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 14,
+    "top_academy_hourly_median": 13571,
+    "top_academy_tuition_median": 285000,
+    "candidates": [
+     "수서정상어학원"
+    ]
+   },
+   {
+    "name": "엠솔",
+    "in_response": false,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "필즈더클래식",
+    "in_response": false,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|필즈더클래식학원|서울특별시 강남구 도곡로99길 16, , 2층 전체 (대치동)",
+     "name": "필즈더클래식학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 3,
+    "top_academy_rows": 13,
+    "top_academy_hourly_median": 18182,
+    "top_academy_tuition_median": 330000,
+    "candidates": [
+     "필즈더클래식학원",
+     "필즈더클래식2관학원",
+     "필즈더클래식압구정센터학원"
+    ]
+   },
+   {
+    "name": "준토에듀수학학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|준토에듀수학학원|서울특별시 강남구 선릉로64길 15, , 4층 전체 (대치동)",
+     "name": "준토에듀수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 15,
+    "top_academy_hourly_median": 14881,
+    "top_academy_tuition_median": 600000,
+    "candidates": [
+     "준토에듀수학학원"
+    ]
+   },
+   {
+    "name": "황수비수학학원 대치점",
+    "in_response": false,
+    "tier": "branch",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|황수비수학학원|서울특별시 강남구 삼성로71길 25, , 3층 (대치동)",
+     "name": "황수비수학학원",
+     "sgg": "강남구",
+     "score": 90,
+     "why": "지점 표기 제거 후 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 32,
+    "top_academy_hourly_median": 18118,
+    "top_academy_tuition_median": 326160,
+    "candidates": [
+     "황수비수학학원"
+    ]
+   },
+   {
+    "name": "영재관",
+    "in_response": false,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "이루리학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|이루리학원|서울특별시 강남구 도곡로 440,   청운빌딩 4층일부 (대치동)",
+     "name": "이루리학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 4,
+    "top_academy_rows": 13,
+    "top_academy_hourly_median": 15152,
+    "top_academy_tuition_median": 350000,
+    "candidates": [
+     "이루리학원",
+     "이루리2관학원",
+     "이루리3관학원",
+     "이루리4관학원"
+    ]
+   },
+   {
+    "name": "대치명인학원",
+    "in_response": false,
+    "tier": "loose",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|명인학원|서울특별시 강남구 도곡로 408, , 207호~211호 (대치동,디마크 빌딩)",
+     "name": "명인학원",
+     "sgg": "강남구",
+     "score": 88,
+     "why": "지역명·지점 제거 후 일치"
+    },
+    "n_candidate_academies": 4,
+    "top_academy_rows": 107,
+    "top_academy_hourly_median": 23077,
+    "top_academy_tuition_median": 300000,
+    "candidates": [
+     "명인학원",
+     "대치명인스카이수학학원",
+     "명인2관학원",
+     "명인입시컨설팅학원"
+    ]
+   },
+   {
+    "name": "CMS에듀",
+    "in_response": false,
+    "tier": "none",
+    "ambiguous": false,
+    "top": null,
+    "n_candidate_academies": 0,
+    "top_academy_rows": 0,
+    "top_academy_hourly_median": null,
+    "top_academy_tuition_median": null,
+    "candidates": []
+   },
+   {
+    "name": "짱솔학원 대치본점",
+    "in_response": false,
+    "tier": "branch",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|짱솔학원|서울특별시 강남구 남부순환로 2935, , 4층 (대치동, 대치 프라자)",
+     "name": "짱솔학원",
+     "sgg": "강남구",
+     "score": 90,
+     "why": "지점 표기 제거 후 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 9,
+    "top_academy_hourly_median": 18000,
+    "top_academy_tuition_median": 288000,
+    "candidates": [
+     "짱솔학원",
+     "압구정짱솔학원"
+    ]
+   },
+   {
+    "name": "주연학원 2관학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|주연학원2관학원|서울특별시 강남구 역삼로64길 11, , 3층 (대치동)",
+     "name": "주연학원2관학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 4,
+    "top_academy_hourly_median": 15038,
+    "top_academy_tuition_median": 600000,
+    "candidates": [
+     "주연학원2관학원"
+    ]
+   },
+   {
+    "name": "블루스카이",
+    "in_response": false,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|블루스카이학원|서울특별시 강남구 역삼로 538, , 1층일부(101호), 2층~5층 (대치동, 블루스카이 보습학원)",
+     "name": "블루스카이학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 12,
+    "top_academy_hourly_median": 17460,
+    "top_academy_tuition_median": 610000,
+    "candidates": [
+     "블루스카이학원"
+    ]
+   },
+   {
+    "name": "올바른수학학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|올바른수학학원|서울특별시 강남구 자곡로 120, , 201호,202호 (자곡동, 세곡드림프라자)",
+     "name": "올바른수학학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 3,
+    "top_academy_rows": 3,
+    "top_academy_hourly_median": 12500,
+    "top_academy_tuition_median": 420000,
+    "candidates": [
+     "올바른수학학원",
+     "올바른수학과학전문학원",
+     "바른수학교습소"
+    ]
+   },
+   {
+    "name": "모노스학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|모노스학원|서울특별시 강남구 삼성로 331, , 3층전체 (대치동)",
+     "name": "모노스학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 49,
+    "top_academy_hourly_median": 13125,
+    "top_academy_tuition_median": 350000,
+    "candidates": [
+     "모노스학원"
+    ]
+   },
+   {
+    "name": "대찬학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|대찬학원|서울특별시 강남구 도곡로 432, 3층 일부(대치동)",
+     "name": "대찬학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 231,
+    "top_academy_hourly_median": 16800,
+    "top_academy_tuition_median": 80000,
+    "candidates": [
+     "대찬학원"
+    ]
+   },
+   {
+    "name": "세이노학원 대치",
+    "in_response": false,
+    "tier": "loose",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|대치세이노학원|서울특별시 강남구 삼성로57길 31, 2층(대치동)",
+     "name": "대치세이노학원",
+     "sgg": "강남구",
+     "score": 88,
+     "why": "지역명·지점 제거 후 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 31,
+    "top_academy_hourly_median": 15000,
+    "top_academy_tuition_median": 340000,
+    "candidates": [
+     "대치세이노학원",
+     "대치세이노대치역점학원"
+    ]
+   },
+   {
+    "name": "자곡래미안해법수학교습소",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "교습소|강남구|자곡래미안해법수학교습소|서울특별시 강남구 자곡로 101, , B104호 (자곡동)",
+     "name": "자곡래미안해법수학교습소",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 4,
+    "top_academy_hourly_median": 12646,
+    "top_academy_tuition_median": 275000,
+    "candidates": [
+     "자곡래미안해법수학교습소"
+    ]
+   },
+   {
+    "name": "다원교육",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": true,
+    "top": {
+     "uid": "학원|강남구|다원교육고등관학원|서울특별시 강남구 도곡로 501, , 203호, 204호 (대치동)",
+     "name": "다원교육고등관학원",
+     "sgg": "강남구",
+     "score": 86,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 5,
+    "top_academy_rows": 24,
+    "top_academy_hourly_median": 20171,
+    "top_academy_tuition_median": 117500,
+    "candidates": [
+     "다원교육고등관학원",
+     "다원교육고등학원",
+     "다원교육외고관학원",
+     "다원교육자사관학원"
+    ]
+   },
+   {
+    "name": "더킹고등수학전문학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|더킹고등수학전문학원|서울특별시 강남구 역삼로 415, , 2층일부 (대치동)",
+     "name": "더킹고등수학전문학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 45,
+    "top_academy_hourly_median": 16250,
+    "top_academy_tuition_median": 640000,
+    "candidates": [
+     "더킹고등수학전문학원"
+    ]
+   },
+   {
+    "name": "시대인재 고등수학스쿨",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|시대인재학원|서울특별시 강남구 도곡로 460, 1층일부 3층 4층 6층(대치동)",
+     "name": "시대인재학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 57,
+    "top_academy_hourly_median": 24546,
+    "top_academy_tuition_median": 100000,
+    "candidates": [
+     "시대인재학원"
+    ]
+   },
+   {
+    "name": "탑티어학원 대치 본관",
+    "in_response": false,
+    "tier": "branch",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|탑티어학원|서울특별시 강남구 남부순환로 2935, , 2층 전체(대치동)",
+     "name": "탑티어학원",
+     "sgg": "강남구",
+     "score": 90,
+     "why": "지점 표기 제거 후 일치"
+    },
+    "n_candidate_academies": 3,
+    "top_academy_rows": 9,
+    "top_academy_hourly_median": 17500,
+    "top_academy_tuition_median": 268000,
+    "candidates": [
+     "탑티어학원",
+     "탑티어아카데미어학원",
+     "탑티어중고등관학원"
+    ]
+   },
+   {
+    "name": "대치탑수학",
+    "in_response": false,
+    "tier": "core",
+    "ambiguous": true,
+    "top": {
+     "uid": "교습소|강남구|대치탑(TOP)수학교습소|서울특별시 강남구 자곡로11길 28, 204호(자곡동,LH수서2단지아파트상가동)",
+     "name": "대치탑(TOP)수학교습소",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 2,
+    "top_academy_hourly_median": 16800,
+    "top_academy_tuition_median": 352800,
+    "candidates": [
+     "대치탑(TOP)수학교습소",
+     "대치탑수학학원",
+     "개포하이탑수학교습소",
+     "국탑수학교습소"
+    ]
+   },
+   {
+    "name": "수이학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|수이학원|서울특별시 강남구 영동대로57길 16, , 2층 (대치동)",
+     "name": "수이학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 18,
+    "top_academy_hourly_median": 16136,
+    "top_academy_tuition_median": 475000,
+    "candidates": [
+     "수이학원"
+    ]
+   },
+   {
+    "name": "시대인재서바이벌관학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|시대인재서바이벌관학원|서울특별시 강남구 도곡로 510, , 2층 1호,2호(대치동)",
+     "name": "시대인재서바이벌관학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 2,
+    "top_academy_rows": 247,
+    "top_academy_hourly_median": 16800,
+    "top_academy_tuition_median": 80640,
+    "candidates": [
+     "시대인재서바이벌관학원",
+     "시대인재학원"
+    ]
+   },
+   {
+    "name": "시대인재수학관학원",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|시대인재학원|서울특별시 강남구 도곡로 460, 1층일부 3층 4층 6층(대치동)",
+     "name": "시대인재학원",
+     "sgg": "강남구",
+     "score": 82,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 1,
+    "top_academy_rows": 57,
+    "top_academy_hourly_median": 24546,
+    "top_academy_tuition_median": 100000,
+    "candidates": [
+     "시대인재학원"
+    ]
+   },
+   {
+    "name": "델탑수학",
+    "in_response": false,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|델탑수학학원|서울특별시 강남구 역삼로77길 2, , 4층 전체 (대치동)",
+     "name": "델탑수학학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 4,
+    "top_academy_rows": 26,
+    "top_academy_hourly_median": 16000,
+    "top_academy_tuition_median": 70000,
+    "candidates": [
+     "델탑수학학원",
+     "대치델탑수학학원",
+     "대치탑(TOP)수학교습소",
+     "대치탑수학학원"
+    ]
+   },
+   {
+    "name": "메이드학원",
+    "in_response": false,
+    "tier": "exact",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|메이드학원|서울특별시 강남구 삼성로57길 31, 3층(대치동)",
+     "name": "메이드학원",
+     "sgg": "강남구",
+     "score": 100,
+     "why": "정규화 이름 일치"
+    },
+    "n_candidate_academies": 5,
+    "top_academy_rows": 36,
+    "top_academy_hourly_median": 16134,
+    "top_academy_tuition_median": 430000,
+    "candidates": [
+     "메이드학원",
+     "메이드존독서실",
+     "대치메이드대치역점학원",
+     "대치메이드세이노압구정점학원"
+    ]
+   },
+   {
+    "name": "생각하는 황소",
+    "in_response": false,
+    "tier": "core",
+    "ambiguous": false,
+    "top": {
+     "uid": "학원|강남구|생각하는황소학원|서울특별시 강남구 영동대로 302, , 6층(대치동)",
+     "name": "생각하는황소학원",
+     "sgg": "강남구",
+     "score": 95,
+     "why": "핵심 이름 일치(업종어만 다름)"
+    },
+    "n_candidate_academies": 5,
+    "top_academy_rows": 3,
+    "top_academy_hourly_median": 16484,
+    "top_academy_tuition_median": 450000,
+    "candidates": [
+     "생각하는황소학원",
+     "생각하는황소3관학원",
+     "생각하는황소4관학원",
+     "생각하는황소5관학원"
+    ]
+   },
+   {
+    "name": "대치해법학원",
+    "in_response": false,
+    "tier": "prefix",
+    "ambiguous": true,
+    "top": {
+     "uid": "학원|강남구|대치해법수학학원|서울특별시 강남구 도곡로 447, 4층 일부(A호)(대치동)",
+     "name": "대치해법수학학원",
+     "sgg": "강남구",
+     "score": 86,
+     "why": "핵심 이름 앞부분 일치"
+    },
+    "n_candidate_academies": 8,
+    "top_academy_rows": 10,
+    "top_academy_hourly_median": 15845,
+    "top_academy_tuition_median": 435000,
+    "candidates": [
+     "대치해법수학학원",
+     "대치해법중국어교습소",
+     "도곡해법수학교습소",
+     "역삼해법수학학원"
+    ]
+   }
+  ]
+ }
+}

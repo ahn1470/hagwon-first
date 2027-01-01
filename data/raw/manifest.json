@@ -1,0 +1,83 @@
+{
+ "gyeonggi_hagwon_20260930.xlsx": {
+  "pk": "3044325",
+  "url": "https://www.data.go.kr/data/3044325/fileData.do",
+  "as_of": "2026-09-30",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 39442162,
+  "sha256": "93deaf37a811f82faf3cd6fd1d2d06c57ae0a0e35d69c5ce114cce86a8ffd4c1",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "jeju_hagwon_20261020.csv": {
+  "pk": "3044494",
+  "url": "https://www.data.go.kr/data/3044494/fileData.do",
+  "as_of": "2026-10-20",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 3336598,
+  "sha256": "833460d750c9192cc700d95603fe9c5acb3b44054a7c8e9049fed7413391968c",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "gyeongbuk_hagwon_20250917.csv": {
+  "pk": "15048352",
+  "url": "https://www.data.go.kr/data/15048352/fileData.do",
+  "as_of": "2025-09-17",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 6000437,
+  "sha256": "9a82918174f8e47a6361427df218858b1f9e1417b91ab03aa868903d130d8067",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "jeonbuk_hagwon_20260630.csv": {
+  "pk": "15053372",
+  "url": "https://www.data.go.kr/data/15053372/fileData.do",
+  "as_of": "2026-06-30",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 7872369,
+  "sha256": "5233fe96e3d5b08401e0b526b7ed80c4fcb906af9e85d70846884182885c4748",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "busan_hagwon_20260615.csv": {
+  "pk": "15015227",
+  "url": "https://www.data.go.kr/data/15015227/fileData.do",
+  "as_of": "2026-06-15",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 21510130,
+  "sha256": "b7e8390308f0c005eb8fbbef5ead50ffe84f892f5ed029b9dd826091324c2377",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "seoul_gangnam1_20260101.xls": {
+  "pk": "3044370",
+  "url": "https://buseo.sen.go.kr/buseo/bu14/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260130171732114&q_bbsSn=1328",
+  "as_of": "2026-01-01",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 10232320,
+  "sha256": "ab0c150e677e2fbee2a829291cda2c9ea72ad74d3495f099f4580089184a1848",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "seoul_gangnam2_20260101.xls": {
+  "pk": "3044370",
+  "url": "https://buseo.sen.go.kr/buseo/bu14/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260130171732114&q_bbsSn=1328",
+  "as_of": "2026-01-01",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 5159936,
+  "sha256": "1d690fb14484a82c29586dcd2ac2c4784494e939da3ff50804428002639d1609",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "seoul_seocho_20260101.xls": {
+  "pk": "3044370",
+  "url": "https://buseo.sen.go.kr/buseo/bu14/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260130171732114&q_bbsSn=1328",
+  "as_of": "2026-01-01",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 8602624,
+  "sha256": "6c16052c7930fff5ab1f79806f65b668a3cc0850bf0b80a9ddddb2a81563d457",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ },
+ "seoul_gyoseupso_gangnam_20260101.xls": {
+  "pk": "3044370",
+  "url": "https://buseo.sen.go.kr/buseo/bu14/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260130173553025&q_bbsSn=1328",
+  "as_of": "2026-01-01",
+  "license": "이용허락범위 제한 없음",
+  "bytes": 7761408,
+  "sha256": "c300cce939467d025eb6c7bb2fcad5290e45166d81b143cc4f52dd6da36fa23f",
+  "downloaded_at": "2027-01-01T13:33Z (KST 22:33)"
+ }
+}

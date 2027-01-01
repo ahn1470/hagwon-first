@@ -1,0 +1,58 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": null,
+  "measured_at": null,
+  "generated_at": "2027-01-01T14:00:36.240Z"
+ },
+ "category": {
+  "key": "services-education-math",
+  "name_ko": "수학학원",
+  "name_en": "Math Academies",
+  "name_ja": "数学塾",
+  "level": 3,
+  "geo_mode": null,
+  "priority": null,
+  "t": "organization"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "59c5122e-9f58-4d81-9e8f-50954e70cb10",
+   "slug": "services-education-math--seoul-seocho",
+   "text": "서초 수학학원 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "region_id": "e6521077-541d-4c05-985e-d0b6d1344fde",
+   "status": "active",
+   "retired_at": null,
+   "replaced_by": null,
+   "rank": {
+    "score": 9.62,
+    "search_component": 9.62,
+    "estimate_component": null,
+    "basis": "search_only",
+    "computed_at": "2026-12-09T05:02:46.076+00:00"
+   },
+   "signals": {
+    "naver_pc": 1,
+    "naver_mobile": null,
+    "google": null,
+    "fetched_at": "2026-10-20"
+   },
+   "estimates": [],
+   "first_measured_week": "2026-10-25",
+   "weeks_measured": 10,
+   "gate": {
+    "published": true,
+    "entities": 72,
+    "models_agreeing": 4,
+    "weeks": 4
+   }
+  }
+ ]
+}

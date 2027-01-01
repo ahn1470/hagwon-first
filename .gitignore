@@ -1,0 +1,18 @@
+# 원본 공시 파일(105MB) — fetch_sample.py 로 다시 받는다. manifest.json 만 커밋한다.
+data/raw/*
+!data/raw/manifest.json
+!data/raw/portal_metadata_20270101.json
+
+# 비밀·키 (절대 커밋 금지)
+.env
+.env.*
+*.key
+*.pem
+secrets/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# GitHub App 연동은 workflows 파일 push 권한이 없어 주간 워크플로 파일은 로컬에만 보관
+.github/workflows/

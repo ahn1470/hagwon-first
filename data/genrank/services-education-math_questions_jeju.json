@@ -1,0 +1,58 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": null,
+  "measured_at": null,
+  "generated_at": "2027-01-01T14:00:41.611Z"
+ },
+ "category": {
+  "key": "services-education-math",
+  "name_ko": "수학학원",
+  "name_en": "Math Academies",
+  "name_ja": "数学塾",
+  "level": 3,
+  "geo_mode": null,
+  "priority": null,
+  "t": "organization"
+ },
+ "total": 1,
+ "questions": [
+  {
+   "id": "7208be9d-719e-4856-a9b9-7d2075311dbc",
+   "slug": "services-education-math--jeju",
+   "text": "제주 수학학원 추천해 줘",
+   "intent": "best",
+   "topic": null,
+   "region_id": "9ad6a937-1cb7-4729-9928-f4fc240be536",
+   "status": "active",
+   "retired_at": null,
+   "replaced_by": null,
+   "rank": {
+    "score": 19.23,
+    "search_component": 19.23,
+    "estimate_component": null,
+    "basis": "search_only",
+    "computed_at": "2026-12-09T05:02:46.076+00:00"
+   },
+   "signals": {
+    "naver_pc": 1,
+    "naver_mobile": null,
+    "google": null,
+    "fetched_at": "2026-10-21"
+   },
+   "estimates": [],
+   "first_measured_week": "2026-10-25",
+   "weeks_measured": 10,
+   "gate": {
+    "published": true,
+    "entities": 79,
+    "models_agreeing": 4,
+    "weeks": 4
+   }
+  }
+ ]
+}

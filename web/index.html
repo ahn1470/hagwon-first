@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터</title>
+  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳. 시도교육청 공시 교습비를 학원별 영수증으로 확인하고 2~3곳을 비교해 인쇄합니다. 출처: GenRank.com">
+  <meta name="theme-color" content="#FBF9F4">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터">
+  <meta property="og:description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳. 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 출처: GenRank.com">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{ogImage}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{canonical}}">
+  <script type="application/ld+json">{{jsonLd}}</script>
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로</a>
+
+  <div class="app">
+    <div class="column">
+      <header class="masthead">
+        <span class="wordmark">학원비 먼저</span>
+        <span class="masthead-meta">GenRank 개발·영상 공모전 2027</span>
+      </header>
+
+      <main id="main">
+        <p class="caption top-caption">{{t.week}} 주 측정 · 출처: GenRank.com · 시도교육청 교습비 공시</p>
+        <h1>AI가 추천한 학원,<br>상담 전에 수강료부터</h1>
+        <p class="lede">AI에게 “○○동 수학 학원”을 물어본 날 밤, 내일 전화하기 전에 보는 공시 영수증입니다. AI는 학원 이름은 잘 알려 주지만 학원비는 거의 말하지 않습니다.</p>
+
+        <section class="hero-ledger" aria-label="전체 실측 수치">
+          <p class="ledger-kicker">{{t.regions}}개 지역 · AI 6개 모델 · 질문 {{t.regions}}개</p>
+          <p class="ledger-big">AI 6개 모델이 추천한 학원 이름 <span class="num">{{t.entities}}개</span> 중,<br>학원비 금액을 말해 준 곳은 <mark class="hl num">{{t.entities_with_amount}}곳</mark></p>
+          <div class="ledger-line"><span>답변 {{t.responses}}편 중 학원별 금액을 말한 답</span><span class="num">{{t.responses_with_academy_amount}}편 <small>(지역 중간값만 {{t.responses_with_region_amount}}편 별도)</small></span></div>
+          <div class="ledger-line"><span>공시에서 찾은 추천 이름</span><span class="num">{{t.matched}}개 → 서로 다른 공시 학원 {{t.matched_distinct}}곳</span></div>
+          <div class="ledger-line"><span>행 기준: 공시 일치 / 확인 필요 / 공시 미확인</span><span class="num">{{t.confirmed}} / {{t.check}} / {{t.unmatched}}</span></div>
+          <p class="caption">금액을 말한 학원은 답변에서 학원 이름과 금액(원)이 같은 문단에 나온 곳입니다. 지역 전체 중간값처럼 특정 학원에 붙지 않은 금액은 따로 셌습니다. 공시에서 찾은 이름 {{t.matched}}개 중 같은 공시 학원에 여러 이름이 붙은 행(중복)은 ‘서로 다른 공시 학원’ 수에서 한 번만 셉니다. 출처: GenRank.com · {{t.week}} 주</p>
+        </section>
+
+        <section id="state-screen" class="state-screen" hidden aria-live="polite"></section>
+
+        <section class="controls" id="controls" aria-label="지역과 학원 고르기">
+          <div class="pick-row">
+            <div class="field">
+              <label class="field-label" for="region-select">지역</label>
+              <select id="region-select" class="select">{{regionOptions}}</select>
+            </div>
+            <div class="search-row">
+              <label class="sr-only" for="q">학원명 검색</label>
+              <input id="q" class="input" type="search" inputmode="search" autocomplete="off" placeholder="학원명 검색 (예: 시대인재)">
+            </div>
+          </div>
+
+          <section id="region-summary" class="region-summary" aria-live="polite" aria-label="선택한 지역 실측"></section>
+
+          <div class="filter-row">
+            <div class="tabs" id="filter-tabs" role="group" aria-label="매칭 상태 필터"></div>
+            <label class="sort-field" for="sort-select">
+              <span class="sr-only">정렬</span>
+              <select id="sort-select" class="select select-small">
+                <option value="mentions">4주 언급 많은 순</option>
+                <option value="hourly-asc">시간당 단가 낮은 순</option>
+                <option value="hourly-desc">시간당 단가 높은 순</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="list-count caption" id="list-count" aria-live="polite"></p>
+          <p class="honesty">AI 언급 수는 추천 빈도이며, 학원 품질·순위가 아닙니다.</p>
+
+          <div id="visited-wrap" class="visited-wrap" hidden></div>
+
+          <ol id="list" class="receipt-list"></ol>
+          <div class="more-wrap">
+            <button id="more-btn" class="btn btn-secondary" type="button" hidden>더 보기</button>
+          </div>
+          <p class="caption list-foot" id="list-foot">출처: GenRank.com · 2026-12-27 주. 정렬은 비용·언급 횟수 기준이며 품질 순위가 아닙니다. 공시에 없음 ≠ 나쁨: 신규 개원·이름 차이·교습소 파일 누락으로 찾지 못할 수 있습니다.</p>
+        </section>
+
+        <section id="contrast-mobile" class="contrast-wrap mobile-only" aria-label="AI가 말한 금액과 공시 금액 대조"></section>
+
+        <section id="method" class="method" aria-labelledby="method-title">
+          <h2 id="method-title">어떻게 만들었나</h2>
+
+          <p class="method-lede">GenRank.com이 AI 6개 모델에 “지역 수학학원 추천해 줘”를 묻고 받은 답변의 추천 학원 목록·답변 원문을, 시도교육청이 공시한 학원·교습소 교습비 파일과 이름으로 맞췄습니다. 서버·계정·결제·광고는 없고, 모든 데이터는 빌드 타임에 정적 HTML·JSON으로 구워 넣습니다.</p>
+
+          <h3>데이터 출처</h3>
+          <ul class="plain-list">
+            <li><b>GenRank.com</b> — 수학학원 카테고리 지역 질문 6개, AI 6개 모델 답변, 추천 학원, 4주 언급. 측정 주 <span class="num">2026-12-27</span> · 방법론 v7.3. <a href="https://www.genrank.com/ko-kr/c/services-education-math" target="_blank" rel="noopener">GenRank.com 수학학원 카테고리</a></li>
+            <li><b>시도교육청 교습비 공시</b> — 학원의 설립·운영 및 과외교습에 관한 법률 제15조의5에 따른 공시 파일(서울특별시교육청·경기도교육청·제주특별자치도교육청·부산광역시교육청). 공시 기준일은 지역마다 다릅니다(아래 표).</li>
+          </ul>
+
+          <h3>지역별 공시 기준일과 실측</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">지역</th><th scope="col">추천</th><th scope="col">공시 일치</th><th scope="col">확인 필요</th><th scope="col">미확인</th><th scope="col">서로 다른 학원</th><th scope="col">공시 기준일</th></tr>
+              </thead>
+              <tbody>{{regionTable}}</tbody>
+            </table>
+          </div>
+          <p class="caption">추천 = GenRank 답변에 나온 추천 학원 이름 수. 공시 일치 = 이름이 확실히 맞고 같은 지역에 같은 브랜드 형제 학원이 여럿이지 않은 곳. 확인 필요 = 이름 일부 일치·동명 후보 여러 곳·브랜드 단독 추천(같은 브랜드 N곳 중 대표). 미확인 = 공시 파일에서 못 찾음. 서로 다른 학원 = 같은 공시 학원에 여러 AI 이름이 붙은 중복 행을 하나로 묶은 수.</p>
+
+          <h3>이름 맞추기와 한계</h3>
+          <ul class="plain-list">
+            <li>공시 학원명에서 법인 표기((주)·㈜), 괄호 부가어, 지점 표기(대치본관·분당점), 끝에 붙은 지역명을 차례로 떼어 비교합니다. 괄호 안 지점명(<b>신제주학원·분당수내분원·정자캠퍼스</b> 등)은 버리지 않고 지점 토큰으로 후보를 고르는 데 씁니다.</li>
+            <li>업종(학원 ↔ 교습소)이 다르면 ‘핵심 이름만 같은’ 후보는 확정 매칭하지 않습니다. 점수가 같은 공시 학원이 여러 곳이면 하나를 고르지 않고 후보를 모두 보여 줍니다. “확인 필요”로 표시된 곳은 상담 전에 공시 학원명과 주소를 꼭 확인하세요.</li>
+            <li><b>브랜드 이름만 추천된 경우</b>(시대인재·미래탐구·두각·세정학원 등) 같은 지역에 같은 브랜드 학원이 여럿이면 ‘같은 브랜드 N곳 중 대표’로 표시합니다. 대표 1곳의 금액은 그 지점의 공시 금액이지 브랜드 전체의 금액이 아닙니다.</li>
+            <li>AI가 말한 학원 이름은 짧은 브랜드명인 경우가 많아 공시명과 다를 수 있고, 신규 개원·이름 변경 학원은 공시에 없을 수 있습니다. <b>공시에 없음이 나쁨을 뜻하지 않습니다.</b></li>
+            <li>공시 교습비는 공시된 과목(반)과 기간 기준입니다. 실제 상담에서는 할인·교재비·추가비가 다를 수 있습니다.</li>
+            <li>시간당 단가 = 교습비 ÷ (총교습시간(분) ÷ 60). 월 교습비 = 교습비 ÷ 교습기간(개월). <b>1개월 미만 과정(0개월 N일)은 N ÷ 30.4개월로 환산</b>합니다. 7일 미만 단기 특강·면접·진학상담 행은 월 중앙값에서 뺍니다. 공시 파일에 교습기간 항목이 없는 곳(서울 교습소·부산)은 “공시 파일에 교습기간 항목 없음”으로 표시하고, ‘28개월 0일’처럼 표기가 뒤바뀐 행은 월 환산에서 뺍니다.</li>
+            <li><b>시차</b>: AI 측정은 2026-12-27 주인데 공시는 서울 2026-01-01, 경기 2026-09-30, 제주 2026-10-20, 부산 2026-06-15 기준입니다. 서울 공시는 약 1년 전 자료입니다.</li>
+            <li><b>경상남도 제외</b>: 경상남도교육청 공시는 공공데이터포털 제4유형(상업적 이용 금지·변경 금지)이라 이 앱의 데이터에 넣지 않았습니다.</li>
+            <li><b>경기 교습소</b>: 경기도교육청은 학원 정보만 공공데이터포털에 올라와 있어 분당·수원 비교에는 교습소가 빠져 있습니다.</li>
+          </ul>
+
+          <h3>출처 표기</h3>
+          <ul class="plain-list">
+            <li>모든 GenRank 수치에는 측정 주(<span class="num">2026-12-27</span>)와 “출처: GenRank.com”을 붙였습니다. GenRank.com의 보증이나 순위를 뜻하지 않습니다.</li>
+            <li>공시 수치에는 기관명과 기준일을 붙였습니다. 원문 공시 파일 목록은 <a href="https://www.data.go.kr/" target="_blank" rel="noopener">공공데이터포털</a>에서 확인할 수 있습니다.</li>
+            <li>AI 도구 사용 범위: 코드 초안·데이터 정리·디자인 시스템 문서 작성은 채원 컴퍼니 사이버 오피스의 AI(안루루·클로드 등), 방향 결정·검수·공개 승인은 채원님. 글꼴은 Pretendard(OFL)입니다.</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>「학원비 먼저」 — AI가 추천한 학원, 상담 전에 수강료부터</p>
+        <p class="caption">출처: GenRank.com · 시도교육청 교습비 공시 · 측정 주 2026-12-27</p>
+        <p class="caption">공모전 출품용 MVP. 로그인·결제·광고가 없습니다.</p>
+      </footer>
+    </div>
+
+    <!-- 영수증 패널: 데스크톱에서는 우측 상시 패널, 모바일에서는 겹침 드로어 -->
+    <div id="drawer-layer" class="layer" hidden>
+      <div class="layer-backdrop" data-close="drawer"></div>
+      <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+        <div class="drawer-top">
+          <span class="drawer-kicker">학원비 먼저 · 영수증</span>
+          <button id="drawer-close" class="btn btn-text" type="button">닫기</button>
+        </div>
+        <div id="contrast-card" class="contrast-wrap desktop-only" aria-label="AI가 말한 금액과 공시 금액 대조"></div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 비교 영수증 바 -->
+  <div id="compare-bar" class="compare-bar" hidden>
+    <div class="compare-bar-inner">
+      <span class="compare-status"><b>비교 영수증</b> <span id="compare-count">0</span>곳 선택</span>
+      <button id="compare-clear" class="btn btn-text" type="button">선택 해제</button>
+      <button id="compare-open" class="btn btn-primary" type="button">비교 영수증 보기</button>
+    </div>
+  </div>
+
+  <!-- 상담 비교 영수증 -->
+  <div id="compare-layer" class="layer compare-layer" hidden>
+    <div class="layer-backdrop" data-close="compare"></div>
+    <section id="compare-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="compare-title">
+      <div id="compare-body"></div>
+    </section>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
