@@ -11,6 +11,7 @@
   const LS_MEMO = 'hagwon-first-memo-v1';
   const LS_VISITED = 'hagwon-first-visited-v1';
   const LS_WEEK = 'hagwon-first-week-v1';
+  const LS_SAVED = 'hagwon-first-saved-v1';
   const DESKTOP_MQ = '(min-width: 1024px)';
 
   const AMOUNT_SRC = '(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:억|만|천)\\s*)+(?:\\d[\\d,]*(?:\\.\\d+)?\\s*)?원|\\d[\\d,]*(?:\\.\\d+)?\\s*원';
@@ -42,7 +43,10 @@
     drawerLimit: COURSE_PAGE,
     compareOpen: false,
     stateMode: null,
-    isDesktop: false
+    isDesktop: false,
+    savedOpen: false,
+    _retry: null,
+    eventsBound: false
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -105,10 +109,191 @@
   async function loadRegion(slug) {
     if (state.regionCache[slug]) return state.regionCache[slug];
     const res = await fetch('data/region-' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('region ' + res.status);
-    const doc = await res.json();
+    if (!res.ok) throw new Error('region HTTP ' + res.status);
+    let doc;
+    try { doc = await res.json(); } catch (e) { throw new Error('region JSON 형식 오류'); }
+    if (!doc || !Array.isArray(doc.entities)) throw new Error('region 데이터 비어 있음');
     state.regionCache[slug] = doc;
     return doc;
+  }
+
+  // ── 상태 안내: 로딩 스켈레톤 · 실패 · 오프라인 ──────────────────
+  function skeletonHtml() {
+    let s = '';
+    for (let i = 0; i < 5; i++) {
+      s += '<li class="entry skeleton-entry" aria-hidden="true">' +
+        '<span class="sk sk-title"></span><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span><span class="sk sk-foot"></span>' +
+      '</li>';
+    }
+    return s;
+  }
+  function renderSkeleton() {
+    const listEl = $('#list');
+    if (!listEl) return;
+    listEl.setAttribute('aria-busy', 'true');
+    listEl.innerHTML = skeletonHtml();
+    const note = $('#load-note');
+    if (note) { note.hidden = false; note.className = 'load-note'; note.textContent = '공시 영수증을 불러오는 중…'; }
+    const lc = $('#list-count'); if (lc) lc.textContent = '불러오는 중…';
+    const more = $('#more-btn'); if (more) more.hidden = true;
+  }
+  function hideLoadNote() {
+    const note = $('#load-note');
+    if (note) { note.hidden = true; note.textContent = ''; }
+    const listEl = $('#list'); if (listEl) listEl.removeAttribute('aria-busy');
+  }
+  function renderLoadError(slug, err) {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const listEl = $('#list');
+    const note = $('#load-note'); if (note) note.hidden = true;
+    const lc = $('#list-count'); if (lc) lc.textContent = '불러오지 못했습니다';
+    const more = $('#more-btn'); if (more) more.hidden = true;
+    if (!listEl) return;
+    listEl.innerHTML =
+      '<li class="entry load-error" role="alert">' +
+        '<p class="load-error-title">' + (offline ? '오프라인 상태입니다 — 인터넷 연결을 확인해 주세요.' : '영수증 데이터를 불러오지 못했습니다.') + '</p>' +
+        '<p class="load-error-body">' + (offline
+          ? '인터넷에 연결되면 자동으로 다시 불러옵니다. 지금은 아래 정적 영수증 페이지에서 같은 공시 내용을 볼 수 있습니다.'
+          : '잠시 뒤 다시 시도해 주세요. 문제가 계속되면 새로고침하거나, 아래 정적 영수증 페이지에서 같은 공시 내용을 볼 수 있습니다.') + '</p>' +
+        '<div class="load-error-actions">' +
+          '<button type="button" class="btn btn-primary" data-retry="1">다시 시도</button>' +
+          '<a class="btn btn-secondary" href="r/' + esc(slug) + '/">지역 정적 페이지</a>' +
+          '<a class="btn btn-secondary" href="c/services-education-math/">전체 정적 목록</a>' +
+        '</div>' +
+        '<p class="caption">오류 내용: ' + esc(err && err.message ? err.message : '데이터 요청 실패') + ' · 출처: GenRank.com ' + esc(state.index ? state.index.week_start : '2026-12-27') + ' 주</p>' +
+      '</li>';
+    state._retry = function () { switchRegion(slug); };
+  }
+  function renderInitError() {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    state.stateMode = 'runtime-error';
+    const box = $('#state-screen');
+    const controls = $('#controls');
+    if (controls) controls.hidden = true;
+    if (!box) return;
+    box.innerHTML =
+      '<div class="state-box" role="alert">' +
+        '<p class="caption">오류 안내</p>' +
+        '<h2>' + (offline ? '오프라인 상태입니다.' : '데이터를 불러오지 못했습니다.') + '</h2>' +
+        '<p>' + (offline
+          ? '인터넷에 연결되면 자동으로 다시 불러옵니다. 연결 전에도 아래 정적 목록에서는 475개 학원 영수증을 볼 수 있습니다.'
+          : '잠시 뒤 다시 시도해 주세요. 계속되면 새로고침하거나 아래 정적 목록을 이용해 주세요.') + '</p>' +
+        '<div class="actions">' +
+          '<button type="button" class="btn btn-primary" data-init-retry="1">다시 시도</button>' +
+          '<a class="btn btn-secondary" href="c/services-education-math/">정적 학원 목록</a>' +
+        '</div>' +
+      '</div>';
+    box.hidden = false;
+  }
+
+  // ── 상담 견적 검증기 대상(공시 수치) ───────────────────────────
+  function quoteTargetFor(ent, ac) {
+    const doc = state.regionDoc;
+    const meta = regionMeta(state.regionSlug);
+    const b = doc.baseline || {};
+    let note = '';
+    if (!ac) note = '공시에서 학원을 찾지 못해 지역 보습 중앙값으로 대조합니다.';
+    else if (ent && ent.brand) note = '같은 브랜드 ' + ent.brand.siblings + '곳 중 대표 1곳의 공시 금액 기준입니다. 상담할 지점이 맞는지 확인하세요.';
+    else if (ent && ent.status === 'check') note = '이름 일부 일치·확인 필요 학원의 공시 금액 기준입니다.';
+    return {
+      name: ac ? ac.name : (ent ? ent.name : meta.name + ' 지역 보습'),
+      regionName: meta.name, authority: doc.disclosure.authority, asOf: doc.disclosure.as_of, week: doc.week_start,
+      monthlyMedian: ac ? ac.monthly_median : null,
+      monthlyN: ac ? ac.monthly_n : null,
+      monthlyBasis: ac && ac.monthly_median == null ? (ac.monthly_basis || '공시 파일에 교습기간 항목 없음') : null,
+      hourlyMedian: ac ? ac.hourly_median : null,
+      hourlyN: ac ? ac.hourly_n : null,
+      hourlyMin: ac ? ac.hourly_min : null,
+      hourlyMax: ac ? ac.hourly_max : null,
+      rowCount: ac ? ac.row_count : null,
+      extraRows: ac ? ac.extra_rows : null,
+      extraMax: ac ? ac.extra_max : null,
+      baselineMonthly: b.monthly_median != null ? b.monthly_median : null,
+      baselineMonthlyN: b.monthly_rows != null ? b.monthly_rows : null,
+      baselineHourly: b.hourly_median != null ? b.hourly_median : null,
+      baselineLabel: b.label || '지역 보습',
+      note: note
+    };
+  }
+
+  // ── 저장한 학원 (localStorage) ───────────────────────────────
+  function readSaved() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LS_SAVED) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function writeSaved(list) {
+    try { localStorage.setItem(LS_SAVED, JSON.stringify(list.slice(0, 40))); } catch (e) {}
+    updateSavedBadge();
+  }
+  function isSaved(region, id) {
+    return readSaved().some((x) => x.region === region && x.id === id);
+  }
+  function toggleSaved(ent) {
+    if (!ent) return false;
+    const region = state.regionSlug;
+    const list = readSaved();
+    const idx = list.findIndex((x) => x.region === region && x.id === ent.id);
+    if (idx >= 0) { list.splice(idx, 1); writeSaved(list); if (state.savedOpen) renderSaved(); return false; }
+    const ac = ent.academy;
+    list.unshift({ region: region, id: ent.id, name: ac ? ac.name : ent.name, ai: ent.name, ts: Date.now() });
+    writeSaved(list);
+    if (state.savedOpen) renderSaved();
+    return true;
+  }
+  function updateSavedBadge() {
+    const n = readSaved().length;
+    const el = $('#saved-count'); if (el) el.textContent = String(n);
+    const btn = $('#saved-open'); if (btn) btn.classList.toggle('has-items', n > 0);
+  }
+  function renderSaved() {
+    const body = $('#saved-body');
+    if (!body) return;
+    const list = readSaved();
+    let html = '<div class="sheet-head"><div>' +
+      '<p class="caption">다시 찾을 때 · 이 브라우저(localStorage)에만 저장 · 서버 없음</p>' +
+      '<h2 class="sheet-title" id="saved-title">저장한 학원 ' + list.length + '곳</h2>' +
+      '</div><button type="button" class="btn btn-text no-print" data-close="saved">닫기</button></div>';
+    if (!list.length) {
+      html += '<p class="saved-empty">아직 저장한 학원이 없습니다. 학원 영수증의 <b>저장하기</b> 버튼을 누르면 여기에 모입니다. 저장한 학원은 비교에 담거나, 비교 영수증으로 인쇄하거나, 공시 영수증 주소를 다시 열 수 있습니다.</p>';
+    } else {
+      html += '<ul class="saved-list">' + list.map((s) => {
+        const inRegion = s.region === state.regionSlug;
+        const inCompare = inRegion && state.compare.indexOf(s.id) >= 0;
+        const full = state.compare.length >= 3 && !inCompare;
+        return '<li class="saved-item" data-saved-key="' + esc(s.region + ':' + s.id) + '">' +
+          '<div class="saved-main"><b class="saved-name">' + esc(s.name) + '</b>' +
+            '<span class="caption">' + esc(regionShort(s.region)) + ' · AI 추천명 ' + esc(s.ai) + '</span></div>' +
+          '<div class="saved-actions">' +
+            '<button type="button" class="btn btn-secondary" data-saved-open-app="' + esc(s.region + ':' + s.id) + '">영수증 보기</button>' +
+            '<button type="button" class="btn btn-secondary" data-saved-compare="' + esc(s.region + ':' + s.id) + '"' + (full ? ' disabled' : '') + '>' + (inCompare ? '비교에서 빼기' : (full ? '비교 3곳 참' : '비교에 담기')) + '</button>' +
+            '<a class="btn btn-secondary" href="hakwon/' + esc(s.region) + '/' + esc(s.id) + '/">정적 영수증</a>' +
+            '<button type="button" class="btn btn-text" data-saved-remove="' + esc(s.region + ':' + s.id) + '">빼기</button>' +
+          '</div>' +
+        '</li>';
+      }).join('') + '</ul>';
+      html += '<p class="caption saved-foot">저장 목록은 이 브라우저에만 있습니다. 다른 기기·다른 브라우저에는 나타나지 않습니다.</p>';
+    }
+    body.innerHTML = html;
+  }
+  function openSaved() {
+    state.savedOpen = true;
+    renderSaved();
+    $('#saved-layer').hidden = false;
+    document.body.classList.add('locked');
+    const sheet = $('#saved-sheet'); if (sheet) sheet.scrollTop = 0;
+  }
+  function closeSaved() {
+    state.savedOpen = false;
+    $('#saved-layer').hidden = true;
+    if (!state.compareOpen && !(state.drawerId && !state.isDesktop)) document.body.classList.remove('locked');
+  }
+  function flashLoadNote(msg) {
+    const note = $('#load-note');
+    if (!note) return;
+    note.hidden = false; note.className = 'load-note load-note-ok'; note.textContent = msg;
+    setTimeout(function () { if (note.className.indexOf('load-note-ok') >= 0) { note.hidden = true; note.textContent = ''; } }, 2400);
   }
 
   // ── URL 상태 ────────────────────────────────────────────────
@@ -335,14 +520,32 @@
     '</li>';
   }
 
+  function resetConditions() {
+    state.query = '';
+    state.filter = 'all';
+    state.limit = PAGE_SIZE;
+    const q = $('#q');
+    if (q) { q.value = ''; try { q.focus(); } catch (e) {} }
+    renderFilters();
+    renderList();
+    updateUrl();
+  }
+
   function renderList() {
     if (!state.regionDoc) return;
     const list = visibleEntities();
     const shown = list.slice(0, state.limit);
     const listEl = $('#list');
+    listEl.removeAttribute('aria-busy');
 
     if (!list.length) {
-      listEl.innerHTML = '<li class="entry entry-empty"><p>조건에 맞는 학원이 없습니다. 검색어를 지우거나 다른 필터를 골라 보세요.</p></li>';
+      const q = state.query.trim();
+      const fname = { confirmed: '공시 일치', check: '확인 필요', unmatched: '공시 미확인' }[state.filter];
+      listEl.innerHTML = '<li class="entry entry-empty">' +
+        '<p class="empty-title">조건에 맞는 학원이 없습니다.</p>' +
+        '<p>' + (q ? '검색어 “<b>' + esc(q) + '</b>”' : '') + (q && fname ? ' 와(과) ' : '') + (fname ? '<b>' + fname + '</b> 필터' : '') + '에 맞는 학원이 없습니다. 검색어를 지우거나 다른 필터를 골라 보세요.</p>' +
+        '<button type="button" class="btn btn-secondary empty-reset" data-reset-conditions="1">조건 초기화</button>' +
+      '</li>';
     } else {
       listEl.innerHTML = shown.map(entryHtml).join('');
     }
@@ -700,6 +903,17 @@
         '</div>';
     }
 
+    // 상담 견적 즉석 검증기 — 이 학원 공시 기준 (정적 학원 페이지와 같은 위젯)
+    const qt = quoteTargetFor(ent, ac);
+    html +=
+      '<div class="section-rule quote-drawer no-print">' +
+        '<p class="section-title">상담 견적 즉석 검증기</p>' +
+        '<p class="section-note">전화·전단지에서 들은 월 금액을 넣으면 이 학원 공시와 대조해 <b>도장 판정</b>과 <b>확인 질문 3줄</b>을 만듭니다.</p>' +
+        '<div class="quote-widget" data-quote-widget data-target="' + esc(JSON.stringify(qt)) + '">' +
+          (window.HagwonQuote ? window.HagwonQuote.markup(qt) : '') +
+        '</div>' +
+      '</div>';
+
     // AI 모델별 언급
     html +=
       '<div class="section-rule">' +
@@ -738,11 +952,13 @@
       '</div>';
 
     // 동작 버튼
+    const savedNow = isSaved(state.regionSlug, ent.id);
     html +=
       '<div class="drawer-actions no-print">' +
         '<button type="button" class="btn ' + (checked ? 'btn-secondary' : 'btn-primary') + '" data-action="toggle-compare"' + (full ? ' disabled' : '') + '>' +
           (checked ? '비교에서 빼기' : (full ? '비교 3곳이 찼습니다' : '비교에 담기')) +
         '</button>' +
+        '<button type="button" class="btn btn-secondary' + (savedNow ? ' is-saved' : '') + '" data-action="save">' + (savedNow ? '저장됨 — 빼기' : '저장하기') + '</button>' +
         '<button type="button" class="btn btn-secondary" data-action="ics">상담 캘린더 (.ics)</button>' +
         '<button type="button" class="btn btn-secondary" data-action="share">링크 복사</button>' +
         '<a class="btn btn-secondary" href="' + esc(ent.url) + '" target="_blank" rel="noopener">GenRank 학원 원문</a>' +
@@ -760,6 +976,7 @@
     const bodyEl = $('#drawer-body');
     const scrollTop = keepScroll ? $('#drawer').scrollTop : 0;
     bodyEl.innerHTML = html;
+    if (window.HagwonQuote) window.HagwonQuote.enhance(bodyEl);
     if (keepScroll) $('#drawer').scrollTop = scrollTop;
   }
 
@@ -898,13 +1115,27 @@
   // ── 지역 전환 ────────────────────────────────────────────────
   async function switchRegion(slug, opts) {
     opts = opts || {};
-    let doc;
-    try {
-      doc = await loadRegion(slug);
-    } catch (err) {
-      renderStateScreen('error');
-      return;
+    state._retry = null;
+    let doc = state.regionCache[slug];
+    let slowTimer = null;
+    if (!doc) {
+      renderSkeleton();
+      slowTimer = setTimeout(function () {
+        const n = $('#load-note');
+        if (n && !n.hidden && n.className.indexOf('load-note-ok') < 0) {
+          n.textContent = '2초 넘게 걸리고 있어요. 공시 파일을 불러오는 중이니 잠시만 기다려 주세요. 계속 느리면 다시 시도해 주세요.';
+        }
+      }, 2000);
+      try {
+        doc = await loadRegion(slug);
+      } catch (err) {
+        clearTimeout(slowTimer);
+        renderLoadError(slug, err);
+        return;
+      }
+      clearTimeout(slowTimer);
     }
+    hideLoadNote();
     state.regionSlug = slug;
     state.regionDoc = doc;
     state.query = '';
@@ -1011,6 +1242,10 @@
     });
 
     $('#list').addEventListener('click', function (ev) {
+      const retry = ev.target.closest('[data-retry]');
+      if (retry) { if (state._retry) state._retry(); return; }
+      const reset = ev.target.closest('[data-reset-conditions]');
+      if (reset) { resetConditions(); return; }
       const open = ev.target.closest('[data-open]');
       if (open) { openDrawer(open.getAttribute('data-open'), { explicit: true }); }
     });
@@ -1089,6 +1324,11 @@
           const orig = act.textContent;
           act.textContent = '.ics 내려받음';
           setTimeout(function () { act.textContent = orig; }, 1800);
+        } else if (action === 'save' && ent) {
+          const nowSaved = toggleSaved(ent);
+          act.textContent = nowSaved ? '저장됨 — 빼기' : '저장하기';
+          act.classList.toggle('is-saved', nowSaved);
+          flashLoadNote(nowSaved ? '저장한 학원에 담았습니다. 첫 화면의 ‘저장한 학원’에서 다시 열 수 있습니다.' : '저장한 학원에서 뺐습니다.');
         } else if (action === 'share') {
           copyToClipboard(shareUrl(), act, '링크 복사됨');
         }
@@ -1130,11 +1370,90 @@
 
     $('#state-screen').addEventListener('click', function (ev) {
       const go = ev.target.closest('[data-goto-region]');
-      if (go) location.href = '?region=' + encodeURIComponent(go.getAttribute('data-goto-region'));
+      if (go) { location.href = '?region=' + encodeURIComponent(go.getAttribute('data-goto-region')); return; }
+      const initRetry = ev.target.closest('[data-init-retry]');
+      if (initRetry) {
+        const box = $('#state-screen');
+        if (box) box.hidden = true;
+        state.stateMode = null;
+        const controls = $('#controls'); if (controls) controls.hidden = false;
+        boot();
+      }
     });
+
+    // ── 다시 찾을 때 도구 바 ─────────────────────────────────
+    const savedOpenBtn = $('#saved-open');
+    if (savedOpenBtn) savedOpenBtn.addEventListener('click', openSaved);
+    const quoteJump = $('#quote-jump');
+    if (quoteJump) quoteJump.addEventListener('click', function () {
+      const sec = $('#quote-check');
+      if (!sec) return;
+      try { sec.scrollIntoView({ block: 'start' }); } catch (e) { sec.scrollIntoView(); }
+      const inp = sec.querySelector('[data-quote-amount]');
+      if (inp) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 60);
+    });
+
+    $('#saved-layer').addEventListener('click', function (ev) {
+      const t = ev.target;
+      if (t && t.getAttribute && t.getAttribute('data-close') === 'saved') { closeSaved(); return; }
+      const keyOf = function (attr) {
+        const b = t.closest ? t.closest('[' + attr + ']') : null;
+        if (!b) return null;
+        const v = b.getAttribute(attr);
+        const i = v.indexOf(':');
+        return { region: v.slice(0, i), id: v.slice(i + 1), el: b };
+      };
+      let k = keyOf('data-saved-remove');
+      if (k) {
+        writeSaved(readSaved().filter((x) => !(x.region === k.region && x.id === k.id)));
+        renderSaved(); if (state.drawerId) renderDrawer(true);
+        return;
+      }
+      k = keyOf('data-saved-open-app');
+      if (k) {
+        closeSaved();
+        if (state.compareOpen) closeCompare();
+        const go = function () { if (findEntity(k.id)) openDrawer(k.id, { explicit: true }); };
+        if (state.regionSlug !== k.region) switchRegion(k.region).then(go); else go();
+        return;
+      }
+      k = keyOf('data-saved-compare');
+      if (k) {
+        const inRegion = state.regionSlug === k.region;
+        const inCompare = inRegion && state.compare.indexOf(k.id) >= 0;
+        const go = function () {
+          if (!findEntity(k.id)) return;
+          toggleCompare(k.id, !inCompare);
+          renderSaved();
+          flashLoadNote(inCompare ? '비교에서 뺐습니다.' : '비교에 담았습니다. 아래 비교 영수증 바에서 2~3곳을 비교하세요.');
+        };
+        if (!inRegion) switchRegion(k.region).then(go); else go();
+      }
+    });
+
+    // ── 온라인/오프라인 안내 ─────────────────────────────────
+    const onNet = function () {
+      const off = typeof navigator !== 'undefined' && navigator.onLine === false;
+      const b = $('#offline-banner');
+      if (b) b.hidden = !off;
+      if (!off) {
+        if (state.stateMode === 'runtime-error') {
+          const box = $('#state-screen'); if (box) box.hidden = true;
+          state.stateMode = null;
+          const controls = $('#controls'); if (controls) controls.hidden = false;
+          boot();
+        } else if (state._retry && state.stateMode !== 'empty' && state.stateMode !== 'slow' && state.stateMode !== 'error') {
+          const r = state._retry; state._retry = null; r();
+        }
+      }
+    };
+    window.addEventListener('offline', onNet);
+    window.addEventListener('online', onNet);
+    onNet();
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
+        if (state.savedOpen) { closeSaved(); return; }
         if (state.compareOpen) { closeCompare(); return; }
         if (state.drawerId && !state.isDesktop) { closeDrawer(); return; }
       }
@@ -1157,10 +1476,86 @@
     }
   }
 
+  // ── 첫 화면 상담 견적 검증기: 지역·학원 선택 ─────────────────
+  function fillQuoteAcademies(slug, preferId) {
+    const sel = $('#quote-academy');
+    if (!sel) return;
+    const doc = state.regionCache[slug];
+    if (!doc) return;
+    const ents = doc.entities.slice().sort((a, b) => b.mentions4w - a.mentions4w || a.name.localeCompare(b.name, 'ko'));
+    const opts = ['<option value="__baseline__">' + esc(doc.baseline.label + ' (지역 보습 중앙값 · 학원 무관)') + '</option>'];
+    ents.forEach((e) => {
+      const ac = e.academy;
+      if (!ac) return;
+      const tag = e.brand ? ' · 같은 브랜드 ' + e.brand.siblings + '곳 중 대표' : (e.status === 'check' ? ' · 확인 필요' : '');
+      opts.push('<option value="' + esc(e.id) + '">' + esc(ac.name) + tag + '</option>');
+    });
+    sel.innerHTML = opts.join('');
+    if (preferId && Array.from(sel.options).some((o) => o.value === preferId)) sel.value = preferId;
+  }
+  function applyQuoteHomeTarget() {
+    const widget = $('#quote-home-widget');
+    if (!widget || !window.HagwonQuote) return;
+    const slug = $('#quote-region') ? $('#quote-region').value : state.regionSlug;
+    const doc = state.regionCache[slug];
+    if (!doc) return;
+    const prevRegion = state.regionSlug, prevDoc = state.regionDoc;
+    state.regionSlug = slug; state.regionDoc = doc;
+    const val = $('#quote-academy') ? $('#quote-academy').value : '__baseline__';
+    let target;
+    if (val === '__baseline__') {
+      const meta = regionMeta(slug);
+      const b = doc.baseline;
+      target = {
+        name: meta.name + ' 지역 보습 중앙값', regionName: meta.name, authority: doc.disclosure.authority,
+        asOf: doc.disclosure.as_of, week: doc.week_start, monthlyMedian: null, monthlyN: null, monthlyBasis: null,
+        hourlyMedian: null, hourlyN: null, hourlyMin: null, hourlyMax: null, rowCount: null, extraRows: null, extraMax: null,
+        baselineMonthly: b.monthly_median, baselineMonthlyN: b.monthly_rows, baselineHourly: b.hourly_median,
+        baselineLabel: b.label, note: '학교·학원을 고르지 않고 지역 전체 보습 과정 중앙값으로 대조합니다.'
+      };
+    } else {
+      const ent = doc.entities.find((e) => e.id === val);
+      target = quoteTargetFor(ent, ent ? ent.academy : null);
+    }
+    state.regionSlug = prevRegion; state.regionDoc = prevDoc;
+    window.HagwonQuote.setTarget(widget, target);
+  }
+  async function setupQuoteHome() {
+    const regionSel = $('#quote-region');
+    const acadSel = $('#quote-academy');
+    if (!regionSel || !acadSel || !state.index) return;
+    regionSel.innerHTML = state.index.regions.map((r) =>
+      '<option value="' + esc(r.slug) + '">' + esc(r.name) + '</option>'
+    ).join('');
+    const c = state.index.contrast;
+    const startSlug = c && regionMeta(c.region_slug) ? c.region_slug : DEFAULT_REGION;
+    regionSel.value = startSlug;
+    try {
+      await loadRegion(startSlug);
+      fillQuoteAcademies(startSlug, c && c.region_slug === startSlug ? c.entity_id : null);
+      applyQuoteHomeTarget();
+    } catch (e) { /* 지역 데이터 실패 시 정적 기본값 유지 */ }
+    const picker = $('#quote-home-picker');
+    if (picker) picker.hidden = false;
+    if (regionSel.getAttribute('data-bound') !== '1') {
+      regionSel.addEventListener('change', function () {
+        const slug = this.value;
+        loadRegion(slug).then(function () {
+          fillQuoteAcademies(slug, null);
+          applyQuoteHomeTarget();
+        }).catch(function () {
+          state._retry = null;
+          flashLoadNote('지역 데이터를 불러오지 못했습니다. 잠시 뒤 다시 선택해 주세요.');
+        });
+      });
+      acadSel.addEventListener('change', applyQuoteHomeTarget);
+      regionSel.setAttribute('data-bound', '1');
+      acadSel.setAttribute('data-bound', '1');
+    }
+  }
+
   // ── 시작 ────────────────────────────────────────────────────
-  async function init() {
-    state.isDesktop = window.matchMedia ? window.matchMedia(DESKTOP_MQ).matches : false;
-    bindEvents();
+  async function boot() {
     const params = new URLSearchParams(location.search);
     const stateMode = params.get('state');
     if (stateMode && ['empty', 'slow', 'error'].indexOf(stateMode) >= 0) {
@@ -1171,12 +1566,15 @@
     try {
       state.index = await loadIndex();
     } catch (err) {
-      renderStateScreen('error');
+      renderInitError();
       return;
     }
+    const box = $('#state-screen'); if (box) box.hidden = true;
+    const controls = $('#controls'); if (controls) controls.hidden = false;
     renderContrast();
     renderVisited();
     checkWeekBanner();
+    updateSavedBadge();
 
     const slug = params.get('region') && regionMeta(params.get('region')) ? params.get('region') : DEFAULT_REGION;
     await switchRegion(slug, { skipHistory: true });
@@ -1209,6 +1607,14 @@
         updateUrl();
       }
     }
+    if (window.HagwonQuote) window.HagwonQuote.enhance(document);
+    setupQuoteHome();
+  }
+
+  async function init() {
+    state.isDesktop = window.matchMedia ? window.matchMedia(DESKTOP_MQ).matches : false;
+    if (!state.eventsBound) { bindEvents(); state.eventsBound = true; }
+    await boot();
   }
 
   if (document.readyState === 'loading') {
