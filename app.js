@@ -1,0 +1,1219 @@
+'use strict';
+/* 「학원비 먼저」 v2 — 정적 웹앱 (외부 라이브러리 없음, API 키 없음)
+   데이터: data/index.json, data/region-<slug>.json (빌드 타임 생성)
+   v2: 데스크톱 2단(우측 영수증 패널 상시) · 대비 영수증 · 검색·필터·정렬 URL 반영 ·
+       GenRank 원문 링크(행마다) · 상담 .ics · 링크 복사 · 내가 본 학원 저장 */
+(function () {
+  const PAGE_SIZE = 20;
+  const COURSE_PAGE = 20;
+  const DEFAULT_REGION = 'seoul-gangnam';
+  const LS_CHECK = 'hagwon-first-checklist-v1';
+  const LS_MEMO = 'hagwon-first-memo-v1';
+  const LS_VISITED = 'hagwon-first-visited-v1';
+  const LS_WEEK = 'hagwon-first-week-v1';
+  const DESKTOP_MQ = '(min-width: 1024px)';
+
+  const AMOUNT_SRC = '(?:\\d[\\d,]*(?:\\.\\d+)?\\s*(?:억|만|천)\\s*)+(?:\\d[\\d,]*(?:\\.\\d+)?\\s*)?원|\\d[\\d,]*(?:\\.\\d+)?\\s*원';
+
+  const CHECKLIST = [
+    '교습비 외에 따로 내는 비용(교재비·모의고사비·차량비·급식비)이 있나요?',
+    '교재비는 별도인가요? 한 달에 실제로 나가는 총액은 얼마인가요?',
+    '환불 규정은 어떻게 되나요? 중도에 그만두면 어떻게 정산되나요?',
+    '결석하면 보강이 가능한가요? 보강은 어떤 방식으로 하나요?',
+    '반 정원은 몇 명인가요? 지금 반에 학생이 몇 명 있나요?',
+    '진도와 시험 대비는 어떻게 하나요? 학교 내신·모의고사 대비 자료가 있나요?',
+    '담임 선생님은 누구이고, 학기 중에 바뀌는 일이 있나요?',
+    '형제·다자녀 할인이나 재등록 할인이 있나요?'
+  ];
+
+  const state = {
+    index: null,
+    regionSlug: null,
+    regionDoc: null,
+    regionCache: {},
+    query: '',
+    filter: 'all',
+    sort: 'mentions',
+    limit: PAGE_SIZE,
+    compare: [],
+    drawerId: null,
+    drawerExplicit: false,
+    drawerAlt: 0,
+    drawerLimit: COURSE_PAGE,
+    compareOpen: false,
+    stateMode: null,
+    isDesktop: false
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  // ── 형식 도우미 ──────────────────────────────────────────────
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function fmt(n) {
+    return n == null ? '—' : Number(n).toLocaleString('ko-KR');
+  }
+  function wonFmt(n) { return n == null ? '—' : fmt(n) + '원'; }
+  function hrFmt(n) { return n == null ? '—' : fmt(Math.round(n)) + '원/시간'; }
+  function signed(n) { return (n > 0 ? '+' : '') + fmt(n); }
+  function pct(n) { return (n > 0 ? '+' : '') + n.toFixed(1) + '%'; }
+
+  function hlAmounts(text) {
+    const safe = esc(text);
+    const re = new RegExp(AMOUNT_SRC, 'g');
+    return safe.replace(re, '<mark class="amt">$&</mark>');
+  }
+  function softName(name) {
+    return esc(name).replace(/([가-힣])(\d)/g, '$1<wbr>$2');
+  }
+  function statusClass(s) {
+    return s === 'confirmed' ? 'ok' : s === 'check' ? 'warn' : 'bad';
+  }
+  function regionMeta(slug) {
+    return (state.index && state.index.regions.find((x) => x.slug === slug)) || null;
+  }
+  function regionShort(slug) {
+    const m = regionMeta(slug);
+    return m ? m.short : slug;
+  }
+  function findEntity(id) {
+    if (!state.regionDoc) return null;
+    return state.regionDoc.entities.find((e) => e.id === id) || null;
+  }
+  function candidatesOf(ent) {
+    if (!ent) return [];
+    return [ent.academy].concat(ent.alts || []).filter(Boolean);
+  }
+  function currentAcademy() {
+    const ent = state.drawerId ? findEntity(state.drawerId) : null;
+    if (!ent) return null;
+    const cands = candidatesOf(ent);
+    return cands[state.drawerAlt] || cands[0] || null;
+  }
+
+  // ── 데이터 불러오기 ──────────────────────────────────────────
+  async function loadIndex() {
+    if (state.index) return state.index;
+    const res = await fetch('data/index.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('index ' + res.status);
+    return res.json();
+  }
+  async function loadRegion(slug) {
+    if (state.regionCache[slug]) return state.regionCache[slug];
+    const res = await fetch('data/region-' + encodeURIComponent(slug) + '.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('region ' + res.status);
+    const doc = await res.json();
+    state.regionCache[slug] = doc;
+    return doc;
+  }
+
+  // ── URL 상태 ────────────────────────────────────────────────
+  function buildParams() {
+    const p = new URLSearchParams();
+    if (state.regionSlug) p.set('region', state.regionSlug);
+    if (state.query && state.query.trim()) p.set('q', state.query.trim());
+    if (state.filter && state.filter !== 'all') p.set('filter', state.filter);
+    if (state.sort && state.sort !== 'mentions') p.set('sort', state.sort);
+    if (state.drawerId && state.drawerExplicit) p.set('hakwon', state.drawerId);
+    if (state.compare.length) p.set('compare', state.compare.join(','));
+    return p;
+  }
+  function updateUrl() {
+    if (state.stateMode) return;
+    const qs = buildParams().toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+  function shareUrl() {
+    const qs = buildParams().toString();
+    return location.origin + location.pathname + (qs ? '?' + qs : '');
+  }
+  function copyToClipboard(text, btn, label) {
+    const orig = btn ? btn.textContent : '';
+    const done = function () {
+      if (!btn) return;
+      btn.textContent = (label || '복사됨');
+      setTimeout(function () { btn.textContent = orig; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (done) done();
+    } catch (e) {}
+  }
+
+  // ── 대표 대비 영수증 (AI가 말한 금액 vs 공시 금액) ─────────────
+  function contrastHtml() {
+    const c = state.index && state.index.contrast;
+    if (!c) return '';
+    return '<div class="contrast-card">' +
+      '<p class="contrast-kicker">AI가 말한 금액 vs 공시 금액 · 대표 대조</p>' +
+      '<p class="contrast-name">' + esc(c.academy_name) + '</p>' +
+      '<p class="contrast-sub">' + esc(c.region_name) + ' · ' + esc(c.addr) + '</p>' +
+      '<div class="contrast-row ai"><span class="k">AI 답변 <small>' + esc(c.model_name) + '</small></span>' +
+        '<span class="v"><mark class="amt">' + esc(c.ai_amount_text || '금액 언급') + '</mark></span></div>' +
+      '<div class="contrast-row"><span class="k">공시 교습비 중앙값 <small>' + fmt(c.monthly_n) + '개 반 · 1개월 기준</small></span>' +
+        '<span class="v num">' + wonFmt(c.monthly_median != null ? c.monthly_median : c.tuition_median) + '</span></div>' +
+      '<div class="contrast-row small"><span class="k">시간당 중앙값</span><span class="v num">' + hrFmt(c.hourly_median) + ' · ' + fmt(c.hourly_n) + '개 반</span></div>' +
+      '<p class="quote">' + hlAmounts(c.quote) + '</p>' +
+      '<p class="caption contrast-foot">공시 ' + esc(c.authority) + ' ' + esc(c.as_of) + ' 기준 · ' + fmt(c.row_count) + '개 반 · 출처: GenRank.com ' + esc(c.week_start) + ' 주</p>' +
+      '<button type="button" class="btn btn-secondary contrast-open" data-contrast-open="' + esc(c.entity_id) + '" data-contrast-region="' + esc(c.region_slug) + '">이 학원 영수증 열기 →</button>' +
+    '</div>';
+  }
+  function renderContrast() {
+    const h = contrastHtml();
+    ['#contrast-card', '#contrast-mobile'].forEach(function (sel) {
+      const el = $(sel);
+      if (el) el.innerHTML = h;
+    });
+  }
+
+  // ── 지역 요약 ────────────────────────────────────────────────
+  function renderRegionSummary() {
+    const doc = state.regionDoc;
+    const meta = regionMeta(state.regionSlug);
+    const s = doc.stats;
+    const b = doc.baseline;
+    const el = $('#region-summary');
+    if (!doc || !s) { el.innerHTML = ''; return; }
+
+    let gapHtml = '';
+    if (s.ai_hourly_median != null && b.hourly_median != null) {
+      const diff = s.ai_hourly_median - b.hourly_median;
+      const p = (diff / b.hourly_median) * 100;
+      gapHtml =
+        '<div class="rs-gap">' +
+          '<p class="rs-gap-title">시간당 중앙값 — 학원별 반별 중앙값의 중앙값</p>' +
+          '<div class="rs-gap-row"><span>AI 추천 학원 (공시 확인 ' + s.ai_hourly_n + '곳)</span><span class="val num">' + hrFmt(s.ai_hourly_median) + '</span></div>' +
+          '<div class="rs-gap-row"><span>' + esc(b.label) + ' (' + fmt(b.rows) + '개 반)</span><span class="val num">' + hrFmt(b.hourly_median) + '</span></div>' +
+          '<div class="rs-gap-row diff"><span>차이</span><span class="val num">' + signed(diff) + '원 (' + pct(p) + ')</span></div>' +
+        '</div>';
+    }
+
+    el.innerHTML =
+      '<div class="rs-head">' +
+        '<p class="rs-title">“' + esc(doc.question.text) + '”</p>' +
+        '<a class="rs-link" href="' + esc(meta.question_url) + '" target="_blank" rel="noopener">GenRank 질문 원문</a>' +
+      '</div>' +
+      '<div class="rs-list">' +
+        '<div class="rs-line strong"><span class="lbl">AI 추천 학원 이름</span><span class="val num">' + fmt(s.n_entities) + '개</span></div>' +
+        '<div class="rs-line rs-sub"><span class="lbl">공시 일치</span><span class="val num">' + fmt(s.n_confirmed) + '개</span></div>' +
+        '<div class="rs-line rs-sub"><span class="lbl">확인 필요(일부 일치·동명·브랜드 대표)</span><span class="val num">' + fmt(s.n_check) + '개</span></div>' +
+        '<div class="rs-line rs-sub"><span class="lbl">공시 미확인</span><span class="val num">' + fmt(s.n_unmatched) + '개</span></div>' +
+        '<div class="rs-line"><span class="lbl">공시에서 찾은 서로 다른 학원</span><span class="val num">' + fmt(s.n_distinct_academies) + '곳 (중복 ' + fmt(s.n_duplicate_rows) + '행)</span></div>' +
+        '<div class="rs-line"><span class="lbl">학원별 금액을 말한 답</span><span class="val num">' + fmt(s.responses_with_academy_amount) + '/' + s.responses_total + '편 (지역 중간값만 ' + fmt(s.responses_with_region_amount) + '편)</span></div>' +
+        '<div class="rs-line"><span class="lbl">금액이 함께 나온 추천 학원</span><span class="val num">' + fmt(s.entities_with_amount) + '곳</span></div>' +
+      '</div>' +
+      gapHtml +
+      '<div class="rs-foot">' +
+        '<span class="caption">출처: GenRank.com · ' + esc(doc.week_start) + ' 주 · 공시 ' + esc(doc.disclosure.as_of) + ' · ' + esc(doc.disclosure.authority) + '</span>' +
+        '<a class="rs-link" href="' + esc(meta.category_region_url) + '" target="_blank" rel="noopener">GenRank 지역 페이지</a>' +
+      '</div>';
+  }
+
+  // ── 필터 ────────────────────────────────────────────────────
+  function renderFilters() {
+    const s = state.regionDoc.stats;
+    const defs = [
+      ['all', '전체', s.n_entities],
+      ['confirmed', '공시 일치', s.n_confirmed],
+      ['check', '확인 필요', s.n_check],
+      ['unmatched', '공시 미확인', s.n_unmatched]
+    ];
+    $('#filter-tabs').innerHTML = defs.map((d) =>
+      '<button class="tab" type="button" data-filter="' + d[0] + '" aria-pressed="' + (state.filter === d[0]) + '">' +
+      d[1] + ' <span class="num">' + d[2] + '</span></button>'
+    ).join('');
+  }
+
+  function monthCell(ac) {
+    if (!ac) return '<span class="none">—</span>';
+    if (ac.monthly_median != null) return '<b class="num">' + wonFmt(ac.monthly_median) + '</b>';
+    return '<span class="none">환산 불가</span>';
+  }
+
+  function visibleEntities() {
+    const doc = state.regionDoc;
+    if (!doc) return [];
+    const q = state.query.trim().toLowerCase().replace(/\s+/g, '');
+    let list = doc.entities.filter((e) => {
+      if (state.filter !== 'all' && e.status !== state.filter) return false;
+      if (!q) return true;
+      const parts = [e.name, e.academy && e.academy.name, e.academy && e.academy.addr]
+        .concat((e.alts || []).map((a) => a.name + ' ' + a.addr));
+      return parts.join(' ').toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+    });
+    const hourOf = (e) => (e.academy && e.academy.hourly_median != null ? e.academy.hourly_median : null);
+    list = list.slice();
+    if (state.sort === 'hourly-asc') {
+      list.sort((a, b) => {
+        const av = hourOf(a), bv = hourOf(b);
+        if (av == null && bv == null) return b.mentions4w - a.mentions4w || a.name.localeCompare(b.name, 'ko');
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        return av - bv || b.mentions4w - a.mentions4w;
+      });
+    } else if (state.sort === 'hourly-desc') {
+      list.sort((a, b) => {
+        const av = hourOf(a), bv = hourOf(b);
+        if (av == null && bv == null) return b.mentions4w - a.mentions4w || a.name.localeCompare(b.name, 'ko');
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        return bv - av || b.mentions4w - a.mentions4w;
+      });
+    } else {
+      list.sort((a, b) =>
+        b.mentions4w - a.mentions4w ||
+        b.answer_models - a.answer_models ||
+        a.name.localeCompare(b.name, 'ko'));
+    }
+    return list;
+  }
+
+  function entryHtml(e) {
+    const ac = e.academy;
+    const meta = regionMeta(state.regionSlug);
+    const checked = state.compare.indexOf(e.id) >= 0;
+    const full = state.compare.length >= 3 && !checked;
+    const tagCls = statusClass(e.status);
+    const qUrl = meta ? meta.question_url : '#';
+
+    let sub = '';
+    let facts = '';
+    if (ac) {
+      sub = '공시명 ' + esc(ac.name) + ' · ' + esc(ac.addr) + ' · ' + fmt(ac.row_count) + '개 반';
+      facts = '시간당 <b class="num">' + hrFmt(ac.hourly_median) + '</b> · 월 ' + monthCell(ac);
+    } else {
+      sub = 'AI 추천명만 있고 공시 파일에서 찾지 못했습니다. 신규 개원·이름 차이일 수 있습니다.';
+      facts = '<span class="none">공시 교습비 없음</span>';
+    }
+    if (e.ambiguous && e.n_candidates > 1) {
+      sub += ' · 동명·유사 공시 학원 ' + e.n_candidates + '곳';
+    }
+    if (e.brand) {
+      sub += ' · 같은 브랜드 ' + e.brand.siblings + '곳 중 대표';
+    }
+    facts += ' <span class="fact-mentions">· 4주 언급 <b class="num">' + e.mentions4w + '회</b> ' +
+      '<a class="fact-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">GenRank 원문</a>' +
+      ' · 이번 주 <b class="num">' + e.answer_models + '/6</b> ' +
+      '<a class="fact-link" href="' + esc(qUrl) + '" target="_blank" rel="noopener">질문 원문</a></span>';
+
+    let amt = '';
+    if (e.amount) {
+      amt = '<p class="entry-amt">AI 답변 금액 언급 · ' + esc(e.amount.model_name) + ' — <span class="quote">' + hlAmounts(e.amount.quote) + '</span></p>';
+    }
+
+    return '<li class="entry" data-id="' + esc(e.id) + '">' +
+      '<div class="entry-head">' +
+        '<button class="entry-name" type="button" data-open="' + esc(e.id) + '">' + esc(e.name) + '</button>' +
+        '<span class="tag ' + tagCls + '">' + esc(e.status_label) + '</span>' +
+      '</div>' +
+      '<p class="entry-sub">' + sub + '</p>' +
+      '<p class="entry-facts">' + facts + '</p>' +
+      amt +
+      '<div class="entry-foot">' +
+        '<label class="entry-check"><input type="checkbox" data-compare="' + esc(e.id) + '"' + (checked ? ' checked' : '') + (full ? ' disabled' : '') + ' aria-label="' + esc(e.name) + ' 비교에 담기"><span>' + (checked ? '비교에 담김' : '비교에 담기') + '</span></label>' +
+        '<button class="entry-open" type="button" data-open="' + esc(e.id) + '">영수증 보기</button>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function renderList() {
+    if (!state.regionDoc) return;
+    const list = visibleEntities();
+    const shown = list.slice(0, state.limit);
+    const listEl = $('#list');
+
+    if (!list.length) {
+      listEl.innerHTML = '<li class="entry entry-empty"><p>조건에 맞는 학원이 없습니다. 검색어를 지우거나 다른 필터를 골라 보세요.</p></li>';
+    } else {
+      listEl.innerHTML = shown.map(entryHtml).join('');
+    }
+
+    const total = state.regionDoc.entities.length;
+    $('#list-count').textContent = '전체 ' + total + '개 중 ' + list.length + '개 · 지금 ' + shown.length + '개 표시';
+    const foot = $('#list-foot');
+    if (foot) {
+      foot.textContent = '출처: GenRank.com · ' + state.regionDoc.week_start + ' 주. 정렬은 비용·언급 횟수 기준이며 품질 순위가 아닙니다. 공시에 없음 ≠ 나쁨: 신규 개원·이름 차이·교습소 파일 누락으로 찾지 못할 수 있습니다.';
+    }
+
+    const more = $('#more-btn');
+    if (list.length > state.limit) {
+      more.hidden = false;
+      more.textContent = (list.length - state.limit) + '개 더 보기';
+    } else {
+      more.hidden = true;
+    }
+  }
+
+  // ── 내가 본 학원 · 주간 배너 ─────────────────────────────────
+  function readVisited() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LS_VISITED) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function recordVisited(ent) {
+    if (!ent) return;
+    const name = ent.academy ? ent.academy.name : ent.name;
+    const list = readVisited().filter((x) => !(x.region === state.regionSlug && x.id === ent.id));
+    list.unshift({ region: state.regionSlug, id: ent.id, name: name, ai: ent.name, ts: Date.now() });
+    try { localStorage.setItem(LS_VISITED, JSON.stringify(list.slice(0, 12))); } catch (e) {}
+    renderVisited();
+  }
+  function renderVisited() {
+    const wrap = $('#visited-wrap');
+    if (!wrap) return;
+    const list = readVisited().slice(0, 6);
+    if (!list.length) { wrap.hidden = true; wrap.innerHTML = ''; return; }
+    wrap.hidden = false;
+    wrap.innerHTML = '<p class="visited-title">내가 본 학원 <span class="caption">(이 브라우저에만 저장)</span></p>' +
+      '<div class="visited-chips">' + list.map((v) =>
+        '<button type="button" class="chip" data-visited-region="' + esc(v.region) + '" data-visited-id="' + esc(v.id) + '">' +
+          esc(v.name) + '<span class="chip-region">' + esc(regionShort(v.region)) + '</span>' +
+        '</button>'
+      ).join('') + '</div>';
+  }
+  function checkWeekBanner() {
+    try {
+      const prev = localStorage.getItem(LS_WEEK);
+      if (prev && prev !== state.index.week_start) {
+        let b = $('#week-banner');
+        if (!b) {
+          b = document.createElement('p');
+          b.id = 'week-banner';
+          b.className = 'week-banner';
+          const anchor = $('#list-count');
+          anchor.parentNode.insertBefore(b, anchor);
+        }
+        b.textContent = '측정 주가 ' + state.index.week_start + '(으)로 새로 갱신되었습니다. (이전 ' + prev + ')';
+        b.hidden = false;
+      }
+      localStorage.setItem(LS_WEEK, state.index.week_start);
+    } catch (e) {}
+  }
+
+  // ── .ics 상담 캘린더 ─────────────────────────────────────────
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function icsDate(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function icsUtcStamp(d) {
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' +
+      pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+  function icsEsc(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  }
+  function buildIcs(ent, ac) {
+    const doc = state.regionDoc;
+    const name = ac ? ac.name : ent.name;
+    const now = new Date();
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const descLines = ['「학원비 먼저」 상담 전화 질문지', ''];
+    CHECKLIST.forEach((q, i) => descLines.push((i + 1) + '. ' + q));
+    descLines.push('');
+    if (ac) {
+      descLines.push('공시 시간당 중앙값: ' + hrFmt(ac.hourly_median) + ' (' + ac.hourly_n + '개 반)');
+      if (ac.monthly_median != null) descLines.push('공시 월 교습비 중앙값: ' + wonFmt(ac.monthly_median) + ' (' + ac.monthly_n + '개 반 환산)');
+    }
+    descLines.push('AI 추천명: ' + ent.name);
+    descLines.push('');
+    descLines.push('AI 언급 수는 추천 빈도이며, 학원 품질·순위가 아닙니다.');
+    descLines.push('출처: GenRank.com (' + doc.week_start + ' 주) · ' + doc.disclosure.authority + ' 교습비 공시 (' + doc.disclosure.as_of + ' 기준)');
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Hagwon First//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:hagwon-first-' + ent.id + '@hagwon-first.local',
+      'DTSTAMP:' + icsUtcStamp(now),
+      'DTSTART:' + icsDate(tomorrow) + 'T100000',
+      'DTEND:' + icsDate(tomorrow) + 'T110000',
+      'SUMMARY:' + icsEsc(name + ' 상담 전화'),
+      'DESCRIPTION:' + icsEsc(descLines.join('\n'))
+    ];
+    if (ac && ac.addr) lines.push('LOCATION:' + icsEsc(ac.addr));
+    lines.push(
+      'BEGIN:VALARM',
+      'TRIGGER:-PT14H',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEsc('내일 ' + name + ' 상담 — 질문지 8개 확인'),
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    );
+    return lines.join('\r\n') + '\r\n';
+  }
+  function downloadIcs(ent) {
+    const ac = currentAcademy();
+    const ics = buildIcs(ent, ac);
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const fname = '상담-' + (ac ? ac.name : ent.name).replace(/[\\/:*?"<>|]/g, '') + '.ics';
+    a.href = url;
+    a.download = fname;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  // ── 비교 선택 ────────────────────────────────────────────────
+  function updateCompareBar() {
+    const bar = $('#compare-bar');
+    const n = state.compare.length;
+    if (!n) { bar.hidden = true; return; }
+    bar.hidden = false;
+    $('#compare-count').textContent = String(n);
+    const openBtn = $('#compare-open');
+    openBtn.disabled = n < 2;
+    openBtn.textContent = n < 2 ? '1곳 더 선택' : '비교 영수증 보기';
+  }
+
+  function toggleCompare(id, on) {
+    if (on) {
+      if (state.compare.indexOf(id) >= 0) return;
+      if (state.compare.length >= 3) return;
+      state.compare.push(id);
+    } else {
+      state.compare = state.compare.filter((x) => x !== id);
+    }
+    updateCompareBar();
+    renderList();
+    if (state.drawerId) renderDrawer(true);
+    if (state.compareOpen) renderCompare();
+    updateUrl();
+  }
+
+  // ── 영수증 패널 ─────────────────────────────────────────────
+  function ensurePanel() {
+    if (!state.isDesktop || !state.regionDoc || state.stateMode) return;
+    if (!state.drawerId || !findEntity(state.drawerId)) {
+      let target = state.regionDoc.entities[0];
+      const c = state.index && state.index.contrast;
+      if (c && c.region_slug === state.regionSlug) {
+        target = findEntity(c.entity_id) || target;
+      }
+      state.drawerId = target ? target.id : null;
+      state.drawerExplicit = false;
+      state.drawerAlt = 0;
+      state.drawerLimit = COURSE_PAGE;
+    }
+    $('#drawer-layer').hidden = false;
+    renderDrawer(false);
+  }
+
+  function openDrawer(id, opts) {
+    const ent = findEntity(id);
+    if (!ent) return;
+    opts = opts || {};
+    state.drawerId = id;
+    state.drawerExplicit = opts.explicit !== false;
+    state.drawerAlt = 0;
+    state.drawerLimit = COURSE_PAGE;
+    $('#drawer-layer').hidden = false;
+    if (!state.isDesktop) {
+      document.body.classList.add('locked');
+      $('#drawer').scrollTop = 0;
+      try { $('#drawer-close').focus({ preventScroll: true }); } catch (e) {}
+    }
+    renderDrawer(false);
+    recordVisited(ent);
+    if (opts.history !== false) updateUrl();
+  }
+
+  function closeDrawer(opts) {
+    opts = opts || {};
+    if (state.isDesktop) return;  // 데스크톱에서는 우측 패널 상시 표시
+    $('#drawer-layer').hidden = true;
+    state.drawerId = null;
+    state.drawerExplicit = false;
+    if (!state.compareOpen) document.body.classList.remove('locked');
+    if (opts.history !== false) updateUrl();
+  }
+
+  function matchNoteHtml(ent) {
+    if (!ent.status || ent.status === 'unmatched') return '';
+    const head = '매칭: ' + esc(ent.tier_label) + (ent.score != null ? ' · 이름 일치도 ' + ent.score : '');
+    let extra = '';
+    if (ent.brand) {
+      extra = '같은 브랜드 ' + ent.brand.siblings + '곳 중 대표입니다. 대표 1곳의 공시 금액이며, 상담 전에 다니려는 지점(캠퍼스)이 맞는지 확인하세요.';
+    } else if (ent.ambiguous) {
+      extra = '점수가 같은 공시 후보가 ' + ent.n_candidates + '곳이라 대표 1곳을 먼저 보여 줍니다.';
+    } else if (ent.token_mismatch && ent.match_tokens && ent.match_tokens.length) {
+      extra = 'AI 추천명의 지점 표기(' + ent.match_tokens.join(', ') + ')와 맞는 공시 후보를 찾지 못해 이름만으로 붙였습니다. 확인이 필요합니다.';
+    } else if (ent.status === 'check') {
+      extra = '이름이 부분적으로만 같아 다른 학원일 수 있습니다. 상담 전 공시 학원명과 주소를 확인하세요.';
+    }
+    return '<p class="caption match-note">' + head + (extra ? ' — ' + esc(extra) : '') + '</p>';
+  }
+
+  function renderDrawer(keepScroll) {
+    if (!state.drawerId) return;
+    const ent = findEntity(state.drawerId);
+    if (!ent) return;
+    const doc = state.regionDoc;
+    const cands = candidatesOf(ent);
+    if (state.drawerAlt >= cands.length) state.drawerAlt = 0;
+    const ac = cands[state.drawerAlt] || null;
+    const meta = regionMeta(state.regionSlug);
+    const tagCls = statusClass(ent.status);
+    const checked = state.compare.indexOf(ent.id) >= 0;
+    const full = state.compare.length >= 3 && !checked;
+
+    let html = '';
+
+    // 머리
+    html +=
+      '<div class="receipt-head">' +
+        '<div>' +
+          '<p class="receipt-title">학원비 공시 영수증</p>' +
+          '<p class="caption">공시 기준일 ' + esc(doc.disclosure.as_of) + ' · ' + esc(doc.disclosure.authority) + '</p>' +
+        '</div>' +
+        '<span class="stamp ' + tagCls + '">' + esc(ent.status_label) + '</span>' +
+      '</div>';
+
+    html += '<h2 class="receipt-name" id="drawer-title">' + esc(ac ? ac.name : ent.name) + '</h2>';
+
+    if (ac && ac.name !== ent.name) {
+      html +=
+        '<div class="match-line">' +
+          '<span class="k">AI 추천명</span><b>' + esc(ent.name) + '</b>' +
+          '<span class="arrow">→</span>' +
+          '<span class="k">공시명</span><b>' + esc(ac.name) + '</b>' +
+        '</div>';
+    } else if (ac) {
+      html += '<p class="receipt-sub">AI 추천명과 공시 학원명이 같습니다.</p>';
+    } else {
+      html += '<p class="receipt-sub">AI 추천명 “' + esc(ent.name) + '”</p>';
+    }
+
+    html += matchNoteHtml(ent);
+
+    if (ac) {
+      html += '<p class="addr">' + esc(ac.addr) + (ac.tel ? '<br><span class="tel">전화 ' + esc(ac.tel) + '</span>' : '') + ' · ' + esc(ac.kind_name || ac.kind) + '</p>';
+    }
+
+    // 후보 학원 전환
+    if (cands.length > 1) {
+      html +=
+        '<div class="section-rule">' +
+          '<p class="section-title">' + (ent.brand ? '같은 브랜드 공시 학원 ' : '동명·유사 공시 학원 ') + cands.length + '곳</p>' +
+          '<p class="section-note">' + (ent.brand
+            ? '브랜드 이름만 추천된 경우라 같은 지역 형제 학원을 모두 보여 줍니다. 상담 전에 어느 지점인지 확인하세요.'
+            : '이름 일치도가 같아 하나를 고르지 않았습니다. 상담 전 어느 곳인지 확인하세요.') + '</p>' +
+          '<div class="cand-list">' +
+            cands.map((c, i) =>
+              '<button type="button" class="cand-btn" data-alt="' + i + '" aria-pressed="' + (i === state.drawerAlt) + '">' +
+                '<span class="cand-num num">' + hrFmt(c.hourly_median) + '</span>' +
+                esc(c.name) +
+                '<span class="cand-sub">' + esc(c.addr) + ' · ' + fmt(c.row_count) + '개 반</span>' +
+              '</button>'
+            ).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    if (ac) {
+      const monthlyVal = ac.monthly_median != null
+        ? wonFmt(ac.monthly_median) + '<small>' + fmt(ac.monthly_n) + '개 반 환산' + (ac.monthly_basis ? ' · ' + esc(ac.monthly_basis) : '') + '</small>'
+        : '월 환산 불가<small>' + esc(ac.monthly_basis || '공시에 교습기간 정보 없음') + '</small>';
+      const extraVal = ac.extra_rows > 0
+        ? fmt(ac.extra_rows) + '개 반<small>최대 ' + wonFmt(ac.extra_max) + ' · 중앙값 ' + wonFmt(ac.extra_median) + '</small>'
+        : '0개 반<small>교습비 외 경비 없음</small>';
+
+      html +=
+        '<div class="section-rule summary">' +
+          '<div class="sum-line main">' +
+            '<span class="k">시간당 단가<small>반별 중앙값</small></span>' +
+            '<span class="v num"><mark>' + (ac.hourly_median != null ? fmt(ac.hourly_median) + '원' : '—') + '</mark><small>' + (ac.hourly_median != null ? '시간당 · ' + fmt(ac.hourly_n) + '개 반 기준' : '시간당 산출 가능한 반 없음') + '</small></span>' +
+          '</div>' +
+          '<div class="sum-line"><span class="k">시간당 최저 ~ 최고</span><span class="v num">' + (ac.hourly_min != null ? fmt(ac.hourly_min) + ' ~ ' + fmt(ac.hourly_max) + '원' : '—') + '</span></div>' +
+          '<div class="sum-line"><span class="k">월 교습비 중앙값</span><span class="v num">' + monthlyVal + '</span></div>' +
+          '<div class="sum-line"><span class="k">공시 반 수</span><span class="v num">' + fmt(ac.row_count) + '개 반</span></div>' +
+          '<div class="sum-line"><span class="k">기타경비 있는 반</span><span class="v num">' + extraVal + '</span></div>' +
+          '<div class="sum-line"><span class="k">총교습비 중앙값<small>교습비 + 기타경비</small></span><span class="v num">' + wonFmt(ac.total_median) + '</span></div>' +
+        '</div>';
+
+      if (ent.amount) {
+        html +=
+          '<div class="ai-amount">' +
+            '<p class="section-title">AI 답변에 나온 금액 · ' + esc(ent.amount.model_name) + '</p>' +
+            '<p class="quote">' + hlAmounts(ent.amount.quote) + '</p>' +
+            '<p class="check">공시 영수증과 대조 — 교습비 중앙값 ' + wonFmt(ac.tuition_median) + ' · 시간당 중앙값 ' + hrFmt(ac.hourly_median) + '</p>' +
+          '</div>';
+      }
+
+      const shownCourses = ac.courses.slice(0, state.drawerLimit);
+      html +=
+        '<div class="section-rule">' +
+          '<p class="section-title">공시 반 내역</p>' +
+          '<p class="section-note">' + fmt(ac.row_count) + '개 반 · 교습시간(분) 긴 순 · 총시간은 공시 총교습시간(분)</p>' +
+          '<table class="courses">' +
+            '<colgroup><col class="cs-subject"><col class="cs-time"><col class="cs-tuition"><col class="cs-extra"><col class="cs-hourly"></colgroup>' +
+            '<thead><tr><th scope="col">과목(반)</th><th scope="col" class="r">시간</th><th scope="col" class="r">교습비</th><th scope="col" class="r">기타경비</th><th scope="col" class="r">시간당</th></tr></thead>' +
+            '<tbody>' +
+              shownCourses.map((c) =>
+                '<tr>' +
+                  '<td><span class="subj">' + (esc(c.subject) || '—') + '</span>' +
+                    (c.process || c.gyeyeol ? '<span class="proc">' + esc([c.process, c.gyeyeol].filter(Boolean).join(' · ')) + '</span>' : '') + '</td>' +
+                  '<td class="r num">' + (c.minutes != null ? fmt(c.minutes) + '분' : '—') +
+                    '<span class="per">' + (esc(c.period) || '교습기간 없음') +
+                    (c.period_suspect ? ' <b class="flag">표기 이상</b>' : (c.short_course ? ' <b class="flag">단기</b>' : (c.submonth ? ' <b class="flag">1개월 미만</b>' : ''))) + '</span></td>' +
+                  '<td class="r num">' + wonFmt(c.tuition) + '</td>' +
+                  '<td class="r num">' + (c.extra ? fmt(c.extra) + '원' : '—') + '</td>' +
+                  '<td class="r num hourly-cell">' + (c.hourly != null ? fmt(Math.round(c.hourly)) + '원' : '—') + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+          '</table>';
+      if (ac.courses.length > state.drawerLimit) {
+        const remain = ac.courses.length - state.drawerLimit;
+        html += '<button type="button" class="btn btn-secondary course-more" data-more-courses="1">' + Math.min(COURSE_PAGE, remain) + '개 반 더 보기 (남은 ' + remain + '개)</button>';
+      }
+      html += '</div>';
+    } else {
+      html +=
+        '<div class="section-rule">' +
+          '<p class="section-title">공시 교습비 없음</p>' +
+          '<p class="section-note">공시 파일에서 이 이름을 찾지 못했습니다. 신규 개원이거나 공시 학원명과 달라 못 찾았을 수 있습니다. <b>공시에 없음이 나쁨을 뜻하지 않습니다.</b> 상담 전에 학원 이름·주소·등록번호를 직접 확인하세요.</p>' +
+        '</div>';
+    }
+
+    // AI 모델별 언급
+    html +=
+      '<div class="section-rule">' +
+        '<p class="section-title">AI 6개 모델 언급</p>' +
+        '<p class="section-note">이번 주 = ' + esc(doc.week_start) + ' 에디션 답변 1편 · 4주 = ' + esc(doc.cells_from_week || '') + '~' + esc(doc.cells_to_week || doc.week_start) + ', 모델별 4회 측정 중 언급 횟수</p>' +
+        '<ul class="models">' +
+          (ent.byModel || []).map((m) => {
+            let st, cls;
+            if (m.in_answer) {
+              st = '이번 주 답변' + (m.rank ? ' ' + m.rank + '순위' : '') + ' 언급';
+              cls = 'in';
+            } else if (m.mentions4w > 0) {
+              st = '이번 주 답변 없음';
+              cls = 'out';
+            } else {
+              st = '언급 없음';
+              cls = 'out';
+            }
+            const metaLine = '4주 ' + m.mentions4w + '/' + m.trials4w + '회' +
+              (m.mean_rank != null ? ' · 평균 ' + m.mean_rank + '순위' : '') +
+              ' · ' + (m.amount_in_answer ? '<mark class="amt">이 학원 문단에 금액 언급</mark>' : '금액 언급 없음');
+            let body = '';
+            if (m.excerpt) {
+              body = '<blockquote>' + hlAmounts(m.excerpt) + '</blockquote>';
+            } else if (m.in_answer) {
+              body = '<p class="no-excerpt">답변에 이름이 있으나 본문 발췌를 찾지 못했습니다.</p>';
+            } else if (m.mentions4w > 0) {
+              body = '<p class="no-excerpt">이번 주 답변에는 없고 4주 집계에만 언급됐습니다.</p>';
+            }
+            return '<li class="model">' +
+              '<div class="model-line"><span class="model-name">' + esc(m.name) + '</span><span class="model-status ' + cls + '">' + st + '</span></div>' +
+              '<p class="model-meta">' + metaLine + '</p>' + body +
+            '</li>';
+          }).join('') +
+        '</ul>' +
+      '</div>';
+
+    // 동작 버튼
+    html +=
+      '<div class="drawer-actions no-print">' +
+        '<button type="button" class="btn ' + (checked ? 'btn-secondary' : 'btn-primary') + '" data-action="toggle-compare"' + (full ? ' disabled' : '') + '>' +
+          (checked ? '비교에서 빼기' : (full ? '비교 3곳이 찼습니다' : '비교에 담기')) +
+        '</button>' +
+        '<button type="button" class="btn btn-secondary" data-action="ics">상담 캘린더 (.ics)</button>' +
+        '<button type="button" class="btn btn-secondary" data-action="share">링크 복사</button>' +
+        '<a class="btn btn-secondary" href="' + esc(ent.url) + '" target="_blank" rel="noopener">GenRank 학원 원문</a>' +
+      '</div>';
+
+    html += '<p class="honesty-box">AI 언급 수는 추천 빈도이며, 학원 품질·순위가 아닙니다.</p>';
+
+    // 출처
+    html +=
+      '<div class="src">' +
+        '<p>출처: GenRank.com · 질문 “' + esc(doc.question.text) + '” · ' + esc(doc.week_start) + ' 주 · <a href="' + esc(meta.question_url) + '" target="_blank" rel="noopener">질문 원문</a> · <a href="' + esc(ent.url) + '" target="_blank" rel="noopener">학원 원문</a></p>' +
+        '<p>공시: ' + esc(doc.disclosure.authority) + ' ' + esc(doc.disclosure.as_of) + ' 기준 · ' + esc(doc.disclosure.source_name) + ' · <a href="' + esc(doc.disclosure.source_url) + '" target="_blank" rel="noopener">원문 데이터</a></p>' +
+      '</div>';
+
+    const bodyEl = $('#drawer-body');
+    const scrollTop = keepScroll ? $('#drawer').scrollTop : 0;
+    bodyEl.innerHTML = html;
+    if (keepScroll) $('#drawer').scrollTop = scrollTop;
+  }
+
+  // ── 비교 영수증 ─────────────────────────────────────────────
+  function readChecklist() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LS_CHECK) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function readMemo() {
+    try { return localStorage.getItem(LS_MEMO) || ''; } catch (e) { return ''; }
+  }
+  function monthShort(ac) {
+    const b = ac.monthly_basis || '';
+    if (b.indexOf('항목 없음') >= 0) return '교습기간 항목 없음';
+    if (b.indexOf('이상') >= 0) return '기간 표기 이상';
+    if (b.indexOf('단기') >= 0) return '단기만';
+    return '환산 불가';
+  }
+
+  function compareRows(ents) {
+    const hourCell = (e) => {
+      const ac = e.academy;
+      if (!ac || ac.hourly_median == null) return '—';
+      return '<mark class="hl">' + fmt(ac.hourly_median) + '원</mark><span class="col-sub">/시간 · ' + fmt(ac.hourly_n) + '개 반</span>';
+    };
+    const rows = [
+      { label: '매칭 상태', cells: ents.map((e) => esc(e.status_label)) },
+      { label: '이번 주 답변', cells: ents.map((e) => e.answer_models + '/6 모델') },
+      { label: '4주 언급', cells: ents.map((e) => e.mentions4w + '/' + e.trials4w + '회') },
+      { label: 'AI 금액', cells: ents.map((e) => e.amount ? esc(e.amount.model_name) + '<span class="col-sub">금액 언급</span>' : '—') },
+      { label: '공시 반 수', cells: ents.map((e) => e.academy ? fmt(e.academy.row_count) + '개 반' : '—') },
+      { label: '시간당 중앙값', main: true, cells: ents.map(hourCell) },
+      { label: '최저~최고', cells: ents.map((e) => e.academy && e.academy.hourly_min != null ? fmt(e.academy.hourly_min) + ' ~ ' + fmt(e.academy.hourly_max) + '원' : '—') },
+      { label: '월 중앙값', cells: ents.map((e) => e.academy ? (e.academy.monthly_median != null ? fmt(e.academy.monthly_median) + '원<span class="col-sub">' + fmt(e.academy.monthly_n) + '개 반 환산</span>' : '월 환산 불가<span class="col-sub">' + esc(monthShort(e.academy)) + '</span>') : '—') },
+      { label: '기타경비', cells: ents.map((e) => e.academy ? (e.academy.extra_rows > 0 ? fmt(e.academy.extra_rows) + '개 반<span class="col-sub">최대 ' + fmt(e.academy.extra_max) + '원</span>' : '0개 반') : '—') },
+      { label: '총교습비', cells: ents.map((e) => e.academy && e.academy.total_median != null ? fmt(e.academy.total_median) + '원' : '—') },
+      { label: '기준일', cells: ents.map(() => esc(state.regionDoc.disclosure.as_of)) },
+      { label: '기관', cells: ents.map(() => esc(state.regionDoc.disclosure.authority)) }
+    ];
+    return rows;
+  }
+
+  function compareTableHtml(ents) {
+    const head = '<thead><tr><th scope="col">구분</th>' + ents.map((e) => {
+      const ac = e.academy;
+      let colsub;
+      if (e.brand) colsub = 'AI 추천명 ' + esc(e.name) + ' · 같은 브랜드 ' + e.brand.siblings + '곳 중 대표';
+      else if (e.ambiguous) colsub = (ac && ac.name !== e.name ? 'AI 추천명 ' + esc(e.name) : 'AI 추천명과 동일') + ' · 동명 ' + e.n_candidates + '곳 중 대표';
+      else colsub = (ac && ac.name !== e.name ? 'AI 추천명 ' + esc(e.name) : (ac ? 'AI 추천명과 동일' : '공시 미확인'));
+      return '<th scope="col"><span class="col-name">' + softName(ac ? ac.name : e.name) + '</span>' +
+        '<span class="col-sub">' + colsub + '</span></th>';
+    }).join('') + '</tr></thead>';
+    const rows = compareRows(ents);
+    const body = rows.map((r) =>
+      '<tr' + (r.main ? ' class="row-main"' : '') + '>' +
+        '<th scope="row">' + r.label + '</th>' +
+        r.cells.map((c) => '<td' + (r.main ? ' class="hl-cell"' : '') + '>' + c + '</td>').join('') +
+      '</tr>'
+    ).join('');
+    return '<table class="cmp-table">' + head + '<tbody>' + body + '</tbody></table>';
+  }
+
+  function copyText(ents) {
+    const lines = ['상담 전화 질문지 — 「학원비 먼저」'];
+    lines.push('대상: ' + ents.map((e) => (e.academy ? e.academy.name : e.name)).join(' / '));
+    lines.push('');
+    CHECKLIST.forEach((q, i) => lines.push((i + 1) + '. ' + q));
+    lines.push('');
+    lines.push('AI 언급 수는 추천 빈도이며, 학원 품질·순위가 아닙니다.');
+    lines.push('출처: GenRank.com (' + state.regionDoc.week_start + ' 주) · ' + state.regionDoc.disclosure.authority + ' 교습비 공시 (' + state.regionDoc.disclosure.as_of + ' 기준)');
+    return lines.join('\n');
+  }
+
+  function renderCompare() {
+    const ents = state.compare.map(findEntity).filter(Boolean);
+    const n = ents.length;
+    const checked = readChecklist();
+    const memo = readMemo();
+    const printDate = new Date().toLocaleDateString('ko-KR');
+    const title = n + '곳 나란히 비교';
+
+    const html =
+      '<div class="sheet-head">' +
+        '<div>' +
+          '<p class="caption">상담 비교 영수증 · 최대 3곳</p>' +
+          '<h2 class="sheet-title" id="compare-title">' + title + '</h2>' +
+          '<p class="sheet-sub">측정 주 ' + esc(state.regionDoc.week_start) + ' · 출처: GenRank.com · 공시 기준일은 지역·기관마다 다릅니다</p>' +
+        '</div>' +
+        '<button type="button" class="btn btn-text no-print" data-close="compare">닫기</button>' +
+      '</div>' +
+      '<p class="print-meta">인쇄일 ' + esc(printDate) + ' · 「학원비 먼저」 · 출처: GenRank.com · 시도교육청 교습비 공시</p>' +
+      compareTableHtml(ents) +
+      '<p class="status-line">시간당 · 월 중앙값은 공시 반별 값의 중앙값입니다. 월 값은 1개월 미만 과정을 일수 ÷ 30.4로 환산하고 7일 미만 단기는 뺀 값입니다. 최저·최고는 공시 행 전체 기준이라 특강·진학지도 행 같은 극단값을 포함합니다. “공시에 없음”은 나쁨을 뜻하지 않습니다.</p>' +
+      '<p class="honesty-box">AI 언급 수는 추천 빈도이며, 학원 품질·순위가 아닙니다.</p>' +
+      '<h3 class="q-title">상담 전화 질문지</h3>' +
+      '<p class="q-note">' + ents.map((e) => esc(e.academy ? e.academy.name : e.name)).join(' · ') + ' 상담할 때 그대로 물어보세요. 체크와 메모는 이 브라우저에만 저장됩니다.</p>' +
+      '<ul class="q-list">' +
+        CHECKLIST.map((q, i) =>
+          '<li><label class="q-item"><input type="checkbox" data-q="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + esc(q) + '</span></label></li>'
+        ).join('') +
+      '</ul>' +
+      '<label class="sr-only" for="counsel-memo">상담 후 메모</label>' +
+      '<textarea id="counsel-memo" class="memo-input" rows="3" placeholder="상담 후 메모 (추가비·환불 규정·보강 등)">' + esc(memo) + '</textarea>' +
+      '<div class="compare-actions no-print">' +
+        '<button type="button" class="btn btn-primary" id="print-btn">인쇄 / PDF 저장</button>' +
+        '<button type="button" class="btn btn-secondary" id="copy-q-btn">질문지 복사</button>' +
+        '<button type="button" class="btn btn-secondary" id="share-compare-btn">링크 복사</button>' +
+      '</div>' +
+      '<p class="caption print-only" style="margin-top:10px">출처: GenRank.com · ' + esc(state.regionDoc.disclosure.authority) + ' 교습비 공시(' + esc(state.regionDoc.disclosure.as_of) + ' 기준)</p>';
+
+    $('#compare-body').innerHTML = html;
+  }
+
+  function openCompare() {
+    if (state.compare.length < 2) return;
+    if (state.drawerId && !state.isDesktop) closeDrawer({ history: false });
+    state.compareOpen = true;
+    renderCompare();
+    $('#compare-layer').hidden = false;
+    document.body.classList.add('locked');
+    document.body.classList.add('compare-open');
+    $('#compare-sheet').scrollTop = 0;
+    updateUrl();
+  }
+
+  function closeCompare() {
+    state.compareOpen = false;
+    $('#compare-layer').hidden = true;
+    document.body.classList.remove('compare-open');
+    if (!state.drawerId || state.isDesktop) document.body.classList.remove('locked');
+    updateUrl();
+  }
+
+  // ── 지역 전환 ────────────────────────────────────────────────
+  async function switchRegion(slug, opts) {
+    opts = opts || {};
+    let doc;
+    try {
+      doc = await loadRegion(slug);
+    } catch (err) {
+      renderStateScreen('error');
+      return;
+    }
+    state.regionSlug = slug;
+    state.regionDoc = doc;
+    state.query = '';
+    state.filter = 'all';
+    state.limit = PAGE_SIZE;
+    state.compare = [];
+    state.drawerId = null;
+    state.drawerExplicit = false;
+    state.drawerAlt = 0;
+    state.drawerLimit = COURSE_PAGE;
+
+    const q = $('#q'); if (q) q.value = '';
+    const sel = $('#region-select'); if (sel) sel.value = slug;
+
+    renderRegionSummary();
+    renderFilters();
+    renderList();
+    updateCompareBar();
+    if (state.isDesktop) {
+      ensurePanel();
+    } else {
+      $('#drawer-layer').hidden = true;
+      document.body.classList.remove('locked');
+    }
+    if (!opts.skipHistory) updateUrl();
+  }
+
+  // ── 상태 화면 (?state=empty|slow|error) ─────────────────────
+  function renderStateScreen(kind) {
+    state.stateMode = kind;
+    const box = $('#state-screen');
+    const controls = $('#controls');
+    if (controls) controls.hidden = true;
+    $('#drawer-layer').hidden = true;
+    const regionLinks = (state.index ? state.index.regions : []).map((r) =>
+      '<button type="button" class="btn btn-secondary" data-goto-region="' + esc(r.slug) + '">' + esc(r.name) + '</button>'
+    ).join('');
+    let html = '';
+    if (kind === 'empty') {
+      html = '<div class="state-box">' +
+        '<p class="caption">상태 화면 · empty</p>' +
+        '<h2>이 지역·과목은 아직 GenRank 질문이 없습니다.</h2>' +
+        '<p>질문이 있는 지역으로 이동해 보세요. 지역마다 공시 기준일이 다릅니다(서울 2026-01-01 · 경기 2026-09-30 · 제주 2026-10-20 · 부산 2026-06-15).</p>' +
+        '<div class="actions">' + regionLinks + '</div>' +
+        '<div class="actions"><a class="btn btn-primary" href="?">정상 화면 보기</a></div>' +
+      '</div>';
+    } else if (kind === 'slow') {
+      html = '<div class="state-box">' +
+        '<p class="caption">상태 화면 · slow</p>' +
+        '<h2>공시 파일(321,296행)을 읽는 중…</h2>' +
+        '<p id="slow-note">처음 불러올 때 데이터 파일이 큽니다. 잠시만 기다려 주세요.</p>' +
+        '<div class="actions"><a class="btn btn-primary" href="?">정상 화면 보기</a></div>' +
+      '</div>';
+      setTimeout(function () {
+        const el = $('#slow-note');
+        if (el) el.textContent = '2초가 지났습니다. 네트워크가 느리면 새로고침하거나 잠시 뒤 다시 시도해 주세요.';
+      }, 2000);
+    } else {
+      html = '<div class="state-box">' +
+        '<p class="caption">상태 화면 · error</p>' +
+        '<h2>GenRank 응답을 읽지 못했습니다.</h2>' +
+        '<p>캐시된 마지막 측정 주 : 2026-12-27 (강남 수학학원 추천해 줘). 잠시 뒤 다시 시도해 주세요.</p>' +
+        '<div class="actions"><button type="button" class="btn btn-primary" onclick="location.reload()">다시 시도</button><a class="btn btn-secondary" href="?">정상 화면 보기</a></div>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+    box.scrollIntoView({ block: 'start' });
+  }
+
+  // ── 이벤트 ──────────────────────────────────────────────────
+  function bindEvents() {
+    $('#region-select').addEventListener('change', function () {
+      switchRegion(this.value);
+    });
+
+    let qTimer = null;
+    $('#q').addEventListener('input', function () {
+      const v = this.value;
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () {
+        state.query = v;
+        state.limit = PAGE_SIZE;
+        renderList();
+        updateUrl();
+      }, 120);
+    });
+
+    $('#sort-select').addEventListener('change', function () {
+      state.sort = this.value;
+      state.limit = PAGE_SIZE;
+      renderList();
+      updateUrl();
+    });
+
+    $('#filter-tabs').addEventListener('click', function (ev) {
+      const btn = ev.target.closest('[data-filter]');
+      if (!btn) return;
+      state.filter = btn.getAttribute('data-filter');
+      state.limit = PAGE_SIZE;
+      renderFilters();
+      renderList();
+      updateUrl();
+    });
+
+    $('#list').addEventListener('click', function (ev) {
+      const open = ev.target.closest('[data-open]');
+      if (open) { openDrawer(open.getAttribute('data-open'), { explicit: true }); }
+    });
+    $('#list').addEventListener('change', function (ev) {
+      const cb = ev.target.closest('[data-compare]');
+      if (cb) toggleCompare(cb.getAttribute('data-compare'), cb.checked);
+    });
+
+    $('#more-btn').addEventListener('click', function () {
+      state.limit += PAGE_SIZE;
+      renderList();
+    });
+
+    $('#compare-open').addEventListener('click', openCompare);
+    $('#compare-clear').addEventListener('click', function () {
+      state.compare = [];
+      updateCompareBar();
+      renderList();
+      if (state.drawerId) renderDrawer(true);
+      updateUrl();
+    });
+
+    $('#drawer-close').addEventListener('click', function () { closeDrawer(); });
+    $('#drawer-layer').addEventListener('click', function (ev) {
+      if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-close') === 'drawer') closeDrawer();
+    });
+
+    document.addEventListener('click', function (ev) {
+      const cbtn = ev.target.closest ? ev.target.closest('[data-contrast-open]') : null;
+      if (!cbtn) return;
+      const region = cbtn.getAttribute('data-contrast-region');
+      const id = cbtn.getAttribute('data-contrast-open');
+      const go = function () { openDrawer(id, { explicit: true }); };
+      if (region && region !== state.regionSlug) {
+        switchRegion(region).then(function () { if (findEntity(id)) go(); });
+      } else { go(); }
+    });
+
+    $('#visited-wrap').addEventListener('click', function (ev) {
+      const chip = ev.target.closest('[data-visited-id]');
+      if (!chip) return;
+      const region = chip.getAttribute('data-visited-region');
+      const id = chip.getAttribute('data-visited-id');
+      const openIt = function () {
+        if (state.regionSlug !== region || !findEntity(id)) return;
+        openDrawer(id, { explicit: true });
+      };
+      if (region !== state.regionSlug) switchRegion(region).then(openIt);
+      else openIt();
+    });
+
+    $('#drawer-body').addEventListener('click', function (ev) {
+      const alt = ev.target.closest('[data-alt]');
+      if (alt) {
+        state.drawerAlt = Number(alt.getAttribute('data-alt')) || 0;
+        state.drawerLimit = COURSE_PAGE;
+        renderDrawer(false);
+        if (!state.isDesktop) $('#drawer').scrollTop = 0;
+        return;
+      }
+      const more = ev.target.closest('[data-more-courses]');
+      if (more) {
+        state.drawerLimit += COURSE_PAGE;
+        renderDrawer(true);
+        return;
+      }
+      const act = ev.target.closest('[data-action]');
+      if (act && state.drawerId) {
+        const action = act.getAttribute('data-action');
+        const ent = findEntity(state.drawerId);
+        if (action === 'toggle-compare') {
+          const checkedNow = state.compare.indexOf(state.drawerId) >= 0;
+          toggleCompare(state.drawerId, !checkedNow);
+        } else if (action === 'ics' && ent) {
+          downloadIcs(ent);
+          const orig = act.textContent;
+          act.textContent = '.ics 내려받음';
+          setTimeout(function () { act.textContent = orig; }, 1800);
+        } else if (action === 'share') {
+          copyToClipboard(shareUrl(), act, '링크 복사됨');
+        }
+      }
+    });
+
+    $('#compare-layer').addEventListener('click', function (ev) {
+      if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-close') === 'compare') closeCompare();
+    });
+
+    $('#compare-body').addEventListener('click', function (ev) {
+      if (ev.target.closest('#print-btn')) {
+        window.print();
+        return;
+      }
+      if (ev.target.closest('#copy-q-btn')) {
+        const ents = state.compare.map(findEntity).filter(Boolean);
+        copyToClipboard(copyText(ents), ev.target.closest('#copy-q-btn'), '복사됨');
+        return;
+      }
+      if (ev.target.closest('#share-compare-btn')) {
+        copyToClipboard(shareUrl(), ev.target.closest('#share-compare-btn'), '링크 복사됨');
+      }
+    });
+
+    $('#compare-body').addEventListener('change', function (ev) {
+      const cb = ev.target.closest('[data-q]');
+      if (cb) {
+        const arr = readChecklist();
+        arr[Number(cb.getAttribute('data-q'))] = cb.checked;
+        try { localStorage.setItem(LS_CHECK, JSON.stringify(arr)); } catch (e) {}
+      }
+    });
+    $('#compare-body').addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'counsel-memo') {
+        try { localStorage.setItem(LS_MEMO, ev.target.value); } catch (e) {}
+      }
+    });
+
+    $('#state-screen').addEventListener('click', function (ev) {
+      const go = ev.target.closest('[data-goto-region]');
+      if (go) location.href = '?region=' + encodeURIComponent(go.getAttribute('data-goto-region'));
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        if (state.compareOpen) { closeCompare(); return; }
+        if (state.drawerId && !state.isDesktop) { closeDrawer(); return; }
+      }
+    });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia(DESKTOP_MQ);
+      const onChange = function () {
+        state.isDesktop = mq.matches;
+        if (state.isDesktop) {
+          if (state.stateMode) return;
+          ensurePanel();
+        } else if (!state.compareOpen) {
+          document.body.classList.remove('locked');
+          if (!state.drawerId || !state.drawerExplicit) $('#drawer-layer').hidden = true;
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  // ── 시작 ────────────────────────────────────────────────────
+  async function init() {
+    state.isDesktop = window.matchMedia ? window.matchMedia(DESKTOP_MQ).matches : false;
+    bindEvents();
+    const params = new URLSearchParams(location.search);
+    const stateMode = params.get('state');
+    if (stateMode && ['empty', 'slow', 'error'].indexOf(stateMode) >= 0) {
+      try { state.index = await loadIndex(); } catch (e) {}
+      renderStateScreen(stateMode);
+      return;
+    }
+    try {
+      state.index = await loadIndex();
+    } catch (err) {
+      renderStateScreen('error');
+      return;
+    }
+    renderContrast();
+    renderVisited();
+    checkWeekBanner();
+
+    const slug = params.get('region') && regionMeta(params.get('region')) ? params.get('region') : DEFAULT_REGION;
+    await switchRegion(slug, { skipHistory: true });
+
+    const qp = params.get('q');
+    if (qp) { state.query = qp; const qel = $('#q'); if (qel) qel.value = qp; }
+    const fp = params.get('filter');
+    if (fp && ['all', 'confirmed', 'check', 'unmatched'].indexOf(fp) >= 0) state.filter = fp;
+    const sp = params.get('sort');
+    if (sp && ['mentions', 'hourly-asc', 'hourly-desc'].indexOf(sp) >= 0) {
+      state.sort = sp;
+      const sel = $('#sort-select'); if (sel) sel.value = sp;
+    }
+    if (qp || fp || sp) { renderFilters(); renderList(); }
+
+    const hid = params.get('hakwon');
+    if (hid && findEntity(hid)) {
+      openDrawer(hid, { history: false, explicit: true });
+    } else if (state.isDesktop) {
+      ensurePanel();
+    }
+
+    const cp = params.get('compare');
+    if (cp) {
+      const ids = cp.split(',').filter((id) => findEntity(id)).slice(0, 3);
+      if (ids.length) {
+        state.compare = ids;
+        updateCompareBar();
+        renderList();
+        updateUrl();
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

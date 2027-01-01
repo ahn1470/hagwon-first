@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="학원비 먼저">
+  <rect width="64" height="64" fill="#FBF9F4"/>
+  <path d="M16 8h32v48l-5.33-4-5.34 4-5.33-4-5.34 4-5.33-4L16 56z" fill="#FFFFFF" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M23 20h18M23 28h18M23 36h8" stroke="#141414" stroke-width="3" stroke-linecap="square"/>
+  <rect x="34" y="33" width="10" height="6" fill="#FFE45C"/>
+</svg>
