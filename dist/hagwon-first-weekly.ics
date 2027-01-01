@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hagwon First//Weekly//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:hagwon-first-weekly-20270104@hagwon-first.github.io
+DTSTAMP:20270101T172616Z
+DTSTART;TZID=Asia/Seoul:20270104T060000
+DTEND;TZID=Asia/Seoul:20270104T061500
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:학원비 먼저 — 새 주 GenRank 측정 주·교습비 공시 
+ 갱신 확인
+DESCRIPTION:매주 월요일 06:00(한국 시간)에 「학원비 먼저」
+ 의 새 주 측정 주(GenRank.com)와 교습비 공시가 갱신됐는지
+  확인하세요. 지금 보고 있는 측정 주는 2026-12-27입니다. 
+ AI가 추천한 학원의 공시 교습비 영수증과 상담 견적 검
+ 증기를 다시 열어 보세요. 출처: GenRank.com
+URL:https://ahn1470.github.io/hagwon-first/
+BEGIN:VALARM
+TRIGGER:-PT10M
+ACTION:DISPLAY
+DESCRIPTION:새 주 갱신 확인 — 학원비 먼저
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -8,8 +8,9 @@
   [C] 데스크톱 1440×900: 2단(우측 영수증 패널 상시) · 대비 영수증 · 목록 행 GenRank 링크 · 필터·정렬·검색
       · 영수증(이름 일치도·공시 반 정렬·금액 문단 단위) · .ics · 링크 복사 · 내가 본 학원 · 비교·인쇄
   [D] 상태 화면 · 딥링크(q/filter/sort/hakwon) · 모바일 390×844 첫 뷰포트(지역·검색 보임) · 320px · 터치 44px
+  [D-1b] v3 런타임 안내: 로딩 스켈레톤 · 2초 지연 · 실패/다시 시도 · 첫 로드 실패 · 오프라인
   [E] 콘솔 에러 0 · 실패 요청 0
-  스크린샷 4장: desktop-01-home · desktop-02-receipt · desktop-03-compare · mobile-01-home
+  스크린샷 9장: desktop-01-home · 02-receipt · 03-compare · 04-quote · 05-atlas · mobile-01-home · 02-quote · 03-receipt · 04-saved
 
 실행
   python3 scripts/verify_web.py
@@ -170,6 +171,68 @@ def static_checks():
     # no noindex on real pages
     ok("실제 페이지 noindex 없음", 'name="robots" content="noindex"' not in pidx and 'name="robots" content="noindex"' not in qhtml)
 
+    # ── v3: 첫 HTML 정적 GenRank 원문 링크 (데이터 옆) ─────────────────────
+    print("[A-v3] 첫 HTML 정적 아틀라스 · 재방문 바 · 견적 검증기 사전 렌더")
+    gr_q = re.findall(r'href="(https://www\.genrank\.com/ko-kr/q/[^"]+)"', pidx)
+    gr_e = re.findall(r'href="(https://www\.genrank\.com/ko-kr/e/[^"]+)"', pidx)
+    ok("첫 HTML에 GenRank 질문 원문 링크 6개 (지역별 1개씩)", len(set(gr_q)) >= 6, f"{len(set(gr_q))}개")
+    ok("첫 HTML에 GenRank 학원 원문 링크 20개+", len(set(gr_e)) >= 20, f"{len(set(gr_e))}개")
+    ok("첫 HTML에 GenRank 카테고리 링크", "https://www.genrank.com/ko-kr/c/services-education-math" in pidx)
+    atlas_i = pidx.find('id="static-atlas"')
+    quote_i = pidx.find('id="quote-check"')
+    atlas_html = pidx[atlas_i:quote_i] if atlas_i >= 0 and quote_i > atlas_i else ""
+    cards = re.findall(r'<article class="atlas-card"[^>]*>.*?</article>', atlas_html, flags=re.S)
+    ok("첫 HTML 정적 6개 지역 카드", len(cards) == 6, f"{len(cards)}장")
+    ok("지역 카드 6/6: 각 행에 GenRank 질문·학원 원문 링크 + 공시 영수증 링크가 바로 옆",
+       all(('genrank.com/ko-kr/q/' in c and 'genrank.com/ko-kr/e/' in c and 'href="hakwon/' in c and '원/시간' in c) for c in cards),
+       f"{sum(1 for c in cards if 'genrank.com/ko-kr/e/' in c)}/6")
+    atlas_hakwon = re.findall(r'href="(hakwon/[^"]+/)"', atlas_html)
+    ok("첫 HTML에 학원별 개별 영수증 주소 30개+ (실제 48곳)", len(set(atlas_hakwon)) >= 48, f"{len(set(atlas_hakwon))}개")
+    ok("첫 HTML에 지역별 학원 디렉터리 6개 지역 모두", all(f'<div class="atlas-dir-col">' in atlas_html for _ in range(1)) and atlas_html.count('atlas-dir-col') >= 6 and all(s in atlas_html for s in ['seoul-gangnam', 'seoul-seocho', 'gg-bundang', 'gg-suwon', 'jeju', 'busan']))
+    ok("첫 HTML에 전체 sitemap 안내(475곳·489쪽)", "sitemap.xml" in atlas_html and "489" in atlas_html and "475" in atlas_html)
+    ok("첫 HTML 재방문 도구 바: 저장한 학원·새 주 .ics·상담 견적 검증",
+       all(x in pidx for x in ('id="revisit-bar"', 'id="saved-open"', 'id="saved-count"', 'id="weekly-ics"', 'href="hagwon-first-weekly.ics"', 'download="학원비-먼저-주간갱신.ics"', 'id="quote-jump"')))
+    ok("첫 HTML 지역별 AI 금액 공개율 점수판 (6개 지역·1.7%)",
+       pidx.count('class="board-item"') == 6 and "1.7%" in pidx and "1.4%" in pidx and "5.4%" in pidx and "0.0%" in pidx)
+    weekly = os.path.join(DIST, "hagwon-first-weekly.ics")
+    ok("주간 반복 .ics 파일 존재 · RRULE 매주 월요일 · 06:00 KST · VTIMEZONE",
+       os.path.exists(weekly) and all(x in open(weekly, encoding="utf-8").read() for x in ("BEGIN:VCALENDAR", "RRULE:FREQ=WEEKLY;BYDAY=MO", "DTSTART;TZID=Asia/Seoul:", "T060000", "BEGIN:VTIMEZONE", "TZID:Asia/Seoul", "BEGIN:VALARM")))
+    ok("첫 HTML에 상담 견적 검증기 사전 렌더(대표 대비 학원 260,000원)",
+       'data-quote-widget' in pidx and 'data-quote-amount' in pidx and "해법수학해법영어학원" in pidx
+       and "&quot;monthlyMedian&quot;: 260000" in pidx and "260,000원" in pidx and 'data-quote-minutes' in pidx)
+    ok("첫 HTML에 도장 판정 기준 문구(공시 범위 안·확인 필요·공시 초과)",
+       all(x in pidx for x in ("공시 범위 안", "확인 필요", "공시 초과 · 특강/교재 확인")))
+    ok("정적 JS에 상담 견적 검증기 포함(quote.js)", os.path.exists(os.path.join(DIST, "quote.js")) and os.path.exists(os.path.join(WEB, "quote.js"))
+       and "HagwonQuote" in open(os.path.join(DIST, "quote.js"), encoding="utf-8").read())
+    # 정적 학원 페이지의 견적 검증기
+    he0 = find_ent(docs, "seoul-gangnam", "해법수학해법영어학원")
+    hh0 = open(os.path.join(DIST, "hakwon", "seoul-gangnam", he0["id"], "index.html"), encoding="utf-8").read()
+    ok("정적 학원 페이지에 견적 검증기 + quote.js + 이 학원 공시 수치",
+       'id="quote-check"' in hh0 and 'data-quote-widget' in hh0 and 'quote.js' in hh0
+       and "&quot;monthlyMedian&quot;: 260000" in hh0 and "&quot;hourlyMax&quot;: 15238" in hh0)
+    # API 키 0건 (산출물·소스·문서) — 접두사를 코드에서 조합해 검증 스크립트 자체에는 리터럴을 남기지 않는다
+    key_prefix = "gr" + "k_"
+    key_like = []
+    for dp, _dn, fn in os.walk(DIST):
+        for n in fn:
+            if n.endswith((".html", ".js", ".json", ".css", ".txt", ".xml", ".ics")):
+                t = open(os.path.join(dp, n), encoding="utf-8", errors="ignore").read()
+                if key_prefix in t:
+                    key_like.append(os.path.join(dp, n))
+    for rel in ("README.md", "web/app.js", "web/quote.js", "web/index.html", "scripts/build_web.py", "scripts/verify_web.py"):
+        t = open(os.path.join(ROOT, rel), encoding="utf-8", errors="ignore").read()
+        if key_prefix in t:
+            key_like.append(rel)
+    ok("API 키 접두사 0건 — dist·소스·README 전체", not key_like, f"{key_like[:3]}")
+    # README 첫 화면: 실행 1줄 + API 경로 요약표 + 스크린샷 갤러리
+    rdm = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    rd_top = rdm[:6000]
+    ok("README 맨 위에 빠른 실행 1줄", "python3 -m http.server" in rd_top and "dist" in rd_top)
+    ok("README 맨 위에 GenRank API 경로 요약표(6경로·GET·language=ko·11회)",
+       all(x in rd_top for x in ("/categories?language=ko", "/categories/services-education-math/questions", "/regions?language=ko", "/questions/", "/questions/results", "11회", "빌드 타임")))
+    ok("README 맨 위에 v3 데스크톱·모바일 스크린샷 임베드",
+       rd_top.count("screenshots/") >= 6 and "mobile-01-home.png" in rd_top and "desktop-01-home.png" in rd_top and "desktop-04-quote.png" in rd_top and "mobile-02-quote.png" in rd_top)
+
 
 def data_checks():
     print("[B] 데이터 v2 (매칭·금액·교습기간·중복)")
@@ -308,6 +371,110 @@ def main():
 
         page.screenshot(path=os.path.join(SHOTS, "desktop-01-home.png"))
 
+        print("[C-1b] v3 재방문 도구 바 · AI 금액 공개율 · 상담 견적 검증기 · 저장 · 정적 아틀라스")
+        ok("첫 화면 재방문 도구 바 3개 (저장한 학원·새 주 알림 .ics·상담 견적 검증)",
+           page.locator("#revisit-bar .revisit-btn").count() == 3
+           and page.locator("#saved-open").is_visible() and page.locator("#weekly-ics").is_visible() and page.locator("#quote-jump").is_visible())
+        ok("새 주 갱신 알림 = 실제 .ics 다운로드 링크(RRULE 주간 반복)",
+           page.get_attribute("#weekly-ics", "href") == "hagwon-first-weekly.ics"
+           and page.get_attribute("#weekly-ics", "download") is not None
+           and "RRULE:FREQ=WEEKLY;BYDAY=MO" in open(os.path.join(DIST, "hagwon-first-weekly.ics"), encoding="utf-8").read())
+        rh = page.evaluate("() => Array.from(document.querySelectorAll('#revisit-bar .revisit-btn')).map(b => Math.round(b.getBoundingClientRect().height))")
+        ok("재방문 도구 바 터치 높이 ≥44px", all(h >= 44 for h in rh), str(rh))
+        ok("저장한 학원 초기 0", page.inner_text("#saved-count") == "0")
+        board = page.inner_text("#amount-board")
+        ok("지역별 AI 금액 공개율 점수판(6개 지역·1.7%)", page.locator("#amount-board .board-item").count() == 6
+           and "1.7%" in board and "1.4%" in board and "5.4%" in board and "0.0%" in board)
+        ok("정적 아틀라스 6개 지역 카드 + 학원별 개별 링크 48곳 + GenRank 원문 링크",
+           page.locator("#static-atlas .atlas-card").count() == 6
+           and page.locator('#static-atlas a[href^="hakwon/"]').count() >= 48
+           and page.locator('#static-atlas a[href*="genrank.com/ko-kr/q/"]').count() >= 6
+           and page.locator('#static-atlas a[href*="genrank.com/ko-kr/e/"]').count() >= 48)
+        ok("영수증 패널에 상담 견적 검증기 바로 노출(해법수학 260,000원 기준)",
+           page.locator("#drawer-body .quote-widget").is_visible()
+           and "해법수학해법영어학원" in page.inner_text("#drawer-body .quote-target")
+           and "260,000원" in page.inner_text("#drawer-body .quote-target"))
+        qw = "#drawer-body .quote-widget"
+        page.fill(qw + " [data-quote-amount]", "450000")
+        page.fill(qw + " [data-quote-minutes]", "180")
+        page.fill(qw + " [data-quote-times]", "2")
+        page.locator(qw + " [data-quote-submit]").click()
+        page.wait_for_timeout(120)
+        qres = page.inner_text(qw + " .quote-result")
+        ok("견적 검증 450,000원 → 도장 '공시 초과 · 특강/교재 확인' + 차이 +190,000원/+73.1%",
+           page.locator(qw + " .q-stamp.over").count() == 1 and "공시 초과 · 특강/교재 확인" in qres
+           and "+190,000원" in qres and "+73.1%" in qres, qres.replace("\n", " ")[:100])
+        ok("견적 검증: 주당 180분 → 환산 34,522원/시간 · 공시 최고 초과 표시", "34,522원/시간" in qres and "공시 최고" in qres)
+        ok("견적 검증: 전화 확인 질문 3줄 자동 생성", page.locator(qw + " .quote-questions li").count() == 3
+           and "교재비" in qres and "주당" in qres and "공시된 14개 반" in qres)
+        ok("견적 검증: 순수 교습비 기준·기타경비 별도 참고 문구", "교재비·차량비 등 기타경비는 별도일 수 있습니다" in page.inner_text(qw))
+        page.fill(qw + " [data-quote-amount]", "250000")
+        page.fill(qw + " [data-quote-minutes]", "")
+        page.fill(qw + " [data-quote-times]", "")
+        page.locator(qw + " [data-quote-submit]").click()
+        page.wait_for_timeout(100)
+        ok("견적 검증 250,000원 → '공시 범위 안' (초록 도장)",
+           page.locator(qw + " .q-stamp.ok").count() == 1 and "공시 범위 안" in page.inner_text(qw + " .quote-result"))
+        page.fill(qw + " [data-quote-amount]", "290000")
+        page.locator(qw + " [data-quote-submit]").click()
+        page.wait_for_timeout(100)
+        ok("견적 검증 290,000원 → '확인 필요' (+11.5%)",
+           page.locator(qw + " .q-stamp.check").count() == 1 and "+11.5%" in page.inner_text(qw + " .quote-result"))
+        page.fill(qw + " [data-quote-amount]", "abc")
+        page.locator(qw + " [data-quote-submit]").click()
+        page.wait_for_timeout(100)
+        ok("견적 검증: 숫자 아닌 입력 → 친절한 오류 안내", "월 금액을 숫자로 입력해 주세요" in page.inner_text(qw + " .quote-result"))
+        page.fill(qw + " [data-quote-amount]", "")
+        # 첫 화면 견적 검증기
+        page.locator("#quote-jump").click()
+        page.wait_for_timeout(250)
+        ok("'상담 견적 검증' 버튼 → 견적 검증기로 이동·금액 입력칸 포커스",
+           page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('data-quote-amount'))") is True)
+        hw = "#quote-home-widget"
+        ok("첫 화면 견적 검증기: 지역·학원 선택(기본 = 강남 대표 해법수학)", page.locator("#quote-home-picker").is_visible()
+           and page.input_value("#quote-region") == "seoul-gangnam" and "해법수학해법영어학원" in page.inner_text(hw + " .quote-target"))
+        page.fill(hw + " [data-quote-amount]", "260000")
+        page.locator(hw + " [data-quote-submit]").click()
+        page.wait_for_timeout(120)
+        hres = page.inner_text(hw + " .quote-result")
+        ok("첫 화면 견적 검증 260,000원 → '공시 범위 안' · 0원 (0.0%)",
+           page.locator(hw + " .q-stamp.ok").count() == 1 and "0.0%" in hres and "0원" in hres)
+        page.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#quote-check').scrollIntoView({block: 'start'}); window.scrollBy(0, -10);")
+        page.wait_for_timeout(250)
+        page.screenshot(path=os.path.join(SHOTS, "desktop-04-quote.png"))
+        page.select_option("#quote-region", "gg-bundang")
+        page.wait_for_function("() => (document.querySelector('#quote-home-widget .quote-target')||{}).innerText && document.querySelector('#quote-home-widget .quote-target').innerText.includes('경기도교육청')", timeout=5000)
+        ok("견적 검증기 지역 전환 → 분당 공시 기준으로 바뀜", "경기도교육청" in page.inner_text(hw + " .quote-target") and "분당" in page.inner_text(hw + " .quote-target"))
+        page.select_option("#quote-region", "seoul-gangnam")
+        page.wait_for_function("() => (document.querySelector('#quote-home-widget .quote-target')||{}).innerText && document.querySelector('#quote-home-widget .quote-target').innerText.includes('서울특별시교육청')", timeout=5000)
+        # 정적 아틀라스 스크린샷
+        page.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#static-atlas').scrollIntoView({block: 'start'}); window.scrollBy(0, -10);")
+        page.wait_for_timeout(250)
+        page.screenshot(path=os.path.join(SHOTS, "desktop-05-atlas.png"))
+        # 저장한 학원
+        page.evaluate("window.scrollTo(0,0)")
+        page.locator('#drawer-body [data-action="save"]').click()
+        page.wait_for_timeout(120)
+        ok("저장하기 → 저장한 학원 1 (localStorage) · 버튼 변경", page.inner_text("#saved-count") == "1"
+           and "해법수학해법영어학원" in page.evaluate("() => localStorage.getItem('hagwon-first-saved-v1')")
+           and "저장됨" in page.locator('#drawer-body [data-action="save"]').inner_text())
+        page.locator("#saved-open").click()
+        page.wait_for_selector("#saved-layer:not([hidden])")
+        ok("저장한 학원 패널: 목록·영수증 보기·비교에 담기·정적 영수증 링크", "저장한 학원 1곳" in page.inner_text("#saved-body")
+           and "해법수학해법영어학원" in page.inner_text("#saved-body")
+           and page.locator("#saved-body [data-saved-open-app]").count() == 1
+           and page.locator("#saved-body [data-saved-compare]").count() == 1
+           and page.locator('#saved-body a[href^="hakwon/"]').count() == 1)
+        page.locator("#saved-body [data-saved-compare]").click()
+        page.wait_for_timeout(150)
+        ok("저장 목록 → 비교에 담기 (비교 바 1곳)", page.inner_text("#compare-count") == "1" and page.locator("#compare-bar").is_visible())
+        page.locator("#saved-body [data-saved-compare]").click()
+        page.wait_for_timeout(150)
+        ok("저장 목록 → 비교에서 빼기", page.locator("#compare-bar").is_hidden())
+        page.locator('#saved-body [data-close="saved"]').click()
+        page.wait_for_selector("#saved-layer", state="hidden")
+        ok("저장한 학원 패널 닫기 · 개수 유지", page.locator("#saved-layer").is_hidden() and page.inner_text("#saved-count") == "1")
+
         print("[C-2] 영수증 패널(시대인재 = 브랜드 대표)")
         page.evaluate("document.querySelector('#list').scrollIntoView()")
         page.locator("#list .entry-name").first.click()
@@ -373,6 +540,17 @@ def main():
         ok("후보 전환 시 영수증 변경", before != after, f"{before} → {after}")
         page.fill("#q", "")
         page.wait_for_timeout(280)
+
+        print("[C-4b] 빈 결과 안내 · 조건 초기화")
+        page.fill("#q", "zzzz없는학원")
+        page.wait_for_timeout(320)
+        ok("검색 결과 0건 → 친절한 안내 + 조건 초기화 버튼",
+           page.locator("#list .entry-empty").count() == 1 and "조건에 맞는 학원이 없습니다" in page.inner_text("#list")
+           and page.locator("#list [data-reset-conditions]").is_visible() and "zzzz없는학원" in page.inner_text("#list"))
+        page.locator("#list [data-reset-conditions]").click()
+        page.wait_for_timeout(200)
+        ok("조건 초기화 → 검색어 비고 전체 20곳 복귀", page.input_value("#q") == "" and page.locator("#list .entry").count() == 20
+           and "전체 73개 중 73개" in page.inner_text("#list-count"))
 
         print("[C-5] 필터 · 정렬 · 보기 · 지역 전환")
         page.click('#filter-tabs [data-filter="unmatched"]')
@@ -507,6 +685,68 @@ def main():
         page2.close()
         ctx.close()
 
+        # ── v3 안정성: 스켈레톤 · 느린 응답 · 실패/재시도 · 초기 로드 실패 · 오프라인 ──
+        print("[D-1b] v3 안정성: 로딩 스켈레톤 · 느린 응답 · 실패/다시 시도 · 오프라인 안내")
+        fctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR")
+        fp = fctx.new_page()
+
+        # 1) 느린 지역 응답: 요청을 붙잡아 두고 스켈레톤·2초 안내 확인
+        held = {}
+
+        def hold_route(route):
+            held["route"] = route
+
+        fp.route("**/data/region-gg-suwon.json", hold_route)
+        fp.goto(base + "/?region=gg-suwon", wait_until="domcontentloaded")
+        fp.wait_for_selector("#list .skeleton-entry", timeout=5000)
+        ok("로딩 중 스켈레톤 5줄 + '불러오는 중' 안내 + aria-busy", fp.locator("#list .skeleton-entry").count() == 5
+           and fp.locator("#load-note").is_visible() and "불러오는 중" in fp.inner_text("#load-note")
+           and fp.get_attribute("#list", "aria-busy") == "true")
+        fp.wait_for_timeout(2300)
+        ok("느린 응답 2초 후 추가 안내 문구", "2초 넘게" in fp.inner_text("#load-note"))
+        held["route"].continue_()
+        fp.wait_for_selector("#list .entry:not(.skeleton-entry)", timeout=6000)
+        ok("느린 응답 후 정상 목록 복귀(수원 90개) · 안내 숨김", "전체 90개 중 90개" in fp.inner_text("#list-count") and fp.locator("#load-note").is_hidden())
+        fp.unroute("**/data/region-gg-suwon.json")
+
+        # 2) 지역 데이터 실패 → 안내 + 다시 시도 → 복구
+        fp.route("**/data/region-busan.json", lambda route: route.abort())
+        fp.select_option("#region-select", "busan")
+        fp.wait_for_selector("#list .load-error", timeout=5000)
+        le = fp.inner_text("#list .load-error")
+        ok("지역 데이터 실패 → 친절한 안내 + '다시 시도' + 정적 대체 링크",
+           "영수증 데이터를 불러오지 못했습니다" in le and fp.locator("#list [data-retry]").is_visible()
+           and fp.locator('#list a[href="r/busan/"]').count() == 1 and "오류 내용" in le, le.replace("\n", " ")[:100])
+        fp.unroute("**/data/region-busan.json")
+        fp.locator("#list [data-retry]").click()
+        fp.wait_for_selector("#list .entry:not(.skeleton-entry):not(.load-error)", timeout=6000)
+        ok("'다시 시도' → 부산 목록 정상 복구", "전체 105개 중 105개" in fp.inner_text("#list-count") and fp.locator("#list .load-error").count() == 0)
+
+        # 3) 첫 데이터(index.json) 실패 → 오류 화면 + 다시 시도 → 복구
+        fp2 = fctx.new_page()
+        fp2.route("**/data/index.json", lambda route: route.abort())
+        fp2.goto(base + "/", wait_until="domcontentloaded")
+        fp2.wait_for_selector("#state-screen:not([hidden])", timeout=5000)
+        ok("첫 데이터 실패 → 오류 안내 화면 + '다시 시도'", "데이터를 불러오지 못했습니다" in fp2.inner_text("#state-screen")
+           and fp2.locator("#state-screen [data-init-retry]").is_visible() and fp2.locator("#controls").is_hidden())
+        fp2.unroute("**/data/index.json")
+        fp2.locator("#state-screen [data-init-retry]").click()
+        fp2.wait_for_selector("#list .entry", timeout=6000)
+        ok("오류 화면 '다시 시도' → 첫 화면 정상 복구", fp2.locator("#list .entry").count() == 20
+           and fp2.locator("#controls").is_visible() and fp2.locator("#state-screen").is_hidden())
+        fp2.close()
+
+        # 4) 오프라인 안내 (실제 브라우저 오프라인 + offline 이벤트)
+        fctx.set_offline(True)
+        fp.evaluate("window.dispatchEvent(new Event('offline'))")
+        fp.wait_for_timeout(150)
+        ok("오프라인 → 상단 안내 배너 표시", fp.locator("#offline-banner").is_visible() and "오프라인 상태입니다" in fp.inner_text("#offline-banner"))
+        fctx.set_offline(False)
+        fp.evaluate("window.dispatchEvent(new Event('online'))")
+        fp.wait_for_timeout(150)
+        ok("온라인 복귀 → 오프라인 안내 숨김", fp.locator("#offline-banner").is_hidden())
+        fctx.close()
+
         # ── 모바일 390×844 ──────────────────────────────────────────────────
         print("[D-2] 모바일 390×844 · 320px")
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
@@ -530,12 +770,44 @@ def main():
             return { region: q('#region-select'), tab: q('.tab'), check: q('.entry-check'), open: q('.entry-open'), q: q('#q') };
         }""")
         ok("터치 목표 ≥44px", all(v >= 44 for v in sizes.values()), str(sizes))
+        mr = mp.evaluate("() => Array.from(document.querySelectorAll('#revisit-bar .revisit-btn')).map(b => { const r = b.getBoundingClientRect(); return {l: r.left, r: r.right, h: r.height}; })")
+        ok("모바일 재방문 도구 바 3개 · 터치 높이 ≥44 · 화면 안", len(mr) == 3 and all(x["h"] >= 44 and x["r"] <= 390 and x["l"] >= 0 for x in mr), str([(round(x['l']), round(x['r']), round(x['h'])) for x in mr]))
+        ok("모바일 AI 금액 공개율 점수판 6개 지역", mp.locator("#amount-board .board-item").count() == 6 and "1.7%" in mp.inner_text("#amount-board"))
+        mp.locator("#quote-check").scroll_into_view_if_needed()
+        mp.wait_for_timeout(150)
+        mp.fill("#quote-home-widget [data-quote-amount]", "450000")
+        mp.fill("#quote-home-widget [data-quote-minutes]", "180")
+        mp.locator("#quote-home-widget [data-quote-submit]").click()
+        mp.wait_for_timeout(160)
+        ok("모바일 견적 검증기 450,000원 → '공시 초과 · 특강/교재 확인' 도장 + 질문 3줄",
+           mp.locator("#quote-home-widget .q-stamp.over").count() == 1
+           and "공시 초과 · 특강/교재 확인" in mp.inner_text("#quote-home-widget .quote-result")
+           and mp.locator("#quote-home-widget .quote-questions li").count() == 3)
+        mp.locator("#quote-home-widget .quote-verdict").scroll_into_view_if_needed()
+        mp.wait_for_timeout(150)
+        mp.screenshot(path=os.path.join(SHOTS, "mobile-02-quote.png"))
+        ok("모바일 견적 검증기 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
         mp.locator("#list .entry-name").first.click()
         mp.wait_for_selector("#drawer-layer:not([hidden])")
         ok("모바일 영수증 전체 폭", abs(mp.evaluate("document.querySelector('#drawer').getBoundingClientRect().width") - 390) < 1)
         fs = mp.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#drawer-body table.courses')).fontSize)")
         ok("모바일 공시 반 표 12px 이상", fs >= 12, f"{fs}px")
+        mp.wait_for_timeout(120)
+        mp.screenshot(path=os.path.join(SHOTS, "mobile-03-receipt.png"))
+        ok("모바일 영수증 안 견적 검증기 · 가로 넘침 0", mp.locator("#drawer-body .quote-widget").count() == 1
+           and mp.evaluate("document.querySelector('#drawer').scrollWidth - document.querySelector('#drawer').clientWidth") == 0)
+        mp.locator("#drawer-body [data-action=save]").click()
+        mp.wait_for_timeout(120)
         mp.keyboard.press("Escape")
+        mp.locator("#saved-open").click()
+        mp.wait_for_selector("#saved-layer:not([hidden])")
+        mp.wait_for_timeout(150)
+        ok("모바일 저장한 학원 패널: 1곳 · 비교에 담기·정적 영수증", "저장한 학원 1곳" in mp.inner_text("#saved-body")
+           and mp.locator("#saved-body [data-saved-compare]").count() == 1 and mp.locator('#saved-body a[href^="hakwon/"]').count() == 1)
+        mp.screenshot(path=os.path.join(SHOTS, "mobile-04-saved.png"))
+        mp.keyboard.press("Escape")
+        mp.wait_for_selector("#saved-layer", state="hidden")
+        ok("모바일 저장 패널 닫기 · 저장한 학원 1 유지", mp.locator("#saved-count").inner_text() == "1")
 
         for w in (320, 375, 430):
             mp.set_viewport_size({"width": w, "height": 800})
@@ -559,6 +831,12 @@ def main():
             print("  ", e)
         raise SystemExit(f"FAIL: {len(errors)} console/request errors")
     ok("콘솔 에러 0 · 페이지 예외 0 · 실패 요청 0")
+
+    print("[F] v3 스크린샷 파일")
+    for shot in ("desktop-01-home.png", "desktop-02-receipt.png", "desktop-03-compare.png", "desktop-04-quote.png", "desktop-05-atlas.png",
+                 "mobile-01-home.png", "mobile-02-quote.png", "mobile-03-receipt.png", "mobile-04-saved.png"):
+        p = os.path.join(SHOTS, shot)
+        ok(f"스크린샷 파일 존재: {shot}", os.path.exists(p) and os.path.getsize(p) > 20000, f"{os.path.getsize(p) // 1024 if os.path.exists(p) else 0} KB")
 
     print(f"\nALL PASS — {len(checks)} checks")
 

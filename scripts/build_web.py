@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""「학원비 먼저」 v2 정적 SSG 빌드 → dist/
+"""「학원비 먼저」 v3 정적 SSG 빌드 → dist/
 
 만드는 것 (~490쪽)
-  /                                     SPA 홈 (첫 HTML에 히어로·방법론 포함)
+  /                                     SPA 홈 (첫 HTML에 히어로·재방문 바·AI 금액 공개율·6개 지역 정적 아틀라스·견적 검증기·방법론 포함)
   /c/services-education-math/           카테고리 요약
   /r/{slug}/                            지역 6쪽
   /q/{question_slug}/                   질문 6쪽
   /hakwon/{slug}/{entity_id}/           AI 추천 학원 475쪽 (첫 HTML에 학원명·주소·시간당 단가·공시 반 표·AI 언급·원문 발췌·출처/기준일)
   /404.html                             404 안내 (SPA 복사본 아님)
-  /sitemap.xml  /robots.txt
+  /sitemap.xml  /robots.txt  /hagwon-first-weekly.ics (매주 월 06:00 KST RRULE)
 
 페이지마다
   - 개별 <title> · <meta name="description"> · og:title/description · 절대 URL og:image · canonical · og:url
@@ -34,7 +34,7 @@ WEB = os.path.join(ROOT, "web")
 DIST = os.path.join(ROOT, "dist")
 CATEGORY = "services-education-math"
 DEFAULT_BASE = "https://hagwon-first.pages.dev"
-COPY_FILES = ["styles.css", "app.js", "favicon.svg", "og.png"]
+COPY_FILES = ["styles.css", "app.js", "quote.js", "favicon.svg", "og.png"]
 COPY_DIRS = ["fonts", "data", "og"]
 STATUS_CLASS = {"confirmed": "ok", "check": "warn", "unmatched": "bad"}
 TIER_LABEL = {
@@ -65,6 +65,113 @@ def hr(n):
 def jsonld_script(obj) -> str:
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
     return s.replace("</", "<\\/")
+
+
+# ── v3: 상담 견적 즉석 검증기 (web/quote.js 와 같은 마크업·같은 문구) ──────────
+QUOTE_HINT = (
+    '<p class="caption quote-hint">월 금액을 입력하고 ‘공시와 대조하기’를 누르면 <b>차이(원·%)</b> · '
+    '<b>도장 판정</b> · <b>전화할 때 그대로 읽는 확인 질문 3줄</b>이 바로 나옵니다. '
+    '계산은 이 브라우저에서만 하며 어디에도 보내지 않습니다.</p>'
+)
+QUOTE_NOTE = (
+    '<p class="caption quote-note">참고: 공시 금액은 순수 교습비 기준이며 교재비·차량비 등 기타경비는 별도일 수 있습니다. '
+    '이 도장 판정은 상담 전에 물어볼 것을 정리해 주는 참고값이며, 학원의 실제 견적을 확정하지 않습니다. '
+    '입력값은 이 브라우저 안에서만 계산하며 어디에도 저장·전송되지 않습니다.</p>'
+)
+
+
+def qwon(n):
+    if n is None:
+        return "—"
+    return f"{int(round(float(n))):,}원"
+
+
+def qhr(n):
+    if n is None:
+        return "—"
+    return f"{int(round(float(n))):,}원/시간"
+
+
+def quote_target(ent, ac, doc, meta) -> dict:
+    """web/app.js quoteTargetFor 와 같은 구조. 첫 HTML에 data-target 으로 박힌다."""
+    b = doc.get("baseline") or {}
+    if not ac:
+        note = "공시에서 학원을 찾지 못해 지역 보습 중앙값으로 대조합니다."
+    elif ent.get("brand"):
+        note = f"같은 브랜드 {ent['brand']['siblings']}곳 중 대표 1곳의 공시 금액 기준입니다. 상담할 지점이 맞는지 확인하세요."
+    elif ent.get("status") == "check":
+        note = "이름 일부 일치·확인 필요 학원의 공시 금액 기준입니다."
+    else:
+        note = ""
+    return {
+        "name": ac["name"] if ac else ent["name"],
+        "regionName": meta["name"],
+        "authority": doc["disclosure"]["authority"],
+        "asOf": doc["disclosure"]["as_of"],
+        "week": doc["week_start"],
+        "monthlyMedian": ac.get("monthly_median") if ac else None,
+        "monthlyN": ac.get("monthly_n") if ac else None,
+        "monthlyBasis": ((ac.get("monthly_basis") or "공시 파일에 교습기간 항목 없음") if (ac and ac.get("monthly_median") is None) else None),
+        "hourlyMedian": ac.get("hourly_median") if ac else None,
+        "hourlyN": ac.get("hourly_n") if ac else None,
+        "hourlyMin": ac.get("hourly_min") if ac else None,
+        "hourlyMax": ac.get("hourly_max") if ac else None,
+        "rowCount": ac.get("row_count") if ac else None,
+        "extraRows": ac.get("extra_rows") if ac else None,
+        "extraMax": ac.get("extra_max") if ac else None,
+        "baselineMonthly": b.get("monthly_median"),
+        "baselineMonthlyN": b.get("monthly_rows"),
+        "baselineHourly": b.get("hourly_median"),
+        "baselineLabel": b.get("label") or "지역 보습",
+        "note": note,
+    }
+
+
+def quote_target_line(t: dict) -> str:
+    parts = [f'<span class="qt-k">대조 기준</span> <b>{esc(t["name"])}</b>']
+    if t.get("monthlyMedian") is not None:
+        parts.append(f'공시 월 교습비 중앙값 <b class="num">{qwon(t["monthlyMedian"])}</b>' + (f'({t["monthlyN"]}개 반 환산)' if t.get("monthlyN") else ""))
+    elif t.get("rowCount") is None and t.get("baselineMonthly") is not None:
+        parts.append(f'학원 공시 없음 → {esc(t.get("baselineLabel") or "지역 보습")} 월 중앙값 <b class="num">{qwon(t["baselineMonthly"])}</b>로 대체')
+    elif t.get("baselineMonthly") is not None:
+        parts.append(f'월 환산 불가 → {esc(t.get("baselineLabel") or "지역 보습")} 월 중앙값 <b class="num">{qwon(t["baselineMonthly"])}</b>로 대체')
+    else:
+        parts.append("월 환산 불가(공시 파일에 교습기간 항목 없음) → 시간당 단가로만 비교")
+    if t.get("hourlyMedian") is not None:
+        tail = ""
+        if t.get("hourlyMin") is not None and t.get("hourlyMax") is not None:
+            tail = f' <span class="caption">(최저 {int(round(t["hourlyMin"])):,} ~ 최고 {int(round(t["hourlyMax"])):,}원 · {t.get("hourlyN")}개 반)</span>'
+        parts.append(f'시간당 중앙값 <b class="num">{qhr(t["hourlyMedian"])}</b>{tail}')
+    elif t.get("baselineHourly") is not None:
+        parts.append(f'지역 보습 시간당 중앙값 <b class="num">{qhr(t["baselineHourly"])}</b>')
+    parts.append(f'<span class="caption">{esc(t.get("authority") or "")} {esc(t.get("asOf") or "")} 기준 · 출처: GenRank.com {esc(t.get("week") or "")} 주</span>')
+    html = " · ".join(parts)
+    if t.get("note"):
+        html += f'<br><span class="caption qt-note">{esc(t["note"])}</span>'
+    return html
+
+
+def quote_markup(t: dict) -> str:
+    return (
+        f'<p class="quote-target" data-quote-target-line>{quote_target_line(t)}</p>'
+        '<form class="quote-form" data-quote-form novalidate>'
+        '<label class="quote-field quote-field-amount"><span class="quote-label">월 금액 <b>(원)</b></span>'
+        '<input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 450000" data-quote-amount></label>'
+        '<div class="quote-row">'
+        '<label class="quote-field"><span class="quote-label">주당 수업 시간 <b>(분 · 선택)</b></span>'
+        '<input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="주 2회 90분 → 180" data-quote-minutes></label>'
+        '<label class="quote-field"><span class="quote-label">주당 회차 <b>(회 · 선택)</b></span>'
+        '<input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 2" data-quote-times></label>'
+        '</div>'
+        '<button type="submit" class="btn btn-primary quote-submit" data-quote-submit>공시와 대조하기</button>'
+        '</form>'
+        f'<div class="quote-result" data-quote-result aria-live="polite">{QUOTE_HINT}</div>'
+        f'{QUOTE_NOTE}'
+    )
+
+
+def quote_widget_html(t: dict) -> str:
+    return f'<div class="quote-widget" data-quote-widget data-target="{esc(json.dumps(t, ensure_ascii=False))}">{quote_markup(t)}</div>'
 
 
 def head_html(*, title, desc, canonical, og_image, root, jsonld, noindex=False) -> str:
@@ -188,6 +295,15 @@ def build_hakwon_page(ent, doc, meta, base, root) -> str:
             "<b>공시에 없음이 나쁨을 뜻하지 않습니다.</b> 상담 전에 학원 이름·주소·등록번호를 직접 확인하세요.</p></div>"
         )
 
+    qt = quote_target(ent, ac, doc, meta)
+    parts.append(
+        '<section class="quote-section quote-static" id="quote-check" aria-labelledby="quote-static-title">'
+        '<p class="caption">상담 견적 즉석 검증기 · 이 학원 공시 기준</p>'
+        '<h2 class="quote-h2" id="quote-static-title">학원에서 들은 월 금액, 공시와 바로 대조</h2>'
+        f'{quote_widget_html(qt)}'
+        '</section>'
+    )
+
     if ent.get("amount"):
         a = ent["amount"]
         parts.append(
@@ -248,7 +364,7 @@ def build_hakwon_page(ent, doc, meta, base, root) -> str:
         f"<p>공시: {esc(doc['disclosure']['authority'])} {esc(doc['disclosure']['as_of'])} 기준 · {esc(doc['disclosure']['source_name'])}</p></div>"
     )
 
-    body = "\n".join(parts)
+    body = "\n".join(parts) + f'\n<script src="{root}quote.js" defer></script>'
 
     org = {
         "@context": "https://schema.org",
@@ -439,10 +555,156 @@ def build_category_page(idx, base) -> str:
     return page_wrap(title=title, desc=desc, canonical=canonical, og_image=f"{base}/og.png", root=root, jsonld=ld, body=body)
 
 
-def build_404(base) -> str:
-    links = "".join(
-        f'<li><a href="{base}/r/{r["slug"]}/">{esc(r["name"])}</a></li>' for r in []
+# ── v3: 첫 HTML 정적 아틀라스 — 6개 지역 표(GenRank 원문 링크) + 대표 학원 48곳 링크 ──
+def rate_pct(n, d) -> str:
+    return f"{100.0 * n / d:.1f}%" if d else "0.0%"
+
+
+def _rep_key(e):
+    ac = e.get("academy")
+    return (
+        1 if (ac and e.get("amount")) else 0,
+        1 if (ac and e.get("status") == "confirmed") else 0,
+        1 if ac else 0,
+        e.get("mentions4w", 0),
+        e.get("answer_models", 0),
     )
+
+
+def pick_rep(doc):
+    return sorted(doc["entities"], key=_rep_key, reverse=True)[0]
+
+
+def pick_dir_entities(doc, n=8):
+    return sorted(doc["entities"], key=_rep_key, reverse=True)[:n]
+
+
+def atlas_card(meta, doc) -> str:
+    slug = meta["slug"]
+    s = doc["stats"]
+    b = doc["baseline"]
+    rep = pick_rep(doc)
+    ac = rep.get("academy")
+    rep_name = ac["name"] if ac else rep["name"]
+    rate = rate_pct(s["entities_with_amount"], s["n_entities"])
+    return (
+        f'<article class="atlas-card" data-region="{esc(slug)}">'
+        f'<h3 class="atlas-region"><a href="r/{esc(slug)}/">{esc(meta["name"])}</a> '
+        f'<span class="caption">공시 {esc(doc["disclosure"]["as_of"])} · {esc(doc["disclosure"]["authority"])}</span></h3>'
+        f'<p class="atlas-q">질문 “{esc(doc["question"]["text"])}” '
+        f'<a class="ext-link" href="{esc(meta["question_url"])}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a></p>'
+        f'<p class="atlas-stat"><span class="k">AI 금액 공개율</span> <b class="num">{s["entities_with_amount"]}/{s["n_entities"]}곳 ({rate})</b> '
+        f'<span class="caption">학원별 금액 답 {s["responses_with_academy_amount"]}/{s["responses_total"]}편</span></p>'
+        f'<p class="atlas-stat"><span class="k">시간당 중앙값</span> AI 추천 <b class="num">{qhr(s.get("ai_hourly_median"))}</b> '
+        f'vs {esc(b["label"])} <b class="num">{qhr(b.get("hourly_median"))}</b> <span class="caption">({b["rows"]:,}개 반)</span></p>'
+        f'<p class="atlas-rep"><span class="k">대표 추천</span> '
+        f'<a href="hakwon/{esc(slug)}/{esc(rep["id"])}/">{esc(rep_name)} 공시 영수증</a> · '
+        f'<a class="ext-link" href="{esc(rep["url"])}" target="_blank" rel="noopener">GenRank 학원 원문 ↗</a></p>'
+        f'<p class="caption atlas-links"><a href="r/{esc(slug)}/">지역 전체 {s["n_entities"]}곳</a> · '
+        f'<a href="q/{esc(meta["question_slug"])}/">질문 페이지</a> · '
+        f'<a href="{esc(meta["category_region_url"])}" target="_blank" rel="noopener">GenRank 지역 페이지</a></p>'
+        '</article>'
+    )
+
+
+def atlas_dir_col(meta, doc) -> str:
+    slug = meta["slug"]
+    ents = pick_dir_entities(doc, 8)
+    lis = []
+    for e in ents:
+        ac = e.get("academy")
+        nm = ac["name"] if ac else e["name"]
+        if ac and ac.get("hourly_median") is not None:
+            meta_txt = f'{int(round(ac["hourly_median"])):,}원/시간 · {ac["row_count"]}개 반'
+        else:
+            meta_txt = "공시 미확인"
+        lis.append(
+            f'<li><a href="hakwon/{esc(slug)}/{esc(e["id"])}/">{esc(nm)}</a> '
+            f'<span class="atlas-dir-meta num">{esc(meta_txt)}</span> '
+            f'<a class="ext-link" href="{esc(e["url"])}" target="_blank" rel="noopener">GenRank ↗</a></li>'
+        )
+    return (
+        f'<div class="atlas-dir-col"><p class="atlas-dir-title"><a href="r/{esc(slug)}/">{esc(meta["name"])}</a> '
+        f'<span class="caption">{meta["n_entities"]}곳 중 {len(ents)}곳</span></p>'
+        f'<ul class="atlas-dir-list">{"".join(lis)}</ul>'
+        f'<p class="caption"><a href="r/{esc(slug)}/">지역 전체 {meta["n_entities"]}곳</a> · '
+        f'<a href="q/{esc(meta["question_slug"])}/">질문 페이지</a></p></div>'
+    )
+
+
+def amount_board_items(idx) -> str:
+    regs = idx["regions"]
+    rates = [(r["entities_with_amount"] / r["n_entities"] * 100.0) if r["n_entities"] else 0.0 for r in regs]
+    mx = max(rates) or 1.0
+    out = []
+    for r, rate in zip(regs, rates):
+        w = max(3, int(round(rate / mx * 100))) if rate > 0 else 0
+        out.append(
+            f'            <li class="board-item"><a class="board-region" href="r/{esc(r["slug"])}/" title="{esc(r["name"])}">{esc(r.get("short") or r["name"])}</a>'
+            f'<span class="board-bar" aria-hidden="true"><i style="width:{w}%"></i></span>'
+            f'<span class="board-val num">{rate:.1f}% <small>{r["entities_with_amount"]}/{r["n_entities"]}</small></span></li>'
+        )
+    return "\n".join(out)
+
+
+def _ics_fold(line: str) -> str:
+    """RFC 5545: 75바이트 넘는 줄은 CRLF + 공백으로 접는다 (UTF-8 바이트 기준)."""
+    if len(line.encode("utf-8")) <= 75:
+        return line
+    chunks = []
+    cur = b""
+    for ch in line:
+        cb = ch.encode("utf-8")
+        if len(cur) + len(cb) > 75:
+            chunks.append(cur)
+            cur = b" " + cb
+        else:
+            cur += cb
+    chunks.append(cur)
+    return "\r\n".join(c.decode("utf-8") for c in chunks)
+
+
+def build_weekly_ics(base: str, week_start: str) -> str:
+    """주간 갱신 알림 — 매주 월요일 06:00 KST 반복 (RRULE:FREQ=WEEKLY;BYDAY=MO)."""
+    from datetime import datetime, timedelta, timezone
+    kst = timezone(timedelta(hours=9))
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    local = now.astimezone(kst)
+    days_ahead = (0 - local.weekday()) % 7  # 월요일 = 0
+    start = (local + timedelta(days=days_ahead)).replace(hour=6, minute=0, second=0, microsecond=0)
+    if start <= local:
+        start += timedelta(days=7)
+
+    def ics_esc(s: str) -> str:
+        return (str(s).replace("\\", "\\\\").replace("\r\n", "\\n").replace("\n", "\\n")
+                .replace(",", "\\,").replace(";", "\\;"))
+
+    desc = (
+        "매주 월요일 06:00(한국 시간)에 「학원비 먼저」의 새 주 측정 주(GenRank.com)와 교습비 공시가 갱신됐는지 확인하세요. "
+        f"지금 보고 있는 측정 주는 {week_start}입니다. "
+        "AI가 추천한 학원의 공시 교습비 영수증과 상담 견적 검증기를 다시 열어 보세요. 출처: GenRank.com"
+    )
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hagwon First//Weekly//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE", "TZID:Asia/Seoul", "BEGIN:STANDARD", "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0900", "TZOFFSETTO:+0900", "TZNAME:KST", "END:STANDARD", "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        "UID:hagwon-first-weekly-" + start.strftime("%Y%m%d") + "@hagwon-first.github.io",
+        "DTSTAMP:" + now.strftime("%Y%m%dT%H%M%SZ"),
+        "DTSTART;TZID=Asia/Seoul:" + start.strftime("%Y%m%dT060000"),
+        "DTEND;TZID=Asia/Seoul:" + start.strftime("%Y%m%dT061500"),
+        "RRULE:FREQ=WEEKLY;BYDAY=MO",
+        "SUMMARY:" + ics_esc("학원비 먼저 — 새 주 GenRank 측정 주·교습비 공시 갱신 확인"),
+        "DESCRIPTION:" + ics_esc(desc),
+        "URL:" + base + "/",
+        "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY",
+        "DESCRIPTION:" + ics_esc("새 주 갱신 확인 — 학원비 먼저"), "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR",
+    ]
+    return "\r\n".join(_ics_fold(l) for l in lines) + "\r\n"
+
+
+def build_404(base) -> str:
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -489,6 +751,8 @@ def main():
         raise SystemExit("web/data/index.json 이 없습니다. 먼저 python3 scripts/build_web_data.py 를 실행하세요.")
     idx = json.load(open(idx_path, encoding="utf-8"))
     t = idx["totals"]
+    docs = {m["slug"]: json.load(open(os.path.join(WEB, "data", f"region-{m['slug']}.json"), encoding="utf-8"))
+            for m in idx["regions"]}
 
     tokens = {
         "{{t.week}}": esc(idx["week_start"]),
@@ -503,6 +767,7 @@ def main():
         "{{t.responses_with_academy_amount}}": fmt(t["responses_with_academy_amount"]),
         "{{t.responses_with_region_amount}}": fmt(t["responses_with_region_amount"]),
         "{{t.entities_with_amount}}": fmt(t["entities_with_amount"]),
+        "{{t.amount_rate_pct}}": f"{100 * t['entities_with_amount'] / t['entities']:.1f}",
         "{{t.regions}}": fmt(len(idx["regions"])),
         "{{t.matched_pct}}": f"{100 * t['matched'] / t['entities']:.1f}",
         "{{canonical}}": base + "/",
@@ -521,6 +786,18 @@ def main():
         )
     tokens["{{regionOptions}}"] = options
     tokens["{{regionTable}}"] = "\n              ".join(rows)
+
+    # v3: 첫 HTML 정적 아틀라스·공개율 점수판·기본 견적 검증기
+    tokens["{{amountBoard}}"] = amount_board_items(idx)
+    tokens["{{atlasCards}}"] = "\n".join(atlas_card(m, docs[m["slug"]]) for m in idx["regions"])
+    tokens["{{atlasDir}}"] = "\n".join(atlas_dir_col(m, docs[m["slug"]]) for m in idx["regions"])
+    c = idx["contrast"]
+    cmeta = next(m for m in idx["regions"] if m["slug"] == c["region_slug"])
+    cdoc = docs[c["region_slug"]]
+    cent = next(e for e in cdoc["entities"] if e["id"] == c["entity_id"])
+    qt_default = quote_target(cent, cent.get("academy"), cdoc, cmeta)
+    tokens["{{quoteDefaultTarget}}"] = esc(json.dumps(qt_default, ensure_ascii=False))
+    tokens["{{quoteDefaultMarkup}}"] = quote_markup(qt_default)
 
     home_ld = {
         "@context": "https://schema.org",
@@ -551,6 +828,7 @@ def main():
 
     write("index.html", html)
     write("404.html", build_404(base))
+    write("hagwon-first-weekly.ics", build_weekly_ics(base, idx["week_start"]))
 
     for name in COPY_FILES:
         src = os.path.join(WEB, name)

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터</title>
-  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳. 시도교육청 공시 교습비를 학원별 영수증으로 확인하고 2~3곳을 비교해 인쇄합니다. 출처: GenRank.com">
+  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 시도교육청 공시 교습비를 학원별 영수증으로 확인하고, 상담에서 들은 월 금액을 공시와 즉시 대조(도장 판정)하며 2~3곳을 비교·인쇄합니다. 출처: GenRank.com">
   <meta name="theme-color" content="#FBF9F4">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터">
-  <meta property="og:description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳. 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 출처: GenRank.com">
+  <meta property="og:description" content="AI 6개 모델이 추천한 학원 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 상담 견적 즉석 검증기로 월 금액을 공시와 대조합니다. 출처: GenRank.com">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:image" content="{{ogImage}}">
@@ -23,6 +23,10 @@
 <body>
   <a class="skip-link" href="#main">본문으로</a>
 
+  <div id="offline-banner" class="offline-banner" role="status" hidden>
+    <b>오프라인 상태입니다.</b> 인터넷 연결이 끊겼습니다. 이미 불러온 화면과 정적 영수증은 계속 볼 수 있고, 연결되면 자동으로 다시 불러옵니다.
+  </div>
+
   <div class="app">
     <div class="column">
       <header class="masthead">
@@ -35,13 +39,39 @@
         <h1>AI가 추천한 학원,<br>상담 전에 수강료부터</h1>
         <p class="lede">AI에게 “○○동 수학 학원”을 물어본 날 밤, 내일 전화하기 전에 보는 공시 영수증입니다. AI는 학원 이름은 잘 알려 주지만 학원비는 거의 말하지 않습니다.</p>
 
+        <nav class="revisit-bar" id="revisit-bar" aria-label="다시 찾을 때 쓰는 도구">
+          <p class="revisit-kicker">다시 찾을 때 · 이 브라우저에만 저장 · 서버 없음</p>
+          <div class="revisit-grid">
+            <button type="button" class="revisit-btn" id="saved-open" data-saved-open>
+              <span class="revisit-label">저장한 학원 <b class="num" id="saved-count">0</b></span>
+              <span class="revisit-sub">저장 목록 열기</span>
+            </button>
+            <a class="revisit-btn" id="weekly-ics" href="hagwon-first-weekly.ics" download="학원비-먼저-주간갱신.ics">
+              <span class="revisit-label">새 주 갱신 알림 <b>.ics</b></span>
+              <span class="revisit-sub">매주 월 06:00 KST</span>
+            </a>
+            <button type="button" class="revisit-btn" id="quote-jump" data-quote-jump>
+              <span class="revisit-label">상담 견적 검증</span>
+              <span class="revisit-sub">금액 → 도장 판정</span>
+            </button>
+          </div>
+        </nav>
+
         <section class="hero-ledger" aria-label="전체 실측 수치">
           <p class="ledger-kicker">{{t.regions}}개 지역 · AI 6개 모델 · 질문 {{t.regions}}개</p>
-          <p class="ledger-big">AI 6개 모델이 추천한 학원 이름 <span class="num">{{t.entities}}개</span> 중,<br>학원비 금액을 말해 준 곳은 <mark class="hl num">{{t.entities_with_amount}}곳</mark></p>
+          <p class="ledger-big">AI 6개 모델이 추천한 학원 이름 <span class="num">{{t.entities}}개</span> 중,<br>학원비 금액을 말해 준 곳은 <mark class="hl num">{{t.entities_with_amount}}곳</mark> <span class="ledger-pct">({{t.amount_rate_pct}}%)</span></p>
           <div class="ledger-line"><span>답변 {{t.responses}}편 중 학원별 금액을 말한 답</span><span class="num">{{t.responses_with_academy_amount}}편 <small>(지역 중간값만 {{t.responses_with_region_amount}}편 별도)</small></span></div>
           <div class="ledger-line"><span>공시에서 찾은 추천 이름</span><span class="num">{{t.matched}}개 → 서로 다른 공시 학원 {{t.matched_distinct}}곳</span></div>
           <div class="ledger-line"><span>행 기준: 공시 일치 / 확인 필요 / 공시 미확인</span><span class="num">{{t.confirmed}} / {{t.check}} / {{t.unmatched}}</span></div>
-          <p class="caption">금액을 말한 학원은 답변에서 학원 이름과 금액(원)이 같은 문단에 나온 곳입니다. 지역 전체 중간값처럼 특정 학원에 붙지 않은 금액은 따로 셌습니다. 공시에서 찾은 이름 {{t.matched}}개 중 같은 공시 학원에 여러 이름이 붙은 행(중복)은 ‘서로 다른 공시 학원’ 수에서 한 번만 셉니다. 출처: GenRank.com · {{t.week}} 주</p>
+          <p class="caption"><span class="hero-cap-long">금액을 말한 학원은 답변에서 학원 이름과 금액(원)이 같은 문단에 나온 곳입니다. 지역 전체 중간값처럼 특정 학원에 붙지 않은 금액은 따로 셌습니다. 공시에서 찾은 이름 {{t.matched}}개 중 같은 공시 학원에 여러 이름이 붙은 행(중복)은 ‘서로 다른 공시 학원’ 수에서 한 번만 셉니다. </span>출처: GenRank.com · {{t.week}} 주</p>
+        </section>
+
+        <section class="amount-board" id="amount-board" aria-label="지역별 AI 금액 공개율">
+          <p class="board-title">지역별 AI 금액 공개율 <span class="caption">추천 학원 중 학원비 금액을 함께 말한 곳 · 전체 {{t.entities_with_amount}}/{{t.entities}} = {{t.amount_rate_pct}}%</span></p>
+          <ul class="board-list">
+{{amountBoard}}
+          </ul>
+          <p class="caption board-note">AI 6개 모델이 학원 이름은 알려 줘도 학원비는 거의 말하지 않는다는 것을 지역별로 그대로 보여 줍니다. 공시 금액은 각 시도교육청 교습비 공시 기준입니다.</p>
         </section>
 
         <section id="state-screen" class="state-screen" hidden aria-live="polite"></section>
@@ -77,6 +107,7 @@
 
           <div id="visited-wrap" class="visited-wrap" hidden></div>
 
+          <p id="load-note" class="load-note" hidden aria-live="polite"></p>
           <ol id="list" class="receipt-list"></ol>
           <div class="more-wrap">
             <button id="more-btn" class="btn btn-secondary" type="button" hidden>더 보기</button>
@@ -85,6 +116,35 @@
         </section>
 
         <section id="contrast-mobile" class="contrast-wrap mobile-only" aria-label="AI가 말한 금액과 공시 금액 대조"></section>
+
+        <section id="static-atlas" class="atlas" aria-labelledby="atlas-title">
+          <p class="caption">정적 요약 · JavaScript 없이 첫 HTML에 그대로 들어 있는 6개 지역 표</p>
+          <h2 id="atlas-title">6개 지역 한눈에 — AI 금액 공개율과 GenRank 원문</h2>
+          <p class="atlas-lede">AI 6개 모델이 추천한 학원 이름 <b>{{t.entities}}개</b> 중 학원비 금액을 함께 말해 준 곳은 <b>{{t.entities_with_amount}}곳 = {{t.amount_rate_pct}}%</b>입니다. 지역마다 질문 원문과 대표 추천 학원을 <b>GenRank.com 원문 링크</b>로 바로 옆에 붙였고, 같은 학원의 공시 영수증 주소도 함께 두었습니다.</p>
+          <div class="atlas-grid">
+{{atlasCards}}
+          </div>
+
+          <h3 class="atlas-h3">지역별 학원 영수증 바로가기 — 학원마다 따로 열리는 주소 475곳</h3>
+          <p class="caption">학원마다 개별 주소가 있습니다: <b>/hakwon/{지역}/{id}/</b> — 전체 475곳은 <a href="sitemap.xml">sitemap.xml</a>(489 URL)에 있습니다. 아래는 지역별 대표 8곳씩 <b>48곳</b>의 직접 링크입니다.</p>
+          <div class="atlas-dir">
+{{atlasDir}}
+          </div>
+          <p class="caption atlas-foot">지역 페이지 6 · 질문 페이지 6 · 카테고리 1 · 학원 475 · 홈 1 = <b>489쪽 정적 HTML</b> · <a href="sitemap.xml">전체 sitemap.xml</a> · <a href="robots.txt">robots.txt</a> · <a href="c/services-education-math/">수학학원 전체 목록</a></p>
+        </section>
+
+        <section id="quote-check" class="quote-section" aria-labelledby="quote-title">
+          <p class="caption">v3 · 상담 견적 즉석 검증기</p>
+          <h2 id="quote-title">학원에서 들은 월 금액, 공시와 바로 대조</h2>
+          <p class="quote-lede">전화·전단지에서 들은 <b>월 금액(원)</b>을 넣으면 공시 교습비 중앙값과의 차이(원·%)를 계산하고, <b>도장 판정</b>(공시 범위 안 / 확인 필요 / 공시 초과 · 특강/교재 확인)과 <b>전화할 때 그대로 읽는 확인 질문 3줄</b>을 만들어 줍니다. 주당 수업 시간(분)을 함께 넣으면 시간당 단가로도 비교합니다.</p>
+          <div id="quote-home-picker" class="quote-picker" hidden>
+            <label class="quote-pick"><span class="quote-label">지역</span><select id="quote-region" class="select select-small"></select></label>
+            <label class="quote-pick"><span class="quote-label">학원</span><select id="quote-academy" class="select select-small"></select></label>
+          </div>
+          <div id="quote-home-widget" class="quote-widget" data-quote-widget data-target="{{quoteDefaultTarget}}">
+{{quoteDefaultMarkup}}
+          </div>
+        </section>
 
         <section id="method" class="method" aria-labelledby="method-title">
           <h2 id="method-title">어떻게 만들었나</h2>
@@ -168,6 +228,15 @@
     </section>
   </div>
 
+  <!-- 저장한 학원 -->
+  <div id="saved-layer" class="layer saved-layer" hidden>
+    <div class="layer-backdrop" data-close="saved"></div>
+    <section id="saved-sheet" class="sheet saved-sheet" role="dialog" aria-modal="true" aria-labelledby="saved-title">
+      <div id="saved-body"></div>
+    </section>
+  </div>
+
+  <script src="quote.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
