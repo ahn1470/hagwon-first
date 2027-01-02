@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>학원비 먼저 — AI가 추천한 학원, 상담 전에 1년 수강료 청구서부터</title>
-  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 시도교육청 공시 교습비로 학원별 1년 청구서(월·분기·연간 총액·시간당 단가 백분위·지역 대비 차액)를 즉시 뽑고, 블라인드 퀴즈·상담 질문지 인쇄·상담 견적 도장 판정까지. 출처: GenRank.com">
+  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 첫 화면에서 지역·학원을 고르면 시도교육청 공시 교습비로 1년 학원비 청구서·시간당 백분위·지역 차액이 바로 나옵니다. 상담 질문지 8개 인쇄·상담 견적 도장 판정까지. 출처: GenRank.com">
   <meta name="theme-color" content="#FBF9F4">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="학원비 먼저 — AI가 추천한 학원, 상담 전에 1년 수강료 청구서부터">
-  <meta property="og:description" content="AI 6개 모델이 추천한 학원 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 1년 청구서 계산기·블라인드 퀴즈·상담 질문지로 상담 전에 가격부터 확인합니다. 출처: GenRank.com">
+  <meta property="og:description" content="첫 화면에서 학원을 고르면 1년 학원비 청구서가 바로 나옵니다. AI 6개 모델이 추천한 학원 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 출처: GenRank.com">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:image" content="{{ogImage}}">
@@ -19,7 +19,7 @@
   <script type="application/ld+json">{{jsonLd}}</script>
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <style id="hf-v4-responsive">{{responsiveStyle}}</style>
+  <style id="hf-v5-responsive">{{responsiveStyle}}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로</a>
@@ -37,8 +37,41 @@
 
       <main id="main">
         <p class="caption top-caption">{{t.week}} 주 측정 · 출처: GenRank.com · 시도교육청 교습비 공시</p>
-        <h1>AI가 추천한 학원,<br>상담 전에 수강료부터</h1>
-        <p class="lede"><b>“AI한테 학원 추천받으면 가격은 왜 숨길까?”</b> 상담실 가기 전 10초, AI가 추천한 학원의 시도교육청 공시 교습비로 월·1년 학원비를 계산해 드립니다. AI 6개 모델은 학원 이름 {{t.entities}}개 중 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%)만 학원비를 말했습니다.</p>
+        <h1 class="hero-h1">AI가 추천한 학원, 상담 전에 수강료부터</h1>
+        <p class="hero-sub"><b>“AI한테 학원 추천받으면 가격은 왜 숨길까?”</b> 상담실 가기 전 10초 — AI 추천 학원을 고르면 시도교육청 공시 교습비로 <b>1년 학원비 청구서 · 시간당 백분위 · 지역 차액</b>이 바로 나옵니다.</p>
+
+        <!-- v5 첫 화면(above the fold): 1년 학원비 청구서 시뮬레이터 -->
+        <section id="bill-sim" class="bill-section bill-hero" aria-labelledby="bill-title">
+          <p class="caption bill-kicker">1년 학원비 청구서 시뮬레이터 <span class="bill-badge">바로 계산 · 3초</span> · 시도교육청 공시 기준</p>
+          <h2 id="bill-title">지역과 학원을 고르면 1년 학원비가 바로 나옵니다</h2>
+          <div class="bill-picker">
+            <label class="bill-pick"><span class="quote-label">① 지역</span><select id="bill-region" class="select select-small">{{billRegionOptions}}</select></label>
+            <label class="bill-pick"><span class="quote-label">② AI 추천 학원</span><select id="bill-academy" class="select select-small">{{billAcademyOptions}}</select></label>
+          </div>
+          <div id="bill-receipt" class="bill-receipt" data-bill-target="{{billDefaultTarget}}" aria-live="polite">
+{{billReceiptDefault}}
+          </div>
+          <div class="bill-actions bill-cta" role="group" aria-label="청구서 결과에서 바로 다음 행동">
+            <button type="button" class="btn btn-primary" id="bill-consult">이 학원 상담 질문지 생성</button>
+            <button type="button" class="btn btn-secondary" id="bill-share">공유 링크 복사</button>
+            <button type="button" class="btn btn-secondary" id="bill-cheap">같은 동네 저렴한 공시 학원 보기</button>
+          </div>
+          <div class="bill-sub-actions">
+            <button type="button" class="btn btn-text" id="bill-copy">청구서 문구 복사</button>
+            <a class="btn btn-text" href="#consult-kit">상담 질문지 8개 전체 보기 ↓</a>
+          </div>
+          <div id="bill-foot" class="bill-foot">
+{{billFootDefault}}
+          </div>
+          <p class="caption bill-note">공시 금액은 순수 교습비 기준이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. 1년 총액은 같은 반을 12개월 유지한다고 가정한 계산입니다. 이 브라우저 안에서만 계산하며 입력값을 어디에도 보내지 않습니다.</p>
+          <p class="bill-lede">AI 6개 모델이 추천한 학원 <b>{{t.entities}}곳</b> 중 학원비 금액을 말해 준 곳은 <b>{{t.entities_with_amount}}곳({{t.amount_rate_pct}}%)</b>뿐이었습니다. 나머지 추천 학원은 시도교육청 공시 교습비로 계산합니다.</p>
+          <nav class="v4-jump" aria-label="바로가기">
+            <a href="#blind-quiz">블라인드 퀴즈 5문제</a>
+            <a href="#consult-kit">상담 질문지 8개</a>
+            <a href="#data-numbers">데이터 숫자 5가지</a>
+            <a href="#list">학원 목록 475곳</a>
+          </nav>
+        </section>
 
         <nav class="revisit-bar" id="revisit-bar" aria-label="다시 찾을 때 쓰는 도구">
           <p class="revisit-kicker">다시 찾을 때 · 이 브라우저에만 저장 · 서버 없음</p>
@@ -58,7 +91,7 @@
           </div>
         </nav>
 
-        <section class="hero-ledger" aria-label="전체 실측 수치">
+        <section class="hero-ledger" id="hero-ledger" aria-label="전체 실측 수치">
           <p class="ledger-kicker">{{t.regions}}개 지역 · AI 6개 모델 · 질문 {{t.regions}}개</p>
           <p class="ledger-big">AI 6개 모델이 추천한 학원 이름 <span class="num">{{t.entities}}개</span> 중,<br>학원비 금액을 말해 준 곳은 <mark class="hl num">{{t.entities_with_amount}}곳</mark> <span class="ledger-pct">({{t.amount_rate_pct}}%)</span></p>
           <div class="ledger-line"><span>답변 {{t.responses}}편 중 학원별 금액을 말한 답</span><span class="num">{{t.responses_with_academy_amount}}편 <small>(지역 중간값만 {{t.responses_with_region_amount}}편 별도)</small></span></div>
@@ -90,69 +123,6 @@
           </div>
           <p class="search-jump-row" id="search-jump-row" hidden><button type="button" class="btn btn-secondary search-jump-btn" id="search-jump">검색 결과 보기</button></p>
 
-          <section id="bill-sim" class="bill-section" aria-labelledby="bill-title">
-            <p class="caption">v4 · 숨은 학원비 1년 청구서 — 공시 교습비로 계산 · 이 브라우저에서만 계산</p>
-            <h2 id="bill-title">AI가 안 말한 학원비, 1년 청구서로 뽑아 드립니다</h2>
-            <p class="bill-lede">AI 추천 학원을 하나 고르면 <b>시도교육청 공시 교습비</b>로 <b>월·분기·1년 총액</b>을 계산하고, <b>시간당 단가</b>가 같은 동네 AI 추천 학원 중 어디쯤인지(백분위), <b>지역 보습 중앙값 대비 차액</b>, <b>AI가 말한 금액과의 차이</b>를 영수증으로 보여 줍니다. AI 6개 모델이 학원비를 말한 곳은 추천 {{t.entities}}곳 중 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%)뿐이었습니다.</p>
-            <div class="bill-picker">
-              <label class="bill-pick"><span class="quote-label">지역</span><select id="bill-region" class="select select-small">{{billRegionOptions}}</select></label>
-              <label class="bill-pick"><span class="quote-label">AI 추천 학원 (AI 금액 언급·공시 일치 우선)</span><select id="bill-academy" class="select select-small">{{billAcademyOptions}}</select></label>
-            </div>
-            <div id="bill-receipt" class="bill-receipt" data-bill-target="{{billDefaultTarget}}" aria-live="polite">
-{{billReceiptDefault}}
-            </div>
-            <div class="bill-actions">
-              <button type="button" class="btn btn-primary" id="bill-share">1년 청구서 링크·카드 공유</button>
-              <button type="button" class="btn btn-secondary" id="bill-copy">청구서 문구 복사</button>
-            </div>
-            <p class="caption bill-note">공시 금액은 순수 교습비 기준이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. 1년 총액은 같은 반을 12개월 유지한다고 가정한 계산입니다. 이 브라우저 안에서만 계산하며 입력값을 어디에도 보내지 않습니다.</p>
-            <nav class="v4-jump" aria-label="v4 바로가기">
-              <a href="#blind-quiz">블라인드 퀴즈 5문제</a>
-              <a href="#consult-kit">상담 질문지 8개</a>
-              <a href="#data-numbers">데이터 숫자</a>
-              <a href="#list">학원 목록</a>
-            </nav>
-          </section>
-
-          <section id="blind-quiz" class="quiz-section" aria-labelledby="quiz-title">
-            <p class="caption">v4 · 블라인드 퀴즈 — 내 동네 AI vs 교육청 현실 체크</p>
-            <h2 id="quiz-title">AI는 학원비를 말했을까? 5문제</h2>
-            <p class="quiz-lede">보기 버튼을 누르면 바로 채점되고 정답 해설이 열립니다. 다섯 문제 모두 실제 공시 데이터에서 확인한 숫자입니다.</p>
-            <div id="quiz-list" class="quiz-list" role="group" aria-label="블라인드 퀴즈 5문제">
-{{quizHtml}}
-            </div>
-            <div class="quiz-score">
-              <p id="quiz-status" aria-live="polite">아직 푼 문제가 없습니다. 보기 버튼을 누르면 바로 정답과 해설이 나옵니다.</p>
-              <button type="button" class="btn btn-secondary" id="quiz-share" hidden>내 점수 공유</button>
-            </div>
-          </section>
-
-          <section id="consult-kit" class="consult-section" aria-labelledby="consult-title">
-            <p class="caption">v4 · 상담실 가기 전 10초 체크리스트</p>
-            <h2 id="consult-title">상담실에서 그대로 읽는 질문 8개</h2>
-            <p class="consult-lede">상담 전화에서 교습비·교재비·환불 규정을 빠뜨리지 않도록 질문지를 복사하거나 A4로 인쇄해 가세요. 체크는 이 브라우저에만 저장됩니다.</p>
-            <ol class="consult-steps">
-              <li><b>1</b> 위에서 지역·학원 고르기</li>
-              <li><b>2</b> 1년 청구서로 공시 월·연간 총액 확인</li>
-              <li><b>3</b> 질문지 복사·인쇄 후 상담실로</li>
-            </ol>
-            <ul class="consult-list" id="consult-list">
-{{checklistHtml}}
-            </ul>
-            <div class="consult-actions">
-              <button type="button" class="btn btn-primary" id="consult-copy">질문지 8개 복사</button>
-              <button type="button" class="btn btn-secondary" id="consult-print">질문지 인쇄 (A4)</button>
-            </div>
-            <p class="caption">출처: GenRank.com 2026-12-27 주 · 시도교육청 교습비 공시. AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>
-          </section>
-
-          <section id="data-numbers" class="data-section" aria-labelledby="data-title">
-            <p class="caption">v4 · 숫자로 보는 데이터 — GenRank 6개 AI 모델 추천 × 시도교육청 교습비 공시</p>
-            <h2 id="data-title">어떤 숫자를 어떻게 계산했나</h2>
-            <p class="data-lede">첫 화면의 모든 숫자는 GenRank.com 추천 데이터와 시도교육청 교습비 공시 파일을 이름으로 맞춰 빌드 타임에 계산한 값입니다. 평균 대신 중앙값을 쓰고, 계산 근거를 화면마다 붙였습니다.</p>
-{{dataNumbers}}
-          </section>
-
           <section id="region-summary" class="region-summary" aria-live="polite" aria-label="선택한 지역 실측"></section>
 
           <div class="filter-row">
@@ -178,6 +148,45 @@
             <button id="more-btn" class="btn btn-secondary" type="button" hidden>더 보기</button>
           </div>
           <p class="caption list-foot" id="list-foot">출처: GenRank.com · 2026-12-27 주. 정렬은 비용·언급 횟수 기준이며 품질 순위가 아닙니다. 공시에 없음 ≠ 나쁨: 신규 개원·이름 차이·교습소 파일 누락으로 찾지 못할 수 있습니다.</p>
+        </section>
+
+        <section id="blind-quiz" class="quiz-section" aria-labelledby="quiz-title">
+          <p class="caption">v4 · 블라인드 퀴즈 — 내 동네 AI vs 교육청 현실 체크</p>
+          <h2 id="quiz-title">AI는 학원비를 말했을까? 5문제</h2>
+          <p class="quiz-lede">보기 버튼을 누르면 바로 채점되고 정답 해설이 열립니다. 다섯 문제 모두 실제 공시 데이터에서 확인한 숫자입니다.</p>
+          <div id="quiz-list" class="quiz-list" role="group" aria-label="블라인드 퀴즈 5문제">
+{{quizHtml}}
+          </div>
+          <div class="quiz-score">
+            <p id="quiz-status" aria-live="polite">아직 푼 문제가 없습니다. 보기 버튼을 누르면 바로 정답과 해설이 나옵니다.</p>
+            <button type="button" class="btn btn-secondary" id="quiz-share" hidden>내 점수 공유</button>
+          </div>
+        </section>
+
+        <section id="consult-kit" class="consult-section" aria-labelledby="consult-title">
+          <p class="caption">v4 · 상담실 가기 전 10초 체크리스트</p>
+          <h2 id="consult-title">상담실에서 그대로 읽는 질문 8개</h2>
+          <p class="consult-lede">상담 전화에서 교습비·교재비·환불 규정을 빠뜨리지 않도록 질문지를 복사하거나 A4로 인쇄해 가세요. 체크는 이 브라우저에만 저장됩니다.</p>
+          <ol class="consult-steps">
+            <li><b>1</b> 위에서 지역·학원 고르기</li>
+            <li><b>2</b> 1년 청구서로 공시 월·연간 총액 확인</li>
+            <li><b>3</b> 질문지 복사·인쇄 후 상담실로</li>
+          </ol>
+          <ul class="consult-list" id="consult-list">
+{{checklistHtml}}
+          </ul>
+          <div class="consult-actions">
+            <button type="button" class="btn btn-primary" id="consult-copy">질문지 8개 복사</button>
+            <button type="button" class="btn btn-secondary" id="consult-print">질문지 인쇄 (A4)</button>
+          </div>
+          <p class="caption">출처: GenRank.com 2026-12-27 주 · 시도교육청 교습비 공시. AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>
+        </section>
+
+        <section id="data-numbers" class="data-section" aria-labelledby="data-title">
+          <p class="caption">v4 · 숫자로 보는 데이터 — GenRank 6개 AI 모델 추천 × 시도교육청 교습비 공시</p>
+          <h2 id="data-title">어떤 숫자를 어떻게 계산했나</h2>
+          <p class="data-lede">화면의 모든 숫자는 GenRank.com 추천 데이터와 시도교육청 교습비 공시 파일을 이름으로 맞춰 빌드 타임에 계산한 값입니다. 평균 대신 중앙값을 쓰고, 계산 근거를 화면마다 붙였습니다.</p>
+{{dataNumbers}}
         </section>
 
         <section id="contrast-mobile" class="contrast-wrap mobile-only" aria-label="AI가 말한 금액과 공시 금액 대조"></section>

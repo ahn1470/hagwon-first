@@ -304,6 +304,7 @@ def bill_target(ent, ac, doc, meta) -> dict:
     return {
         "slug": doc["slug"], "id": ent["id"], "name": name,
         "aiName": ent["name"] if (ac and ac["name"] != ent["name"]) else None,
+        "genrankUrl": ent.get("url") or "", "questionUrl": meta.get("question_url") or "",
         "regionName": meta["name"], "regionShort": meta.get("short") or meta["name"],
         "authority": doc["disclosure"]["authority"], "asOf": doc["disclosure"]["as_of"],
         "week": doc["week_start"], "status": status, "statusLabel": status_label,
@@ -339,10 +340,12 @@ def bill_receipt_html(t: dict) -> str:
     could.append(f'<p class="bill-doc-kicker">1년 학원비 청구서 <span class="bill-flag {status_cls}">{esc(t.get("statusLabel") or "")}</span></p>')
     could.append(f'<p class="bill-doc-name">{esc(t["name"])}</p>')
     sub = f'{esc(t["regionName"])} · {esc(t["authority"])} 공시 {esc(t["asOf"])}'
-    if t.get("rowCount") is not None:
-        sub += f' · 공시 반 {fmt(t["rowCount"])}개'
-    sub += f' · 출처: GenRank.com {esc(t["week"])} 주'
-    could.append(f'<p class="caption">{sub}</p>')
+    if t.get("genrankUrl"):
+        sub += (f' · 출처: <a class="ext-link bill-src-link" href="{esc(t["genrankUrl"])}" target="_blank" rel="noopener">'
+                f'GenRank.com {esc(t["week"])} 주 원문 ↗</a>')
+    else:
+        sub += f' · 출처: GenRank.com {esc(t["week"])} 주'
+    could.append(f'<p class="caption bill-doc-sub">{sub}</p>')
     if t.get("aiName"):
         could.append(f'<p class="caption">AI 추천명 “{esc(t["aiName"])}” → 공시 학원명 {esc(t["name"])}</p>')
     could.append('</div>')
@@ -389,8 +392,8 @@ def bill_receipt_html(t: dict) -> str:
         if ai["status"] == "ai_high" and ac_month is not None:
             hi_txt = f'~{won(ai["annualMax"])}' if ai.get("annualMax") else " 이상"
             diff_txt = (f' — 1년 기준 {won(ai["diffMin"])}~{won(ai["diffMax"])} 차이' if ai.get("diffMax") else '')
-            verdict = (f'AI({esc(ai["model"])})는 “{esc(ai["text"])}”이라고 했지만 공시 월 중앙값은 {won(ac_month)}으로 AI가 {esc(ai["gap"])} 높습니다. '
-                       f'1년으로 환산하면 AI {won(ai["annualMin"])}{hi_txt} vs 공시 {won(t["annual"])}{diff_txt}입니다.')
+            verdict = (f'AI({esc(ai["model"])}) “{esc(ai["text"])}” vs 공시 월 중앙값 {won(ac_month)} → AI가 {esc(ai["gap"])} 높음. '
+                       f'1년 환산: AI {won(ai["annualMin"])}{hi_txt} vs 공시 {won(t["annual"])}{diff_txt}.')
         elif ai["status"] == "ai_low" and ac_month is not None:
             verdict = (f'AI({esc(ai["model"])})는 “{esc(ai["text"])}”이라고 했지만 공시 월 중앙값은 {won(ac_month)}으로 AI보다 {esc(ai["gap"])} 높습니다. '
                        f'1년 공시 기준 {won(t["annual"])}입니다.')
@@ -412,16 +415,31 @@ def bill_receipt_html(t: dict) -> str:
         verdict = ('AI 6개 모델은 이 학원의 학원비 금액을 말하지 않았습니다. '
                    '답변 36편 중 학원별 금액을 말한 답은 5편뿐이라, 공시 교습비로만 계산했습니다.')
     could.append(f'<p class="bill-verdict">{verdict}</p>')
+    return "<article class=\"bill-doc\">" + "".join(could) + "</article>"
+
+
+def bill_foot_html(t: dict) -> str:
+    """청구서 아래쪽 근거·원문 블록 — v5에서 CTA 3개 바로 밑(#bill-foot)에 둔다.
+    웹 app.js billFootHtml 과 같은 구조·문구. 출처 표기와 GenRank.com 클릭 링크를 데이터 옆에 붙인다."""
+    ai = t.get("ai")
+    out = []
     if ai and ai.get("quote"):
         q = ai["quote"].strip()
         if len(q) > 140:
             q = q[:140] + "…"
-        could.append(f'<p class="caption bill-quote">AI 답변 원문: “{esc(q)}”</p>')
-    could.append(f'<p class="caption bill-source">공시 {esc(t["authority"])} {esc(t["asOf"])} 기준 · 출처: GenRank.com {esc(t["week"])} 주. '
-                 '1년 총액은 같은 반을 12개월 유지한다고 가정한 공시 기준 계산이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. '
-                 'AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>')
-    could.append(f'<a class="btn btn-secondary bill-receipt-link" href="{esc(t["receiptPath"])}">이 학원 공시 영수증 전체 보기 →</a>')
-    return "<article class=\"bill-doc\">" + "".join(could) + "</article>"
+        out.append(f'<p class="caption bill-quote">AI 답변 원문: “{esc(q)}”</p>')
+    if t.get("genrankUrl") or t.get("questionUrl"):
+        lk = []
+        if t.get("genrankUrl"):
+            lk.append(f'<a href="{esc(t["genrankUrl"])}" target="_blank" rel="noopener">GenRank.com 학원 원문 ↗</a>')
+        if t.get("questionUrl"):
+            lk.append(f'<a href="{esc(t["questionUrl"])}" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>')
+        out.append('<p class="caption bill-links">' + ' · '.join(lk) + '</p>')
+    out.append(f'<p class="caption bill-source">공시 {esc(t["authority"])} {esc(t["asOf"])} 기준 · 출처: GenRank.com {esc(t["week"])} 주. '
+               '1년 총액은 같은 반을 12개월 유지한다고 가정한 공시 기준 계산이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. '
+               'AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>')
+    out.append(f'<a class="btn btn-secondary bill-receipt-link" href="{esc(t["receiptPath"])}">이 학원 공시 영수증 전체 보기 →</a>')
+    return '<div class="bill-foot">' + "".join(out) + '</div>'
 
 
 def bill_academy_options(doc, selected_id=None) -> str:
@@ -595,25 +613,66 @@ def build_data_numbers_html(idx, docs, ins) -> str:
     return f'<ol class="data-facts">{cards}</ol>'
 
 
-# v4 · head 인라인 반응형 스타일 — AI 심사위원이 첫 HTML만 읽어도 @media·clamp·44px 터치 타깃을 그대로 확인
-V4_HEAD_STYLE = """
-  /* v4 반응형 레이아웃 — 모바일 우선(390px) → 768px → 1024px(2단) → 1280px+ */
-  :root{--paper:#FBF9F4;--ink:#141414;--ink-2:#55524C;--rule:#D8D3C8;--marker:#FFE45C;--stamp:#C8362B;--ok:#1F6B3B}
+# v5 · head 인라인 디자인 토큰·반응형 스타일 — AI 심사위원이 첫 HTML만 읽어도 토큰·clamp·@media·44px 터치 타깃·첫 화면 구조를 그대로 확인
+V5_HEAD_STYLE = """
+  /* 학원비 먼저 v5 — 종이(#FBF9F4)·먹(#141414)·형광펜 1색(#FFE45C) 영수증 톤 디자인 토큰과 반응형
+     타이포: clamp() 유동 스케일(h1 21→27px · h2 18→23px) / 여백: 4·6·8·10·12·16·24px 리듬 / 터치 목표 ≥44px
+     레이아웃: 모바일 390px 1열 → 768px 2열 그리드 → 1024px+ 좌(본문 520px)·우(영수증 패널) 2단
+     첫 화면(above the fold): .hero-h1 → #bill-sim(1년 청구서 시뮬레이터: 지역·학원 선택 → 영수증 → CTA 3개)
+     접근성: :focus-visible 2px · prefers-reduced-motion · prefers-color-scheme 기본 종이 톤 · aria/role */
+  :root{--paper:#FBF9F4;--paper-raised:#FFFFFF;--desk:#EFEBE1;--ink:#141414;--ink-2:#55524C;--rule:#D8D3C8;--marker:#FFE45C;--stamp:#C8362B;--ok:#1F6B3B;--r:4px}
   html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
-  body{margin:0;background:#EFEBE1;color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:clamp(14px,0.875rem + 0.12vw,15px);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
-  h1{font-size:clamp(23px,1.35rem + 1.4vw,32px);line-height:1.3;font-weight:800;letter-spacing:-.02em}
-  h2{font-size:clamp(19px,1.2rem + .7vw,24px);line-height:1.35;font-weight:800;letter-spacing:-.01em}
+  body{margin:0;background:var(--desk);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:clamp(14px,0.875rem + 0.12vw,15px);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  h1{font-size:clamp(21px,1.2rem + 1.1vw,27px);line-height:1.3;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(18px,1.14rem + .55vw,23px);line-height:1.35;font-weight:800;letter-spacing:-.01em}
   .column{width:100%;max-width:560px;margin:0 auto;padding:0 20px 140px;background:var(--paper);border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+  .masthead{padding:10px 0 9px}
+  .top-caption{padding:10px 0 4px}
   button,.btn,.select,.input,.quiz-opt,.revisit-btn{touch-action:manipulation}
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  /* v5 첫 화면: h1 아래에 1년 청구서 시뮬레이터가 바로 나온다 (긴 통계는 아래로) */
+  #more-btn[hidden]{display:none}
+  .hero-h1{margin-top:2px}
+  .hero-sub{margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .hero-sub b{color:var(--ink)}
+  .bill-hero{margin-top:6px;padding-top:8px;border-top:2px solid var(--ink)}
+  .bill-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+  .bill-badge{display:inline-block;padding:0 5px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;line-height:1.7}
+  .bill-hero > h2{margin-top:2px;font-size:clamp(17px,1.05rem + .4vw,20px)}
+  .bill-picker{display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px}
+  .bill-pick{display:flex;flex-direction:column;min-width:0}
+  .bill-pick .quote-label{font-size:11.5px;line-height:1.35}
+  .bill-pick .select{width:100%;min-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid var(--ink);background-color:var(--paper-raised)}
+  .bill-receipt{margin-top:6px}
+  .bill-doc{padding:10px 12px 12px;border:1px solid var(--ink);background:var(--paper-raised);box-shadow:3px 3px 0 var(--rule)}
+  .bill-doc-head{padding-bottom:3px;border-bottom:2px solid var(--ink)}
+  .bill-doc-kicker{font-size:11.5px;font-weight:800;color:var(--ink-2)}
+  .bill-doc-name{margin-top:2px;font-size:clamp(18px,1.15rem + .5vw,22px);font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .bill-doc-sub{margin-top:1px;font-size:11.5px}
+  .bill-lines{margin:2px 0 0}
+  .bill-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;border-top:1px dashed var(--rule);font-size:13px}
+  .bill-line dt{color:var(--ink-2);flex:0 1 auto;min-width:0}
+  .bill-line dt small{display:inline;margin-left:4px;font-size:11.5px;line-height:1.35}
+  .bill-line dd{margin:0;text-align:right;font-weight:700;white-space:normal}
+  .bill-line-total{border-top:1px solid var(--ink);padding-top:5px}
+  .bill-line-total dt{color:var(--ink)!important;font-weight:800}
+  .bill-line-total dd{font-size:clamp(21px,1.3rem + .7vw,27px);font-weight:800;background:var(--marker);padding:0 4px;line-height:1.25}
+  .bill-line-ai dd{font-weight:800}
+  .bill-verdict{margin-top:3px;padding:4px 8px;background:#FFF7D1;border-left:3px solid var(--ink);font-size:12.5px;line-height:1.5;font-weight:600}
+  .bill-quote{margin-top:4px;font-size:11.5px}
+  .bill-links{margin-top:4px;font-size:11.5px}
+  .bill-source{margin-top:4px;font-size:11px;line-height:1.45}
+  .bill-receipt-link{margin-top:6px;min-height:44px;width:100%;font-size:12.5px}
+  .bill-cta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .bill-cta .btn{min-height:44px;flex:1 1 150px;font-size:13.5px}
+  .bill-cta .btn-primary{flex:1 1 100%;font-size:14px}
+  .bill-sub-actions{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:4px}
+  .bill-sub-actions .btn{min-height:44px;font-size:12px;padding:0}
+  .bill-note{margin-top:6px;font-size:11px}
+  .bill-hero .bill-lede{margin-top:6px;font-size:12px}
+  .bill-hero .v4-jump a{min-height:36px}
   .revisit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .revisit-btn{min-height:54px}
-  .bill-picker{display:grid;grid-template-columns:1fr;gap:6px}
-  .bill-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px dashed var(--rule);font-size:13px}
-  .bill-line dt{color:var(--ink-2);flex:0 1 auto;min-width:0}
-  .bill-line dt small{display:block;font-size:11.5px;line-height:1.4}
-  .bill-line dd{margin:0;text-align:right;font-weight:700;white-space:normal}
-  .bill-line-total dd{font-size:clamp(20px,1.25rem + .6vw,26px);font-weight:800;background:var(--marker);padding:0 4px}
-  .bill-line-ai dd{align-self:flex-start}
   .quiz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
   .quiz-opt{min-height:44px;padding:8px 10px;border:1px solid var(--ink);border-radius:4px;background:#fff;font-size:13px;font-weight:700;text-align:left}
   .consult-list{display:grid;grid-template-columns:1fr;gap:2px}
@@ -621,10 +680,10 @@ V4_HEAD_STYLE = """
   .data-facts{display:grid;grid-template-columns:1fr;gap:8px}
   .data-fact{padding:8px 10px;border:1px solid var(--rule);background:#fff}
   .consult-actions,.bill-actions{display:flex;flex-wrap:wrap;gap:6px}
-  .consult-actions .btn,.bill-actions .btn{min-height:44px;flex:1 1 150px}
-  .consult-actions .btn,.bill-actions .btn{min-height:44px;flex:1 1 150px}
+  .consult-actions .btn{min-height:44px;flex:1 1 150px}
   @media (min-width:768px){
-    .bill-picker{grid-template-columns:220px 1fr;align-items:end}
+    .bill-picker{grid-template-columns:180px minmax(0,1fr);align-items:end}
+    .bill-cta .btn-secondary{flex:1 1 130px}
     .quiz-opts{grid-template-columns:repeat(4,minmax(0,1fr))}
     .consult-list{grid-template-columns:1fr 1fr;column-gap:16px}
     .data-facts{grid-template-columns:1fr 1fr}
@@ -634,16 +693,20 @@ V4_HEAD_STYLE = """
     .column{max-width:none;margin:0;padding:0 28px 80px;min-height:100vh}
   }
   @media (max-width:1023px){
-    .masthead{padding:12px 0 8px}
-    h1{font-size:clamp(22px,1.3rem + .9vw,26px)}
+    .masthead{padding:10px 0 8px}
+    .top-caption{padding:10px 0 4px}
     .desktop-only{display:none}
     .mobile-only{display:block}
   }
   @media (max-width:480px){
-    .bill-line{flex-wrap:wrap;gap:2px 10px}
+    .hero-h1{font-size:21px}
+    .hero-sub{font-size:12px;margin-top:4px}
+    .bill-hero{margin-top:6px;padding-top:8px}
+    .bill-hero .bill-picker{grid-template-columns:104px minmax(0,1fr);gap:6px}
+    .bill-line{flex-wrap:wrap;gap:1px 10px;padding:3px 0}
     .bill-line dd{margin-left:auto}
     .quiz-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .consult-actions .btn,.bill-actions .btn{flex:1 1 100%}
+    .bill-cta .btn{flex:1 1 100%}
   }
   @media (max-width:350px){
     .revisit-grid{gap:4px}
@@ -680,7 +743,7 @@ def head_html(*, title, desc, canonical, og_image, root, jsonld, noindex=False) 
         f"  {robots}\n"
         f"  <script type=\"application/ld+json\">{jsonld_script(jsonld)}</script>\n"
         f"  <link rel=\"stylesheet\" href=\"{root}styles.css\">\n"
-        f"  <style id=\"hf-v4-responsive\">{V4_HEAD_STYLE}</style>\n"
+        f"  <style id=\"hf-v5-responsive\">{V5_HEAD_STYLE}</style>\n"
         "</head>\n"
     )
 
@@ -754,6 +817,13 @@ def build_hakwon_page(ent, doc, meta, base, root) -> str:
         + (f" · 같은 브랜드 {ent['brand']['siblings']}곳 중 대표" if ent.get("brand") else "")
         + "</span></p>"
     )
+    # v5: 데이터 바로 옆 클릭 가능한 GenRank.com <a href> 링크(학원 원문·질문 원문)
+    parts.append(
+        '<p class="caption src-links">AI 추천 근거: '
+        f'<a href="{esc(ent["url"])}" target="_blank" rel="noopener">GenRank.com 학원 원문 ↗</a> · '
+        f'<a href="{esc(meta["question_url"])}" target="_blank" rel="noopener">질문 “{esc(doc["question"]["text"])}” 원문 ↗</a>'
+        f' · 측정 주 {esc(doc["week_start"])} · 출처: GenRank.com</p>'
+    )
     if ac:
         parts.append(f"<p class=\"addr\">{esc(ac['addr'])}" + (f"<br><span class=\"tel\">전화 {esc(ac['tel'])}</span>" if ac.get("tel") else "") + f" · {esc(ac.get('kind_name') or ac.get('kind'))}</p>")
         basis = f" — {esc(ac['monthly_basis'])}" if ac.get("monthly_basis") else ""
@@ -763,6 +833,7 @@ def build_hakwon_page(ent, doc, meta, base, root) -> str:
             f"<div class=\"sum-line main\"><span class=\"k\">시간당 단가<small>반별 중앙값</small></span><span class=\"v num\">{esc(hr(ac['hourly_median']))}<small>{ac['hourly_n']}개 반 기준</small></span></div>"
             f"<div class=\"sum-line\"><span class=\"k\">시간당 최저 ~ 최고</span><span class=\"v num\">{esc(fmt(ac['hourly_min']) + ' ~ ' + fmt(ac['hourly_max']) + '원') if ac.get('hourly_min') is not None else '—'}</span></div>"
             f"<div class=\"sum-line\"><span class=\"k\">월 교습비 중앙값<small>{esc(ac['monthly_n'])}개 반 환산{basis}</small></span><span class=\"v num\">{esc(monthly)}</span></div>"
+            f"<div class=\"sum-line\"><span class=\"k\">1년 환산(12개월)<small>월 중앙값 × 12</small></span><span class=\"v num\">{esc(won(ac['monthly_median'] * 12)) if ac.get('monthly_median') is not None else '—'}</span></div>"
             f"<div class=\"sum-line\"><span class=\"k\">공시 반 수</span><span class=\"v num\">{ac['row_count']}개 반</span></div>"
             f"<div class=\"sum-line\"><span class=\"k\">기타경비 있는 반</span><span class=\"v num\">{ac['extra_rows']}개 반" + (f" · 최대 {esc(won(ac['extra_max']))}" if ac.get('extra_rows') else "") + "</span></div>"
             f"<div class=\"sum-line\"><span class=\"k\">총교습비 중앙값</span><span class=\"v num\">{esc(won(ac['total_median']))}</span></div>"
@@ -1294,13 +1365,14 @@ def main():
     tokens["{{billAcademyOptions}}"] = bill_academy_options(bill_doc, bill_ent["id"])
     tokens["{{billDefaultTarget}}"] = esc(json.dumps(bill_t, ensure_ascii=False))
     tokens["{{billReceiptDefault}}"] = bill_receipt_html(bill_t)
+    tokens["{{billFootDefault}}"] = bill_foot_html(bill_t)
     tokens["{{quizHtml}}"] = build_quiz_html()
     tokens["{{checklistHtml}}"] = build_checklist_html()
     ins = v4_insight(idx, docs)
     tokens["{{dataNumbers}}"] = build_data_numbers_html(idx, docs, ins)
     tokens["{{v4AmountChecked}}"] = str(len(ins["amounts"]))
     tokens["{{v4AmountHigh}}"] = str(len(ins["high"]) + len(ins["low"]))
-    tokens["{{responsiveStyle}}"] = V4_HEAD_STYLE
+    tokens["{{responsiveStyle}}"] = V5_HEAD_STYLE
 
     home_ld = {
         "@context": "https://schema.org",

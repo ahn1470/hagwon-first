@@ -226,28 +226,28 @@ def static_checks():
     ok("API 키 접두사 0건 — dist·소스·README 전체", not key_like, f"{key_like[:3]}")
     # README 첫 화면: 실행 1줄 + API 경로 요약표 + 스크린샷 갤러리
     rdm = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    rd_top = rdm[:6000]
+    rd_top = rdm[:9000]
     ok("README 맨 위에 빠른 실행 1줄", "python3 -m http.server" in rd_top and "dist" in rd_top)
     ok("README 맨 위에 GenRank API 경로 요약표(6경로·GET·language=ko·11회)",
        all(x in rd_top for x in ("/categories?language=ko", "/categories/services-education-math/questions", "/regions?language=ko", "/questions/", "/questions/results", "11회", "빌드 타임")))
-    ok("README 맨 위에 v3 데스크톱·모바일 스크린샷 임베드",
-       rd_top.count("screenshots/") >= 6 and "mobile-01-home.png" in rd_top and "desktop-01-home.png" in rd_top and "desktop-04-quote.png" in rd_top and "mobile-02-quote.png" in rd_top)
+    ok("README 맨 위에 v5 데스크톱·모바일 스크린샷 임베드(docs/screenshots)",
+       rd_top.count("docs/screenshots/") >= 8 and "desktop-01-first-screen-1280x800.png" in rd_top and "mobile-01-first-screen-390x844.png" in rd_top and "desktop-03-consult-sheet.png" in rd_top and "desktop-05-quiz.png" in rd_top and "desktop-06-consult-kit.png" in rd_top)
 
 
 def v4_static_checks():
     print("[A-v4] v4 첫 HTML: 인라인 반응형 <style> · 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 데이터 숫자")
     pidx = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
     head = pidx[:pidx.find("</head>")]
-    ok("첫 HTML <head>에 인라인 반응형 <style id=\"hf-v4-responsive\">", '<style id="hf-v4-responsive">' in head)
+    ok("첫 HTML <head>에 인라인 반응형 <style id=\"hf-v5-responsive\">", '<style id="hf-v5-responsive">' in head)
     ok("인라인 스타일에 @media (max-width)·(min-width:1024px)·clamp()·44px 터치 타깃",
        all(x in head for x in ("@media (max-width:1023px)", "@media (max-width:480px)", "@media (min-width:1024px)",
                                "@media (min-width:768px)", "clamp(", "min-height:44px", "touch-action:manipulation",
                                "grid-template-columns:repeat(3,minmax(0,1fr))")))
-    ok("인라인 스타일이 styles.css 링크 뒤에 위치", head.find('href="styles.css"') < head.find('<style id="hf-v4-responsive">'))
+    ok("인라인 스타일이 styles.css 링크 뒤에 위치", head.find('href="styles.css"') < head.find('<style id="hf-v5-responsive">'))
     # 학원 정적 페이지에도 같은 반응형 스타일
     he = find_ent(all_region_docs(), "seoul-gangnam", "해법수학해법영어학원")
     hh = open(os.path.join(DIST, "hakwon", "seoul-gangnam", he["id"], "index.html"), encoding="utf-8").read()
-    ok("정적 학원 페이지에도 인라인 반응형 <style> 포함", '<style id="hf-v4-responsive">' in hh and "@media (max-width:1023px)" in hh and "clamp(" in hh)
+    ok("정적 학원 페이지에도 인라인 반응형 <style> 포함", '<style id="hf-v5-responsive">' in hh and "@media (max-width:1023px)" in hh and "clamp(" in hh)
 
     # 히어로·페인포인트 문구
     ok("히어로에 학부모 페인포인트 문구(가격은 왜 숨길까 · 상담실 가기 전 10초)",
@@ -255,7 +255,7 @@ def v4_static_checks():
     ok("빈말 ‘한눈에’ 제거", "한눈에" not in pidx)
 
     # 1년 청구서 시뮬레이터 사전 렌더
-    bill_i = pidx.find('id="bill-sim"'); bill_j = pidx.find('id="blind-quiz"')
+    bill_i = pidx.find('id="bill-sim"'); bill_j = pidx.find('id="revisit-bar"')
     bill = pidx[bill_i:bill_j] if bill_i >= 0 and bill_j > bill_i else ""
     ok("v4 1년 청구서 시뮬레이터 사전 렌더(선택·영수증·공유)",
        'id="bill-academy"' in bill and 'id="bill-region"' in bill and 'id="bill-share"' in bill
@@ -286,17 +286,98 @@ def v4_static_checks():
     ok("상담 질문지 8개 문항 문구", all(x in cons for x in ("교재비", "환불 규정", "보강", "반 정원", "담임 선생님", "형제·다자녀 할인")))
 
     # 데이터 숫자
-    di = pidx.find('id="data-numbers"'); dj = pidx.find('id="region-summary"')
+    di = pidx.find('id="data-numbers"'); dj = pidx.find('id="static-atlas"')
     data = pidx[di:dj] if di >= 0 and dj > di else ""
     ok("v4 데이터 숫자 5개 사실(6개 모델×6개 지역·359곳·8곳 중 2곳 어긋남·6.7배·계산 로직)",
        data.count('class="data-fact"') == 5 and all(x in data for x in ("475개", "359곳", "+54~131%", "6.7배", "303개", "97개", "÷ 30.4")))
 
     # v4 섹션 순서: 히어로 → picker → 1년 청구서 → 퀴즈 → 질문지 → 데이터 → 학원 목록
-    order = [pidx.find(x) for x in ('id="revisit-bar"', 'id="region-select"', 'id="bill-sim"', 'id="blind-quiz"', 'id="consult-kit"', 'id="data-numbers"', 'id="region-summary"', 'id="list"')]
-    ok("v4 섹션이 첫 화면(지역·검색) 바로 아래부터 목록 위까지 전면 배치", all(x > 0 for x in order) and order == sorted(order), str(order))
+    order = [pidx.find(x) for x in ('id="bill-sim"', 'id="revisit-bar"', 'id="hero-ledger"', 'id="amount-board"', 'id="region-select"', 'id="list"', 'id="blind-quiz"', 'id="consult-kit"', 'id="data-numbers"', 'id="static-atlas"', 'id="quote-check"', 'id="method"')]
+    ok("v5 섹션 순서: 첫 화면=청구서 시뮬레이터 → 재방문 바 → 실측 통계 → 목록 → 퀴즈 → 질문지 → 데이터 → 아틀라스 → 견적 검증기 → 방법론", all(x > 0 for x in order) and order == sorted(order), str(order))
 
     # 인쇄용 질문지 시트
     ok("인쇄용 질문지 시트 레이어 존재", 'id="checklist-layer"' in pidx and 'id="checklist-sheet"' in pidx)
+
+
+def v5_static_checks():
+    print("[A-v5] v5 첫 화면=1년 청구서 시뮬레이터 · CTA 3개 · GenRank <a href> · 개별 학원 URL · docs/screenshots · 주간 갱신 스크립트")
+    import py_compile
+    import subprocess
+    pidx = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
+    docs = all_region_docs()
+    base_i = pidx.find('id="bill-sim"')
+    ok("v5 첫 화면: h1 → #bill-sim(청구서 시뮬레이터) → 그 아래 재방문 바·실측 통계·목록 순서",
+       pidx.find('class="hero-h1"') < base_i < pidx.find('id="revisit-bar"') < pidx.find('id="hero-ledger"')
+       < pidx.find('id="amount-board"') < pidx.find('id="region-select"') < pidx.find('id="list"'))
+    bill = pidx[base_i:pidx.find('id="revisit-bar"')]
+    ok("v5 첫 HTML에 시뮬레이터 정적 렌더(지역·학원 선택·영수증·판정·CTA 3개·근거 블록)",
+       all(x in bill for x in ('id="bill-region"', 'id="bill-academy"', 'id="bill-receipt"', 'class="bill-doc"', 'class="bill-verdict"',
+                               'id="bill-consult"', 'id="bill-share"', 'id="bill-cheap"', 'id="bill-foot"')))
+    ok("v5 CTA 3개 문구: 이 학원 상담 질문지 생성 · 공유 링크 복사 · 같은 동네 저렴한 공시 학원 보기",
+       all(x in bill for x in (">이 학원 상담 질문지 생성<", ">공유 링크 복사<", ">같은 동네 저렴한 공시 학원 보기<")))
+    ok("v5 청구서 데이터 옆에 클릭 가능한 GenRank.com <a href>(학원 원문·질문 원문)",
+       'href="https://www.genrank.com/ko-kr/e/해법수학해법영어학원-seoul-gangnam"' in bill
+       and 'href="https://www.genrank.com/ko-kr/q/services-education-math--seoul-gangnam"' in bill
+       and bill.count('target="_blank" rel="noopener">GenRank') >= 3)
+    head = pidx[:pidx.find("</head>")]
+    ok("v5 인라인 <style id=\"hf-v5-responsive\">에 디자인 토큰(--paper·--ink·--marker)·첫 화면 규칙(.hero-h1·.bill-hero·.bill-cta)",
+       '<style id="hf-v5-responsive">' in head and all(x in head for x in ("--paper:#FBF9F4", "--ink:#141414", "--marker:#FFE45C", ".hero-h1", ".bill-hero", ".bill-cta", ".bill-line-total")))
+    titles, cans, n_desc, n_ok, n_year = set(), set(), 0, 0, 0
+    for slug, d in docs.items():
+        for e in d["entities"]:
+            h = open(os.path.join(DIST, "hakwon", slug, e["id"], "index.html"), encoding="utf-8").read()
+            tm = re.search(r"<title>([^<]+)</title>", h)
+            cm = re.search(r'<link rel="canonical" href="([^"]+)">', h)
+            dm = re.search(r'<meta name="description" content="([^"]+)"', h)
+            if tm: titles.add(tm.group(1))
+            if cm: cans.add(cm.group(1))
+            if dm and dm.group(1).strip(): n_desc += 1
+            top = h.split("<table", 1)[0]
+            has_ld = 'EducationalOrganization' in h and ('"@type":"Offer"' in h if e.get("academy") else True)
+            if f'href="{e["url"]}"' in top and "genrank.com/ko-kr/e/" in top and has_ld:
+                n_ok += 1
+            if e.get("academy") and "1년 환산(12개월)" in h:
+                n_year += 1
+    ok("학원 475쪽: 고유 title 475 · 고유 canonical 475 · description 475", len(titles) == 475 and len(cans) == 475 and n_desc == 475, f"{len(titles)}/{len(cans)}/{n_desc}")
+    ok("학원 475쪽 모두 상단 데이터 옆 GenRank.com <a href> + EducationalOrganization/Offer JSON-LD", n_ok == 475, f"{n_ok}/475")
+    n_ac = sum(1 for d in docs.values() for e in d["entities"] if e.get("academy"))
+    ok("공시 학원이 있는 400쪽 모두 1년 환산(12개월) 표시", n_year == n_ac == 400, f"{n_year}/{n_ac}")
+    sm = open(os.path.join(DIST, "sitemap.xml"), encoding="utf-8").read()
+    ex = [("seoul-gangnam", "해법수학해법영어학원"), ("gg-bundang", "지금수학학원"), ("jeju", "찬수학학원")]
+    for slug, nm in ex:
+        hid = find_ent(docs, slug, nm)["id"]
+        url = f"{EXPECTED_BASE}/hakwon/{slug}/{hid}/"
+        ok(f"sitemap·실제 파일에 학원 URL 예시: {url}", f"<loc>{url}</loc>" in sm and os.path.exists(os.path.join(DIST, "hakwon", slug, hid, "index.html")))
+    ok("sitemap.xml = 489 URL (홈1+카테고리1+지역6+질문6+학원475)", len(re.findall(r"<loc>", sm)) == 489)
+    rdm = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    rd_top = rdm[:9000]
+    ok("README 상단에 docs/screenshots 실제 캡처 임베드(첫 화면 1280×800·390×844·청구서·퀴즈·상담 질문지·빈 결과)",
+       rd_top.count("docs/screenshots/") >= 8 and all(x in rd_top for x in (
+           "desktop-01-first-screen-1280x800.png", "mobile-01-first-screen-390x844.png", "desktop-03-consult-sheet.png",
+           "desktop-05-quiz.png", "desktop-06-consult-kit.png", "desktop-07-empty-result.png")))
+    ok("README 상단에 실제 학원 URL 예시 3개와 페이지 수(475쪽·489쪽)",
+       all(f"/hakwon/{s}/{find_ent(docs, s, n)['id']}/" in rdm for s, n in ex) and "475" in rd_top and "489" in rd_top)
+    ok("README에 주간 갱신 실행 경로(scripts/weekly_update.py · weekly-rebuild.yml) 명시",
+       "scripts/weekly_update.py" in rdm and "weekly-rebuild.yml" in rdm and "--dry-run" in rdm)
+    wu = os.path.join(ROOT, "scripts", "weekly_update.py")
+    ws = os.path.join(ROOT, "scripts", "weekly_sync.py")
+    wf = None
+    for cand in (os.path.join(ROOT, ".github", "workflows", "weekly-rebuild.yml"),
+                 os.path.join(ROOT, "scripts", "github-workflows", "weekly-rebuild.yml")):
+        if os.path.exists(cand):
+            wf = cand
+            break
+    ok("scripts/weekly_update.py · scripts/weekly_sync.py 존재", os.path.exists(wu) and os.path.exists(ws))
+    ok("주간 워크플로 YAML 존재(schedule cron·weekly_update.py·GENRANK_API_KEY·gh-pages·workflow_dispatch)",
+       wf is not None and all(x in open(wf, encoding="utf-8").read() for x in ("cron:", "weekly_update.py", "GENRANK_API_KEY", "gh-pages", "workflow_dispatch")))
+    for pth in (wu, ws):
+        py_compile.compile(pth, doraise=True)
+    ok("scripts/weekly_update.py·weekly_sync.py 문법 컴파일 OK", True)
+    r = subprocess.run([sys.executable, wu, "--dry-run"], cwd=ROOT, capture_output=True, text=True)
+    ok("scripts/weekly_update.py --dry-run → DRY-RUN OK (파일 변경 0 · API 호출 0)", r.returncode == 0 and "DRY-RUN OK" in r.stdout, (r.stdout.strip().splitlines() or [""])[-1])
+    r2 = subprocess.run([sys.executable, ws], cwd=ROOT, env=dict(os.environ, GENRANK_SYNC_DRY_RUN="1"), capture_output=True, text=True)
+    ok("scripts/weekly_sync.py 드라이런 → API 호출 없이 skip", r2.returncode == 0 and "호출하지 않습니다" in r2.stdout)
+    ok("docs/screenshots 폴더 존재", os.path.isdir(os.path.join(ROOT, "docs", "screenshots")))
 
 
 def data_checks():
@@ -373,6 +454,7 @@ def main():
         raise SystemExit("dist/index.html 이 없습니다. python3 scripts/build_web.py 먼저 실행하세요.")
     static_checks()
     v4_static_checks()
+    v5_static_checks()
     data_checks()
 
     index = load_json(os.path.join(WEB, "data", "index.json"))
@@ -380,9 +462,38 @@ def main():
     jeju_ent = next(e for e in jeju_doc["entities"] if e["academy"])
     t = index["totals"]
 
+    DOCS = os.path.join(ROOT, "docs", "screenshots")
+    os.makedirs(DOCS, exist_ok=True)
+
     srv, port = start_server()
     base = f"http://127.0.0.1:{port}"
     print(f"[server] {base} → {DIST}")
+
+    # ── v5: 개별 학원 URL 475개 실제 HTTP 200 · 고유 title/description/canonical ──
+    print("[A-v5b] /hakwon/{지역}/{id}/ 475개 HTTP 200 · 고유 title/description/canonical")
+    import urllib.request
+    seen_t, seen_c, seen_d = set(), set(), set()
+    bad_http = []
+    for slug, d in all_region_docs().items():
+        for e in d["entities"]:
+            u = f"{base}/hakwon/{slug}/{e['id']}/"
+            try:
+                with urllib.request.urlopen(u, timeout=15) as res:
+                    code = res.status
+                    html = res.read().decode("utf-8", "ignore")
+            except Exception as ex:  # noqa: BLE001
+                bad_http.append((u, str(ex)))
+                continue
+            tm = re.search(r"<title>([^<]+)</title>", html)
+            cm = re.search(r'<link rel="canonical" href="([^"]+)">', html)
+            dm = re.search(r'<meta name="description" content="([^"]+)"', html)
+            if code != 200 or not tm or not cm or not dm:
+                bad_http.append((u, code))
+                continue
+            seen_t.add(tm.group(1)); seen_c.add(cm.group(1)); seen_d.add(dm.group(1))
+    ok("475개 /hakwon/{지역}/{id}/ 페이지 HTTP 200", not bad_http, str(bad_http[:2]))
+    ok("475개 개별 페이지 고유 title 475 · 고유 canonical 475 · 고유 description 475",
+       len(seen_t) == 475 and len(seen_c) == 475 and len(seen_d) == 475, f"{len(seen_t)}/{len(seen_c)}/{len(seen_d)}")
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -744,6 +855,7 @@ def main():
         page2.goto(f"{base}/hakwon/seoul-gangnam/{he['id']}/", wait_until="networkidle")
         ok("정적 학원 페이지 열림(첫 HTML·표·링크)", "해법수학해법영어학원" in page2.inner_text("h1") and page2.locator("table.courses tbody tr").count() >= 10
            and page2.locator('a[href*="?region=seoul-gangnam&hakwon="]').count() >= 1 and page2.locator('a[href*="genrank.com/ko-kr/e/"]').count() >= 1)
+        page2.screenshot(path=os.path.join(DOCS, "desktop-11-hakwon-static-page.png"))
         page2.goto(f"{base}/r/jeju/", wait_until="networkidle")
         ok("정적 지역 페이지 열림", "제주" in page2.inner_text("h1") and page2.locator('a[href*="/hakwon/jeju/"]').count() >= 20)
         page2.goto(f"{base}/404.html", wait_until="networkidle")
@@ -765,6 +877,9 @@ def main():
         fp.route("**/data/region-gg-suwon.json", hold_route)
         fp.goto(base + "/?region=gg-suwon", wait_until="domcontentloaded")
         fp.wait_for_selector("#list .skeleton-entry", timeout=5000)
+        fp.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#list').scrollIntoView({block: 'center'});")
+        fp.wait_for_timeout(80)
+        fp.screenshot(path=os.path.join(DOCS, "desktop-08-loading-skeleton.png"))
         ok("로딩 중 스켈레톤 5줄 + '불러오는 중' 안내 + aria-busy", fp.locator("#list .skeleton-entry").count() == 5
            and fp.locator("#load-note").is_visible() and "불러오는 중" in fp.inner_text("#load-note")
            and fp.get_attribute("#list", "aria-busy") == "true")
@@ -779,6 +894,9 @@ def main():
         fp.route("**/data/region-busan.json", lambda route: route.abort())
         fp.select_option("#region-select", "busan")
         fp.wait_for_selector("#list .load-error", timeout=5000)
+        fp.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#list').scrollIntoView({block: 'center'});")
+        fp.wait_for_timeout(80)
+        fp.screenshot(path=os.path.join(DOCS, "desktop-09-error-retry.png"))
         le = fp.inner_text("#list .load-error")
         ok("지역 데이터 실패 → 친절한 안내 + '다시 시도' + 정적 대체 링크",
            "영수증 데이터를 불러오지 못했습니다" in le and fp.locator("#list [data-retry]").is_visible()
@@ -807,6 +925,7 @@ def main():
         fp.evaluate("window.dispatchEvent(new Event('offline'))")
         fp.wait_for_timeout(150)
         ok("오프라인 → 상단 안내 배너 표시", fp.locator("#offline-banner").is_visible() and "오프라인 상태입니다" in fp.inner_text("#offline-banner"))
+        fp.screenshot(path=os.path.join(DOCS, "desktop-10-offline-banner.png"))
         fctx.set_offline(False)
         fp.evaluate("window.dispatchEvent(new Event('online'))")
         fp.wait_for_timeout(150)
@@ -823,12 +942,13 @@ def main():
         mp.wait_for_selector("#list .entry")
         mp.screenshot(path=os.path.join(SHOTS, "mobile-01-home.png"))
         pos = mp.evaluate("""() => {
-            const r = document.querySelector('#region-select').getBoundingClientRect();
-            const q = document.querySelector('#q').getBoundingClientRect();
-            return {regionBottom: r.bottom, qBottom: q.bottom, qTop: q.top, vh: window.innerHeight,
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; };
+            return {billRegion: g('#bill-region'), billAcademy: g('#bill-academy'), total: g('.bill-line-total'), consult: g('#bill-consult'), vh: window.innerHeight,
                     panelHidden: document.querySelector('#drawer-layer').hidden};
         }""")
-        ok("모바일 첫 뷰포트(844px) 안에 지역 선택 + 검색 입력", pos["regionBottom"] <= 844 and pos["qBottom"] <= 844 and pos["qTop"] < 844, str(pos))
+        ok("v5 모바일 첫 뷰포트(844px) = 1년 청구서 시뮬레이터(지역·학원 선택·1년 총액 3,120,000원·상담 질문지 CTA)",
+           pos["billRegion"]["bottom"] <= 844 and pos["billAcademy"]["bottom"] <= 844 and pos["total"]["bottom"] <= 844 and pos["consult"]["bottom"] <= 844,
+           str({k: (round(v["bottom"]) if isinstance(v, dict) else v) for k, v in pos.items()}))
         ok("모바일: 영수증 패널은 닫힌 드로어로 시작", pos["panelHidden"] is True)
         ok("모바일 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
         sizes = mp.evaluate("""() => {
@@ -1045,6 +1165,138 @@ def main():
         vm.keyboard.press("Escape")
         v4m.close()
 
+        # ── [H] v5: 첫 화면 청구서 시뮬레이터(1280×800) · CTA 3개 · GenRank <a href> · docs/screenshots ──
+        print("[H] v5 첫 화면(1280×800·390×844) · CTA 3개 · 청구서→행동 흐름 · docs/screenshots")
+        v5ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR",
+                                    permissions=["clipboard-read", "clipboard-write"])
+        dp = v5ctx.new_page()
+        attach_error_collectors(dp, "v5desk")
+        v5_reqs = []
+        dp.on("request", lambda r: v5_reqs.append(r.url))
+        dp.goto(base + "/", wait_until="networkidle")
+        dp.wait_for_selector("#list .entry")
+        rects = dp.evaluate("""() => {
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom)}; };
+            return {region: g('#bill-region'), academy: g('#bill-academy'), total: g('.bill-line-total'), verdict: g('.bill-verdict'),
+                    consult: g('#bill-consult'), share: g('#bill-share'), cheap: g('#bill-cheap'), vh: innerHeight};
+        }""")
+        ok("v5 데스크톱 1280×800 첫 화면: 지역·학원 선택 + 1년 총액 + 판정 + CTA 3개가 모두 접힘선(800px) 안",
+           all(rects[k] is not None and rects[k]["bottom"] <= 800 for k in ("region", "academy", "total", "verdict", "consult", "share", "cheap")), str(rects))
+        ok("v5 데스크톱 첫 화면 청구서: 1년 3,120,000원·시간당 12,381원·백분위(66곳 중 1위·상위 1.5%)·지역 차액(-25.7%)·AI 40만~60만 원 모두 접힘선 안",
+           all(x in dp.inner_text("#bill-receipt") for x in ("3,120,000원", "12,381원/시간", "66곳 중 1위로 낮음", "상위 1.5%", "-25.7%", "40만~60만 원"))
+           and dp.evaluate("""() => Array.from(document.querySelectorAll('#bill-receipt .bill-line')).filter(l => {
+                const t = l.innerText; return l.getBoundingClientRect().bottom <= 800 && (t.includes('66곳 중 1위로 낮음') || t.includes('-25.7%') || t.includes('40만~60만 원')); }).length""") >= 3)
+        ok("v5 CTA 3개 문구가 버튼 라벨 그대로",
+           dp.inner_text("#bill-consult").strip() == "이 학원 상담 질문지 생성"
+           and dp.inner_text("#bill-share").strip() == "공유 링크 복사"
+           and dp.inner_text("#bill-cheap").strip() == "같은 동네 저렴한 공시 학원 보기")
+        dp.screenshot(path=os.path.join(DOCS, "desktop-01-first-screen-1280x800.png"))
+        ok("청구서 데이터 옆 GenRank.com 클릭 링크(영수증 안 학원 원문 <a href> + 근거 블록 질문 원문)",
+           dp.locator('#bill-receipt a[href*="genrank.com/ko-kr/e/"]').count() == 1
+           and dp.locator('#bill-foot a[href*="genrank.com/ko-kr/e/"]').count() == 1
+           and dp.locator('#bill-foot a[href*="genrank.com/ko-kr/q/"]').count() == 1)
+        # ① 이 학원 상담 질문지 생성
+        dp.locator("#bill-consult").click()
+        dp.wait_for_selector("#checklist-layer:not([hidden])")
+        ok("v5 CTA ① 상담 질문지 생성 → 이 학원 맥락 질문지 시트(8문항·월 260,000원·1년 3,120,000원·A4 인쇄)",
+           dp.locator(".cl-ctx-name").inner_text() == "해법수학해법영어학원"
+           and "260,000원" in dp.inner_text(".cl-ctx-line") and "3,120,000원" in dp.inner_text(".cl-ctx-line")
+           and dp.locator(".cl-list li").count() == 8 and dp.locator("#cl-print").is_visible())
+        dp.wait_for_timeout(150)
+        dp.screenshot(path=os.path.join(DOCS, "desktop-03-consult-sheet.png"))
+        dp.keyboard.press("Escape")
+        dp.wait_for_selector("#checklist-layer", state="hidden")
+        # ② 공유 링크 복사
+        dp.locator("#bill-share").click()
+        dp.wait_for_timeout(200)
+        clip = dp.evaluate("navigator.clipboard.readText()")
+        ok("v5 CTA ② 공유 링크 복사 → ?region=seoul-gangnam&bill=… 링크 + 청구서 카드 문구",
+           "?region=seoul-gangnam&bill=" in clip and "3,120,000원" in clip and "[학원비 먼저] 1년 학원비 청구서" in clip)
+        # ③ 같은 동네 저렴한 공시 학원 보기
+        dp.locator("#bill-cheap").click()
+        dp.wait_for_timeout(400)
+        facts = dp.evaluate("() => Array.from(document.querySelectorAll('#list .entry')).map(e => e.querySelector('.entry-facts').innerText)")
+        seq = [int("".join(ch for ch in f.split('·')[0] if ch.isdigit()) or 0) for f in facts]
+        ok("v5 CTA ③ 같은 동네 저렴한 공시 학원 보기 → 시간당 낮은 순 정렬 + 목록으로 이동 + 안내 문구",
+           dp.input_value("#sort-select") == "hourly-asc" and seq == sorted(seq) and seq[0] == 12381
+           and dp.evaluate("() => { const r = document.querySelector('#list').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }")
+           and "시간당 단가 낮은 순" in dp.inner_text("#load-note"), str(seq[:4]))
+        dp.screenshot(path=os.path.join(DOCS, "desktop-04-cheap-list.png"))
+        # 학원 변경 즉시 재계산 + GenRank 링크 갱신
+        sj = dp.evaluate("() => { const s = document.querySelector('#bill-academy'); const o = Array.from(s.options).find(o => o.textContent.includes('시대인재학원') && o.textContent.includes('확인 필요')); return o ? o.value : ''; }")
+        dp.select_option("#bill-academy", sj)
+        dp.wait_for_timeout(200)
+        ok("v5 청구서: 학원 변경 즉시 재계산(시대인재학원 1년 1,332,000원) + GenRank 링크도 그 학원으로 갱신",
+           "1,332,000원" in dp.inner_text("#bill-receipt")
+           and dp.locator('#bill-receipt a[href*="genrank.com/ko-kr/e/"]').count() == 1
+           and "시대인재" in dp.locator('#bill-receipt a[href*="genrank.com/ko-kr/e/"]').first.get_attribute("href"))
+        dp.evaluate("document.documentElement.style.scrollBehavior='auto'; window.scrollTo(0, 0)")
+        dp.wait_for_timeout(120)
+        dp.screenshot(path=os.path.join(DOCS, "desktop-02-bill-changed.png"))
+        # 빈 결과 0건 화면(검색 zzzz없는학원) + 조건 초기화
+        dp.fill("#q", "zzzz없는학원")
+        dp.wait_for_timeout(320)
+        dp.evaluate("document.querySelector('#list').scrollIntoView({block: 'center'})")
+        dp.wait_for_timeout(200)
+        ok("v5 빈 결과 0건 화면: '조건에 맞는 학원이 없습니다' + 조건 초기화 버튼",
+           dp.locator("#list .entry-empty").count() == 1 and dp.locator("#list [data-reset-conditions]").is_visible()
+           and "조건에 맞는 학원이 없습니다" in dp.inner_text("#list"))
+        dp.screenshot(path=os.path.join(DOCS, "desktop-07-empty-result.png"))
+        dp.locator("#list [data-reset-conditions]").click()
+        dp.wait_for_timeout(200)
+        ok("v5 빈 결과 → 조건 초기화로 복귀", dp.input_value("#q") == "" and dp.locator("#list .entry").count() >= 20)
+        # 퀴즈 · 질문지 섹션 스크린샷(docs)
+        dp.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#blind-quiz').scrollIntoView({block: 'start'}); window.scrollBy(0, -8);")
+        dp.wait_for_timeout(150)
+        qans = dp.get_attribute('#quiz-list .quiz-q[data-quiz-q="0"]', "data-answer")
+        dp.locator(f'#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt[data-quiz-opt="{qans}"]').click()
+        dp.wait_for_timeout(150)
+        dp.screenshot(path=os.path.join(DOCS, "desktop-05-quiz.png"))
+        dp.evaluate("document.querySelector('#consult-kit').scrollIntoView({block: 'start'}); window.scrollBy(0, -8);")
+        dp.wait_for_timeout(150)
+        dp.screenshot(path=os.path.join(DOCS, "desktop-06-consult-kit.png"))
+        ok("v5 브라우저에서 GenRank API 호출 0건 (링크만 있고 API 요청 없음)", not any("genrank.com/api" in u or "/api/v" in u for u in v5_reqs),
+           str([u for u in v5_reqs if "genrank" in u][:2]))
+        v5ctx.close()
+
+        # v5 모바일 390×844 첫 화면 + 상담 질문지 시트 + 퀴즈/질문지 스크린샷
+        v5m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
+        mp5 = v5m.new_page()
+        attach_error_collectors(mp5, "v5mobile")
+        mp5.goto(base + "/", wait_until="networkidle")
+        mp5.wait_for_selector("#list .entry")
+        mr = mp5.evaluate("""() => {
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom)}; };
+            return {region: g('#bill-region'), academy: g('#bill-academy'), total: g('.bill-line-total'), verdict: g('.bill-verdict'), consult: g('#bill-consult'), share: g('#bill-share'), vh: innerHeight};
+        }""")
+        ok("v5 모바일 390×844 첫 화면: 지역·학원 선택 + 월·분기·1년 총액 + 판정 + 상담 질문지 CTA가 접힘선(844px) 안",
+           mr["region"]["bottom"] <= 844 and mr["academy"]["bottom"] <= 844 and mr["total"]["bottom"] <= 844
+           and mr["verdict"]["bottom"] <= 844 and mr["consult"]["bottom"] <= 844, str(mr))
+        ok("v5 모바일 첫 화면 가로 넘침 0 · 터치 타깃 ≥44px(선택·CTA)",
+           mp5.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0
+           and mp5.evaluate("document.querySelector('#bill-consult').getBoundingClientRect().height") >= 44
+           and mp5.evaluate("document.querySelector('#bill-region').getBoundingClientRect().height") >= 44)
+        mp5.screenshot(path=os.path.join(DOCS, "mobile-01-first-screen-390x844.png"))
+        mp5.locator("#bill-consult").click()
+        mp5.wait_for_selector("#checklist-layer:not([hidden])")
+        ok("v5 모바일 상담 질문지 시트: 전체 폭 · 학원 맥락 · 8문항 · 인쇄 버튼",
+           abs(mp5.evaluate("document.querySelector('#checklist-sheet').getBoundingClientRect().width") - 390) < 1
+           and mp5.locator(".cl-ctx-name").inner_text() == "해법수학해법영어학원"
+           and mp5.locator(".cl-list li").count() == 8 and mp5.locator("#cl-print").is_visible())
+        mp5.wait_for_timeout(150)
+        mp5.screenshot(path=os.path.join(DOCS, "mobile-02-consult-sheet.png"))
+        mp5.keyboard.press("Escape")
+        mp5.wait_for_selector("#checklist-layer", state="hidden")
+        mp5.evaluate("document.querySelector('#blind-quiz').scrollIntoView({block: 'start'}); window.scrollBy(0, -8);")
+        mp5.wait_for_timeout(150)
+        mp5.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt[data-quiz-opt="b"]').click()
+        mp5.wait_for_timeout(150)
+        mp5.screenshot(path=os.path.join(DOCS, "mobile-03-quiz.png"))
+        mp5.evaluate("document.querySelector('#consult-kit').scrollIntoView({block: 'start'}); window.scrollBy(0, -8);")
+        mp5.wait_for_timeout(150)
+        mp5.screenshot(path=os.path.join(DOCS, "mobile-04-consult-kit.png"))
+        v5m.close()
+
         browser.close()
 
     srv.shutdown()
@@ -1063,6 +1315,14 @@ def main():
                  "mobile-05-bill.png", "mobile-06-quiz.png", "mobile-07-consult.png", "checklist-print-preview.pdf"):
         p = os.path.join(SHOTS, shot)
         ok(f"스크린샷 파일 존재: {shot}", os.path.exists(p) and os.path.getsize(p) > 20000, f"{os.path.getsize(p) // 1024 if os.path.exists(p) else 0} KB")
+
+    print("[F-v5] docs/screenshots 실제 캡처 파일")
+    for shot in ("desktop-01-first-screen-1280x800.png", "desktop-02-bill-changed.png", "desktop-03-consult-sheet.png",
+                 "desktop-04-cheap-list.png", "desktop-05-quiz.png", "desktop-06-consult-kit.png", "desktop-07-empty-result.png",
+                 "desktop-08-loading-skeleton.png", "desktop-09-error-retry.png", "desktop-10-offline-banner.png", "desktop-11-hakwon-static-page.png",
+                 "mobile-01-first-screen-390x844.png", "mobile-02-consult-sheet.png", "mobile-03-quiz.png", "mobile-04-consult-kit.png"):
+        p = os.path.join(DOCS, shot)
+        ok(f"docs/screenshots/{shot}", os.path.exists(p) and os.path.getsize(p) > 15000, f"{os.path.getsize(p) // 1024 if os.path.exists(p) else 0} KB")
 
     print(f"\nALL PASS — {len(checks)} checks")
 

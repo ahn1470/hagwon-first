@@ -1,0 +1,341 @@
+[A] 정적 SSG 산출물
+  [PASS] dist/index.html 존재
+  [PASS] 학원 페이지 수 = 추천 이름 수 — 475
+  [PASS] 학원 페이지 475쪽 실제 생성 — missing 0
+  [PASS] 지역 페이지 /r/seoul-gangnam/
+  [PASS] 지역 페이지 /r/seoul-seocho/
+  [PASS] 지역 페이지 /r/gg-bundang/
+  [PASS] 지역 페이지 /r/gg-suwon/
+  [PASS] 지역 페이지 /r/jeju/
+  [PASS] 지역 페이지 /r/busan/
+  [PASS] 질문 페이지 /q/services-education-math--seoul-gangnam/
+  [PASS] 질문 페이지 /q/services-education-math--seoul-seocho/
+  [PASS] 질문 페이지 /q/services-education-math--gg-bundang/
+  [PASS] 질문 페이지 /q/services-education-math--gg-suwon/
+  [PASS] 질문 페이지 /q/services-education-math--jeju/
+  [PASS] 질문 페이지 /q/services-education-math--busan/
+  [PASS] 카테고리 페이지 /c/services-education-math/
+  [PASS] sitemap.xml URL 수 = 489 — 489
+  [PASS] sitemap URL 절대주소 https
+  [PASS] sitemap 에 /r/ /q/ /hakwon/ /c/ 포함
+  [PASS] robots.txt Sitemap 절대 URL
+  [PASS] 지역 og 이미지 6장 + og.png
+  [PASS] 404.html 은 별도 안내 페이지(SPA 복사본 아님)
+  [PASS] 홈 첫 HTML 에 실측 수치
+  [PASS] 홈 canonical·og:image 절대 URL
+  [PASS] 홈 JSON-LD WebSite
+  [PASS] 학원 페이지 첫 HTML: 해법수학해법영어학원 — 해법수학해법영어학원
+  [PASS] 학원 페이지 첫 HTML: 소마사고력수학신제주학원 — 소마사고력수학신제주학원
+  [PASS] 학원 페이지 첫 HTML: 분당매쓰몽수학학원 — 분당매쓰몽수학학원
+  [PASS] 학원 페이지 첫 HTML: 분당명인학원 — 분당명인학원
+  [PASS] 페이지별 title 개별
+  [PASS] 질문 페이지 FAQPage JSON-LD
+  [PASS] 지역 페이지 첫 HTML 내용·FAQPage
+  [PASS] 카테고리 페이지 CollectionPage
+  [PASS] 실제 페이지 noindex 없음
+[A-v3] 첫 HTML 정적 아틀라스 · 재방문 바 · 견적 검증기 사전 렌더
+  [PASS] 첫 HTML에 GenRank 질문 원문 링크 6개 (지역별 1개씩) — 6개
+  [PASS] 첫 HTML에 GenRank 학원 원문 링크 20개+ — 48개
+  [PASS] 첫 HTML에 GenRank 카테고리 링크
+  [PASS] 첫 HTML 정적 6개 지역 카드 — 6장
+  [PASS] 지역 카드 6/6: 각 행에 GenRank 질문·학원 원문 링크 + 공시 영수증 링크가 바로 옆 — 6/6
+  [PASS] 첫 HTML에 학원별 개별 영수증 주소 30개+ (실제 48곳) — 48개
+  [PASS] 첫 HTML에 지역별 학원 디렉터리 6개 지역 모두
+  [PASS] 첫 HTML에 전체 sitemap 안내(475곳·489쪽)
+  [PASS] 첫 HTML 재방문 도구 바: 저장한 학원·새 주 .ics·상담 견적 검증
+  [PASS] 첫 HTML 지역별 AI 금액 공개율 점수판 (6개 지역·1.7%)
+  [PASS] 주간 반복 .ics 파일 존재 · RRULE 매주 월요일 · 06:00 KST · VTIMEZONE
+  [PASS] 첫 HTML에 상담 견적 검증기 사전 렌더(대표 대비 학원 260,000원)
+  [PASS] 첫 HTML에 도장 판정 기준 문구(공시 범위 안·확인 필요·공시 초과)
+  [PASS] 정적 JS에 상담 견적 검증기 포함(quote.js)
+  [PASS] 정적 학원 페이지에 견적 검증기 + quote.js + 이 학원 공시 수치
+  [PASS] API 키 접두사 0건 — dist·소스·README 전체 — []
+  [PASS] README 맨 위에 빠른 실행 1줄
+  [PASS] README 맨 위에 GenRank API 경로 요약표(6경로·GET·language=ko·11회)
+  [PASS] README 맨 위에 v5 데스크톱·모바일 스크린샷 임베드(docs/screenshots)
+[A-v4] v4 첫 HTML: 인라인 반응형 <style> · 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 데이터 숫자
+  [PASS] 첫 HTML <head>에 인라인 반응형 <style id="hf-v5-responsive">
+  [PASS] 인라인 스타일에 @media (max-width)·(min-width:1024px)·clamp()·44px 터치 타깃
+  [PASS] 인라인 스타일이 styles.css 링크 뒤에 위치
+  [PASS] 정적 학원 페이지에도 인라인 반응형 <style> 포함
+  [PASS] 히어로에 학부모 페인포인트 문구(가격은 왜 숨길까 · 상담실 가기 전 10초)
+  [PASS] 빈말 ‘한눈에’ 제거
+  [PASS] v4 1년 청구서 시뮬레이터 사전 렌더(선택·영수증·공유)
+  [PASS] 기본 영수증: 해법수학 월 260,000원 → 분기 780,000원 → 1년 3,120,000원
+  [PASS] 기본 영수증: 시간당 12,381원 · 66곳 중 1위(상위 1.5%) · 강남 보습 대비 -90,000원(-25.7%)
+  [PASS] 기본 영수증: AI 40만~60만 원 vs 공시 → +54~131% · 1년 4,800,000~7,200,000원 차이
+  [PASS] 청구서 안 학원 영수증 링크 + 한계 문구
+  [PASS] v4 블라인드 퀴즈 5문제 · 보기 20개 · 정답 해설 사전 렌더
+  [PASS] 블라인드 퀴즈 정답 해설 숫자(8곳 1.7% · 5편 · 260,000원 · 359곳 · 83,333원/시간 6.7배)
+  [PASS] v4 상담 질문지 체크리스트 8개 · 복사·인쇄 버튼 · 3단계 흐름
+  [PASS] 상담 질문지 8개 문항 문구
+  [PASS] v4 데이터 숫자 5개 사실(6개 모델×6개 지역·359곳·8곳 중 2곳 어긋남·6.7배·계산 로직)
+  [PASS] v5 섹션 순서: 첫 화면=청구서 시뮬레이터 → 재방문 바 → 실측 통계 → 목록 → 퀴즈 → 질문지 → 데이터 → 아틀라스 → 견적 검증기 → 방법론 — [9370, 21506, 22472, 23440, 25579, 27327, 27719, 31494, 33757, 35832, 58791, 62012]
+  [PASS] 인쇄용 질문지 시트 레이어 존재
+[A-v5] v5 첫 화면=1년 청구서 시뮬레이터 · CTA 3개 · GenRank <a href> · 개별 학원 URL · docs/screenshots · 주간 갱신 스크립트
+  [PASS] v5 첫 화면: h1 → #bill-sim(청구서 시뮬레이터) → 그 아래 재방문 바·실측 통계·목록 순서
+  [PASS] v5 첫 HTML에 시뮬레이터 정적 렌더(지역·학원 선택·영수증·판정·CTA 3개·근거 블록)
+  [PASS] v5 CTA 3개 문구: 이 학원 상담 질문지 생성 · 공유 링크 복사 · 같은 동네 저렴한 공시 학원 보기
+  [PASS] v5 청구서 데이터 옆에 클릭 가능한 GenRank.com <a href>(학원 원문·질문 원문)
+  [PASS] v5 인라인 <style id="hf-v5-responsive">에 디자인 토큰(--paper·--ink·--marker)·첫 화면 규칙(.hero-h1·.bill-hero·.bill-cta)
+  [PASS] 학원 475쪽: 고유 title 475 · 고유 canonical 475 · description 475 — 475/475/475
+  [PASS] 학원 475쪽 모두 상단 데이터 옆 GenRank.com <a href> + EducationalOrganization/Offer JSON-LD — 475/475
+  [PASS] 공시 학원이 있는 400쪽 모두 1년 환산(12개월) 표시 — 400/400
+  [PASS] sitemap·실제 파일에 학원 URL 예시: https://ahn1470.github.io/hagwon-first/hakwon/seoul-gangnam/9f33745a-206a-4f0b-8c1e-a43b93ce9e9a/
+  [PASS] sitemap·실제 파일에 학원 URL 예시: https://ahn1470.github.io/hagwon-first/hakwon/gg-bundang/4c86d55d-489e-485c-a4fd-4209886b7c6f/
+  [PASS] sitemap·실제 파일에 학원 URL 예시: https://ahn1470.github.io/hagwon-first/hakwon/jeju/c3114e1d-c160-496c-9839-226e2fd0cbac/
+  [PASS] sitemap.xml = 489 URL (홈1+카테고리1+지역6+질문6+학원475)
+  [PASS] README 상단에 docs/screenshots 실제 캡처 임베드(첫 화면 1280×800·390×844·청구서·퀴즈·상담 질문지·빈 결과)
+  [PASS] README 상단에 실제 학원 URL 예시 3개와 페이지 수(475쪽·489쪽)
+  [PASS] README에 주간 갱신 실행 경로(scripts/weekly_update.py · weekly-rebuild.yml) 명시
+  [PASS] scripts/weekly_update.py · scripts/weekly_sync.py 존재
+  [PASS] 주간 워크플로 YAML 존재(schedule cron·weekly_update.py·GENRANK_API_KEY·gh-pages·workflow_dispatch)
+  [PASS] scripts/weekly_update.py·weekly_sync.py 문법 컴파일 OK
+  [PASS] scripts/weekly_update.py --dry-run → DRY-RUN OK (파일 변경 0 · API 호출 0) — DRY-RUN OK
+  [PASS] scripts/weekly_sync.py 드라이런 → API 호출 없이 skip
+  [PASS] docs/screenshots 폴더 존재
+[B] 데이터 v2 (매칭·금액·교습기간·중복)
+  [PASS] 제주 소마사고력수학 (신제주학원) → 소마사고력수학신제주학원(제주시 노형동) — 소마사고력수학신제주학원
+  [PASS] 제주 봉(BONG)수학교습소 → 교습소↔학원 확정 매칭 차단(공시 미확인) — 공시 미확인
+  [PASS] 제주 아카데미아르케수학교습소 → 일산아카데미학원 오매칭 제거 — 공시 미확인
+  [PASS] 분당 매쓰몽 (분당수내분원) → 분당매쓰몽수학학원(수내동) — 분당매쓰몽수학학원
+  [PASS] 분당 지금수학학원 → 월 환산(0개월 28일 → 28/30.4) + 근거 표기 — 495060 · 1개월 미만 과정 6개 반 포함(일수 ÷ 30.4로 환산)
+  [PASS] 분당 대치명인학원 분당캠퍼스 → 분당명인학원(지점 토큰 우선) — 분당명인학원
+  [PASS] 수원 유투엠 (정자캠퍼스) → 유투엠수원정자학원(정자 토큰 우선) — 유투엠수원정자학원
+  [PASS] 서초 해법수학교실 대치반포관 → 해법수학교실반포학원 — 해법수학교실반포학원
+  [PASS] 부산 하이매쓰수학학원 → 교습소↔학원 차단 — 공시 미확인
+  [PASS] 강남 시대인재 → 같은 브랜드 64곳 중 대표(확인 필요) — 같은 브랜드 64곳 중 대표
+  [PASS] 강남 미래탐구 → 브랜드 대표로 낮춤 — 같은 브랜드 17곳 중 대표
+  [PASS] 강남 두각 → 브랜드 대표로 낮춤 — 같은 브랜드 17곳 중 대표
+  [PASS] 강남 세정학원 → 브랜드 대표로 낮춤 — 같은 브랜드 13곳 중 대표
+  [PASS] 부산 과사람학원 사하본원 → 사하구 후보 우선(확인 필요) — 이트리즈과사람2관학원 · 부산광역시 사하구 낙동대로 316 ,
+  [PASS] 중복 매핑 계수 = 찾은 행 - 서로 다른 학원 — 400행 → 서로 다른 학원 359곳 (중복 41행)
+  [PASS] amount_in_answer = 문단 단위 (8개 모델 줄만 true) — 8/2850
+  [PASS] 답변 분리: 학원별 금액 5편 + 지역 중간값만 2편 = 7편
+  [PASS] 시대인재 byModel 금액 플래그 전부 false (답변 단위 오표기 제거)
+  [PASS] 해법수학해법영어학원: Naver AI Tab 만 amount_in_answer
+  [PASS] 시대인재 공시 반 = 교습시간(분) 내림차순 — [4200, 1200, 1080, 980]
+  [PASS] 지금수학학원 공시 반 = 교습시간(분) 내림차순 — [2560, 2480, 2480, 1680]
+  [PASS] 부산 월 환산 불가 사유 = 공시 파일에 교습기간 항목 없음 — 공시 파일에 교습기간 항목 없음
+  [PASS] 대표 대비 영수증(해법수학: AI 40만~60만 vs 공시 260,000원) — {"ai_amount_text": "40만 ~ 60만 원", "tuition_median": 260000, "hourly_median": 12381}
+[server] http://127.0.0.1:37041 → /workspace/projects/genrank-hagwon-first/dist
+[A-v5b] /hakwon/{지역}/{id}/ 475개 HTTP 200 · 고유 title/description/canonical
+  [PASS] 475개 /hakwon/{지역}/{id}/ 페이지 HTTP 200 — []
+  [PASS] 475개 개별 페이지 고유 title 475 · 고유 canonical 475 · 고유 description 475 — 475/475/475
+[C] 데스크톱 1440×900 — 2단 · 첫 화면 대비 영수증
+  [PASS] h1 문구
+  [PASS] Hero 실측 수치(475 / 8 / 5편·2편 / 400→359 / 225·175·75) — 6개 지역 · AI 6개 모델 · 질문 6개  AI 6개 모델이 추천한 학원 이름 475개 중, 학원비 금액을 말해 준 곳은 8곳 (1.7%)  답변 36편 중 학원별 금액을 말한 답 5편 (지역 중간값만 2편 별도
+  [PASS] Hero 출처 표기
+  [PASS] 기본 지역 = 서울 강남구
+  [PASS] 강남 요약(질문·수치·중앙값 비교) — “강남 수학학원 추천해 줘”  GenRank 질문 원문 AI 추천 학원 이름 73개 공시 일치 27개 확인 필요(일부 일치·동명·브랜드 대표) 39개 공시 미확인 7개 공시에서 찾은 서로 다른 학원 58곳 (중복 8행) 학원별 금액을 말한 답 1/6편
+  [PASS] 정직 문구 고정
+  [PASS] 첫 목록 20곳 + 더 보기
+  [PASS] 목록 개수 표시
+  [PASS] 데스크톱 2단: 좌 목록 / 우 영수증 패널 상시 표시 — {'cRight': 620, 'cWidth': 520, 'dLeft': 620, 'dWidth': 720, 'dHeight': 900, 'layerVisible': True, 'pos': 'sticky', 'backdrop': 'none'}
+  [PASS] 첫 화면 대비 영수증 카드
+  [PASS] 패널 기본 영수증 = 대비 학원(해법수학해법영어학원) — 해법수학해법영어학원
+  [PASS] 목록 행 GenRank 학원 원문 + 질문 원문 링크
+  [PASS] 행 facts 에 4주 언급·이번 주·링크 — 시간당 24,546원/시간 · 월 111,000원 · 4주 언급 8회 GenRank 원문 · 이번 주 3/6 질문 원문
+[C-1b] v3 재방문 도구 바 · AI 금액 공개율 · 상담 견적 검증기 · 저장 · 정적 아틀라스
+  [PASS] 첫 화면 재방문 도구 바 3개 (저장한 학원·새 주 알림 .ics·상담 견적 검증)
+  [PASS] 새 주 갱신 알림 = 실제 .ics 다운로드 링크(RRULE 주간 반복)
+  [PASS] 재방문 도구 바 터치 높이 ≥44px — [54, 54, 54]
+  [PASS] 저장한 학원 초기 0
+  [PASS] 지역별 AI 금액 공개율 점수판(6개 지역·1.7%)
+  [PASS] 정적 아틀라스 6개 지역 카드 + 학원별 개별 링크 48곳 + GenRank 원문 링크
+  [PASS] 영수증 패널에 상담 견적 검증기 바로 노출(해법수학 260,000원 기준)
+  [PASS] 견적 검증 450,000원 → 도장 '공시 초과 · 특강/교재 확인' + 차이 +190,000원/+73.1% — 공시 초과 · 특강/교재 확인  +190,000원 · +73.1% 높음 (공시 월 중앙값 260,000원 대비)  입력한 월 금액 450,000원 · 주당 180분 · 주 2회 공
+  [PASS] 견적 검증: 주당 180분 → 환산 34,522원/시간 · 공시 최고 초과 표시
+  [PASS] 견적 검증: 전화 확인 질문 3줄 자동 생성
+  [PASS] 견적 검증: 순수 교습비 기준·기타경비 별도 참고 문구
+  [PASS] 견적 검증 250,000원 → '공시 범위 안' (초록 도장)
+  [PASS] 견적 검증 290,000원 → '확인 필요' (+11.5%)
+  [PASS] 견적 검증: 숫자 아닌 입력 → 친절한 오류 안내
+  [PASS] '상담 견적 검증' 버튼 → 견적 검증기로 이동·금액 입력칸 포커스
+  [PASS] 첫 화면 견적 검증기: 지역·학원 선택(기본 = 강남 대표 해법수학)
+  [PASS] 첫 화면 견적 검증 260,000원 → '공시 범위 안' · 0원 (0.0%)
+  [PASS] 견적 검증기 지역 전환 → 분당 공시 기준으로 바뀜
+  [PASS] 저장하기 → 저장한 학원 1 (localStorage) · 버튼 변경
+  [PASS] 저장한 학원 패널: 목록·영수증 보기·비교에 담기·정적 영수증 링크
+  [PASS] 저장 목록 → 비교에 담기 (비교 바 1곳)
+  [PASS] 저장 목록 → 비교에서 빼기
+  [PASS] 저장한 학원 패널 닫기 · 개수 유지
+[C-2] 영수증 패널(시대인재 = 브랜드 대표)
+  [PASS] 행 클릭 → 패널 영수증 변경 — 시대인재학원
+  [PASS] 브랜드 대표 표기(같은 브랜드 64곳 중 대표)
+  [PASS] '점수' 표현 제거 · 이름 일치도 표기
+  [PASS] 공시 반 내역 표 + 교습시간 긴 순 안내
+  [PASS] 공시 반 표: 교습시간(분) 내림차순(특강 5분이 맨 위 아님) — [4200, 1200, 1080, 980, 960]
+  [PASS] 공시 반 표 최소 글자 12px 이상 — 12px
+  [PASS] AI 모델 6개 표시
+  [PASS] 시대인재는 금액 문단 언급 0(6개 모두 '금액 언급 없음')
+  [PASS] 원문 발췌·출처 링크
+  [PASS] 대비 카드와 별개로 패널 상단 고정
+  [PASS] 공시 반 더 보기 → 40행
+[C-3] .ics · 링크 복사 · 내가 본 학원
+  [PASS] .ics 다운로드(상담 캘린더) — 상담-시대인재학원.ics
+  [PASS] .ics 내용: VEVENT·DTSTART 내일 10:00·전날 20:00 알림(-PT14H)·질문지 8개 — 965 bytes
+  [PASS] 링크 복사 = 현재 상태 URL(region+hakwon) — http://127.0.0.1:37041/?region=seoul-gangnam&hakwon=0402e468-a9a1-4afa-a607-bb3a6b14933e
+  [PASS] 내가 본 학원 저장(localStorage)
+[C-4] 검색 · 금액 하이라이트 · 후보 전환 · URL 쿼리
+  [PASS] 검색 '해법수학' → 해법수학해법영어학원
+  [PASS] 검색어가 URL 에 반영 — http://127.0.0.1:37041/?region=seoul-gangnam&q=%ED%95%B4%EB%B2%95%EC%88%98%ED%95%99&hakwon=0402e468-a9a1-4afa-a607-bb3a6b14933e
+  [PASS] AI 금액 인용 + 가격 하이라이트
+  [PASS] 해법수학: 금액 문단 언급 1개 모델만
+  [PASS] 검색 '깊은생각' 결과
+  [PASS] 동명·유사 후보 전환 버튼 — 8곳
+  [PASS] 후보 전환 시 영수증 변경 — 깊은생각256학원 → 깊은생각로두스학원
+[C-4b] 빈 결과 안내 · 조건 초기화
+  [PASS] 검색 결과 0건 → 친절한 안내 + 조건 초기화 버튼
+  [PASS] 조건 초기화 → 검색어 비고 전체 20곳 복귀
+[C-5] 필터 · 정렬 · 보기 · 지역 전환
+  [PASS] 필터: 공시 미확인 7개
+  [PASS] 필터가 URL 에 반영(filter=unmatched) — http://127.0.0.1:37041/?region=seoul-gangnam&filter=unmatched&hakwon=7dbd2d5f-f953-42d4-9656-1c4cb1bef2ef
+  [PASS] 필터: 공시 일치 27개
+  [PASS] 필터: 확인 필요 39개
+  [PASS] 필터: 전체 73개
+  [PASS] 정렬이 URL 에 반영(sort=hourly-asc) — http://127.0.0.1:37041/?region=seoul-gangnam&sort=hourly-asc&hakwon=7dbd2d5f-f953-42d4-9656-1c4cb1bef2ef
+  [PASS] 정렬: 시간당 낮은 순 — [12381, 12500, 12646, 12667, 13125]
+  [PASS] 정렬: 시간당 높은 순 — [83333, 27000, 24546, 24546, 24546]
+  [PASS] 더 보기 → 40곳
+  [PASS] 지역 전환: 서초(72개·34/22/16)
+  [PASS] 지역 전환 후 첫 목록 리셋
+  [PASS] 지역 전환: 분당(56개·23/19/14, 공시 2026-09-30)
+  [PASS] 제주 '소마사고력수학 (신제주학원)' 행 → 소마사고력수학신제주학원
+  [PASS] 제주 '봉(BONG)수학교습소' 행 → 공시 미확인(타 학원 금액 없음)
+  [PASS] 지역 전환: 부산(105개·2026-06-15)
+  [PASS] 지역 전환: 수원(90개)
+  [PASS] 공시 미확인 학원 검색
+  [PASS] 공시 미확인 영수증 안내
+  [PASS] 공시 미확인은 월 환산 표시 없음
+[C-6] 상담 비교 영수증 · 인쇄
+  [PASS] 비교 3곳 선택
+  [PASS] 4번째 선택 불가
+  [PASS] 비교표: 학원 3열
+  [PASS] 비교표: 12개 항목
+  [PASS] 비교 항목(중앙값·최저최고·기타경비·AI 언급·기준일)
+  [PASS] 질문지 8개
+  [PASS] 비교 시트 링크 복사 버튼
+  [PASS] 질문지·메모 localStorage 저장 — ['[true]', '테스트 메모: 교재비 별도 확인']
+  [PASS] 인쇄: 본문·패널 숨김 · 비교 영수증만 — {'col': 'none', 'sheetPos': 'static', 'bar': 'none', 'layer': 'block', 'drawer': 'none'}
+  [PASS] 비교 닫기 후 본문 복귀
+[D] 상태 화면 · 딥링크 · 정적 페이지
+  [PASS] ?state=empty
+  [PASS] ?state=slow
+  [PASS] ?state=slow 2초 안내
+  [PASS] ?state=error
+  [PASS] 딥링크(지역+학원)
+  [PASS] 딥링크(검색어·필터·정렬) 복원
+  [PASS] 정적 학원 페이지 열림(첫 HTML·표·링크)
+  [PASS] 정적 지역 페이지 열림
+  [PASS] 404 페이지 열림
+[D-1b] v3 안정성: 로딩 스켈레톤 · 느린 응답 · 실패/다시 시도 · 오프라인 안내
+  [PASS] 로딩 중 스켈레톤 5줄 + '불러오는 중' 안내 + aria-busy
+  [PASS] 느린 응답 2초 후 추가 안내 문구
+  [PASS] 느린 응답 후 정상 목록 복귀(수원 90개) · 안내 숨김
+  [PASS] 지역 데이터 실패 → 친절한 안내 + '다시 시도' + 정적 대체 링크 — 영수증 데이터를 불러오지 못했습니다.  잠시 뒤 다시 시도해 주세요. 문제가 계속되면 새로고침하거나, 아래 정적 영수증 페이지에서 같은 공시 내용을 볼 수 있습니다.  다시 시도 
+  [PASS] '다시 시도' → 부산 목록 정상 복구
+  [PASS] 첫 데이터 실패 → 오류 안내 화면 + '다시 시도'
+  [PASS] 오류 화면 '다시 시도' → 첫 화면 정상 복구
+  [PASS] 오프라인 → 상단 안내 배너 표시
+  [PASS] 온라인 복귀 → 오프라인 안내 숨김
+[D-2] 모바일 390×844 · 320px
+  [PASS] v5 모바일 첫 뷰포트(844px) = 1년 청구서 시뮬레이터(지역·학원 선택·1년 총액 3,120,000원·상담 질문지 CTA) — {'billRegion': 319, 'billAcademy': 319, 'total': 520, 'consult': 821, 'vh': 844, 'panelHidden': True}
+  [PASS] 모바일: 영수증 패널은 닫힌 드로어로 시작
+  [PASS] 모바일 가로 넘침 0
+  [PASS] 터치 목표 ≥44px — {'region': 44, 'tab': 44, 'check': 44, 'open': 44, 'q': 44}
+  [PASS] 모바일 재방문 도구 바 3개 · 터치 높이 ≥44 · 화면 안 — [(21, 133, 54), (139, 251, 54), (257, 369, 54)]
+  [PASS] 모바일 AI 금액 공개율 점수판 6개 지역
+  [PASS] 모바일 견적 검증기 450,000원 → '공시 초과 · 특강/교재 확인' 도장 + 질문 3줄
+  [PASS] 모바일 견적 검증기 가로 넘침 0
+  [PASS] 모바일 영수증 전체 폭
+  [PASS] 모바일 공시 반 표 12px 이상 — 12px
+  [PASS] 모바일 영수증 안 견적 검증기 · 가로 넘침 0
+  [PASS] 모바일 저장한 학원 패널: 1곳 · 비교에 담기·정적 영수증
+  [PASS] 모바일 저장 패널 닫기 · 저장한 학원 1 유지
+  [PASS] 320px 가로 넘침 0 — overflow=0
+  [PASS] 375px 가로 넘침 0 — overflow=0
+  [PASS] 430px 가로 넘침 0 — overflow=0
+  [PASS] 390px 영수증 가로 넘침 0 — overflow=0
+[G] v4 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 데이터 숫자 · 반응형
+  [PASS] v4 데스크톱: 1년 청구서 기본 영수증 표시
+  [PASS] v4 청구서: 학원 변경(시대인재학원) → 월 111,000원 · 1년 1,332,000원 · AI 금액 언급 없음 — 1년 학원비 청구서 같은 브랜드 64곳 중 대표  시대인재학원  서울 강남구 · 서울특별시교육청 공시 2026-01-01 · 출처: GenRank.com 2026-12-27 주 원문 ↗  AI 추천명 “시대인재” →
+  [PASS] v4 청구서: 지역 변경(분당) → 지금수학학원 월 495,060원 · 1년 5,940,720원 · AI 32만 원부터 — 1년 학원비 청구서 공시 일치  지금수학학원  경기 성남시 분당구 · 경기도교육청 공시 2026-09-30 · 출처: GenRank.com 2026-12-27 주 원문 ↗  월 교습비 중앙값 6개 반 환산 495,0
+  [PASS] v4 청구서 공유: 카드 문구 + ?region=gg-bundang&bill=... 링크 복사 — [학원비 먼저] 1년 학원비 청구서 — 지금수학학원 · 경기 성남시 분당구 · 경기도교육청 공시 2026-09-30 · 공시 반 6개 · 월 495,060원 → 분기 1,485,1
+  [PASS] v4 청구서 공유 버튼 피드백
+  [PASS] v4 청구서 문구 복사
+  [PASS] v4 청구서: 부산(교습기간 항목 없음) → 월·1년 계산 불가 + 시간당 단가 안내
+  [PASS] v4 퀴즈: 처음에는 점수 공유 버튼 숨김
+  [PASS] v4 퀴즈: 오답 클릭 → 오답 표시 + 정답 공개 + 해설
+  [PASS] v4 퀴즈: 오답 뒤 점수 표시(1문제 · 0개 맞힘) · 공유 버튼 표시
+  [PASS] v4 퀴즈: 5문제 모두 풀면 점수 확정(4개 맞힘) — 5문제 중 4개 맞혔습니다. — 정답은 모두 공시 데이터에서 확인한 숫자입니다.
+  [PASS] v4 퀴즈 점수 공유: 문구 + #blind-quiz 링크
+  [PASS] v4 질문지: 첫 항목 체크 → localStorage 저장
+  [PASS] v4 질문지 복사: 8문항 + 출처
+  [PASS] v4 질문지 인쇄 시트 열림: 8문항 · 메모 3줄 · 인쇄 버튼
+  [PASS] v4 질문지 인쇄: 본문 숨김 · 질문지 시트만 A4로 — {'col': 'none', 'layer': 'block', 'pos': 'static'}
+  [PASS] v4 질문지 시트 닫기(Escape) 후 본문 복귀
+  [PASS] v4 검색 결과 바로가기 칩: 검색어 입력 시 표시
+  [PASS] v4 검색 결과 바로가기 칩: 결과 개수 표시 — ‘해법’ 검색 결과 3곳 보기 ↓
+  [PASS] v4 검색 바로가기 클릭 → 목록이 화면 안으로
+  [PASS] v4 청구서 딥링크(?region=jeju&bill=...) → 찬수학학원 영수증 · 지역 연동
+  [PASS] v4 데이터 숫자 섹션 표시(6.7배·359곳)
+  [PASS] v4 모바일: 1년 청구서 1년 총액 3,120,000원 표시 · 가로 넘침 0
+  [PASS] v4 모바일 터치 타깃 ≥44px (청구서 선택·공유·퀴즈 보기·질문지 8줄) — {'sel': 44, 'sel2': 44, 'share': 44, 'copy': 44, 'quizOpt': [44, 44, 44, 44], 'consult': [56, 56, 56, 44, 44, 56, 44, 44]}
+  [PASS] v4 모바일 퀴즈 정답 클릭 → 초록 정답 표시 + 해설
+  [PASS] v4 모바일 퀴즈 점수 공유 버튼 ≥44px 표시
+  [PASS] v4 모바일: 청구서·퀴즈·질문지 섹션 가로 넘침 0
+  [PASS] v4 모바일 인쇄 시트: 전체 폭 · 8문항
+[H] v5 첫 화면(1280×800·390×844) · CTA 3개 · 청구서→행동 흐름 · docs/screenshots
+  [PASS] v5 데스크톱 1280×800 첫 화면: 지역·학원 선택 + 1년 총액 + 판정 + CTA 3개가 모두 접힘선(800px) 안 — {'region': {'top': 246, 'bottom': 290}, 'academy': {'top': 246, 'bottom': 290}, 'total': {'top': 452, 'bottom': 494}, 'verdict': {'top': 621, 'bottom': 685}, 'consult': {'top': 702, 'bottom': 746}, 'share': {'top': 752, 'bottom': 796}, 'cheap': {'top': 752, 'bottom': 796}, 'vh': 800}
+  [PASS] v5 데스크톱 첫 화면 청구서: 1년 3,120,000원·시간당 12,381원·백분위(66곳 중 1위·상위 1.5%)·지역 차액(-25.7%)·AI 40만~60만 원 모두 접힘선 안
+  [PASS] v5 CTA 3개 문구가 버튼 라벨 그대로
+  [PASS] 청구서 데이터 옆 GenRank.com 클릭 링크(영수증 안 학원 원문 <a href> + 근거 블록 질문 원문)
+  [PASS] v5 CTA ① 상담 질문지 생성 → 이 학원 맥락 질문지 시트(8문항·월 260,000원·1년 3,120,000원·A4 인쇄)
+  [PASS] v5 CTA ② 공유 링크 복사 → ?region=seoul-gangnam&bill=… 링크 + 청구서 카드 문구
+  [PASS] v5 CTA ③ 같은 동네 저렴한 공시 학원 보기 → 시간당 낮은 순 정렬 + 목록으로 이동 + 안내 문구 — [12381, 12500, 12646, 12667]
+  [PASS] v5 청구서: 학원 변경 즉시 재계산(시대인재학원 1년 1,332,000원) + GenRank 링크도 그 학원으로 갱신
+  [PASS] v5 빈 결과 0건 화면: '조건에 맞는 학원이 없습니다' + 조건 초기화 버튼
+  [PASS] v5 빈 결과 → 조건 초기화로 복귀
+  [PASS] v5 브라우저에서 GenRank API 호출 0건 (링크만 있고 API 요청 없음) — []
+  [PASS] v5 모바일 390×844 첫 화면: 지역·학원 선택 + 월·분기·1년 총액 + 판정 + 상담 질문지 CTA가 접힘선(844px) 안 — {'region': {'top': 275, 'bottom': 319}, 'academy': {'top': 275, 'bottom': 319}, 'total': {'top': 483, 'bottom': 520}, 'verdict': {'top': 677, 'bottom': 760}, 'consult': {'top': 777, 'bottom': 821}, 'share': {'top': 827, 'bottom': 871}, 'vh': 844}
+  [PASS] v5 모바일 첫 화면 가로 넘침 0 · 터치 타깃 ≥44px(선택·CTA)
+  [PASS] v5 모바일 상담 질문지 시트: 전체 폭 · 학원 맥락 · 8문항 · 인쇄 버튼
+
+[E] 콘솔 에러 · 실패 요청
+  [PASS] 콘솔 에러 0 · 페이지 예외 0 · 실패 요청 0
+[F] v3·v4 스크린샷 파일
+  [PASS] 스크린샷 파일 존재: desktop-01-home.png — 201 KB
+  [PASS] 스크린샷 파일 존재: desktop-02-receipt.png — 174 KB
+  [PASS] 스크린샷 파일 존재: desktop-03-compare.png — 175 KB
+  [PASS] 스크린샷 파일 존재: desktop-04-quote.png — 187 KB
+  [PASS] 스크린샷 파일 존재: desktop-05-atlas.png — 195 KB
+  [PASS] 스크린샷 파일 존재: desktop-06-bill.png — 199 KB
+  [PASS] 스크린샷 파일 존재: desktop-07-quiz.png — 185 KB
+  [PASS] 스크린샷 파일 존재: desktop-08-consult.png — 183 KB
+  [PASS] 스크린샷 파일 존재: mobile-01-home.png — 186 KB
+  [PASS] 스크린샷 파일 존재: mobile-02-quote.png — 167 KB
+  [PASS] 스크린샷 파일 존재: mobile-03-receipt.png — 179 KB
+  [PASS] 스크린샷 파일 존재: mobile-04-saved.png — 39 KB
+  [PASS] 스크린샷 파일 존재: mobile-05-bill.png — 166 KB
+  [PASS] 스크린샷 파일 존재: mobile-06-quiz.png — 134 KB
+  [PASS] 스크린샷 파일 존재: mobile-07-consult.png — 162 KB
+  [PASS] 스크린샷 파일 존재: checklist-print-preview.pdf — 190 KB
+[F-v5] docs/screenshots 실제 캡처 파일
+  [PASS] docs/screenshots/desktop-01-first-screen-1280x800.png — 176 KB
+  [PASS] docs/screenshots/desktop-02-bill-changed.png — 174 KB
+  [PASS] docs/screenshots/desktop-03-consult-sheet.png — 155 KB
+  [PASS] docs/screenshots/desktop-04-cheap-list.png — 152 KB
+  [PASS] docs/screenshots/desktop-05-quiz.png — 151 KB
+  [PASS] docs/screenshots/desktop-06-consult-kit.png — 163 KB
+  [PASS] docs/screenshots/desktop-07-empty-result.png — 149 KB
+  [PASS] docs/screenshots/desktop-08-loading-skeleton.png — 64 KB
+  [PASS] docs/screenshots/desktop-09-error-retry.png — 160 KB
+  [PASS] docs/screenshots/desktop-10-offline-banner.png — 169 KB
+  [PASS] docs/screenshots/desktop-11-hakwon-static-page.png — 96 KB
+  [PASS] docs/screenshots/mobile-01-first-screen-390x844.png — 186 KB
+  [PASS] docs/screenshots/mobile-02-consult-sheet.png — 143 KB
+  [PASS] docs/screenshots/mobile-03-quiz.png — 142 KB
+  [PASS] docs/screenshots/mobile-04-consult-kit.png — 142 KB
+
+ALL PASS — 315 checks

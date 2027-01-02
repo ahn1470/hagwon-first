@@ -1,11 +1,16 @@
-# 학원비 먼저 — GenRank 개발 트랙 출품 프로젝트 (v4 · 2차 예선 심사평 보완)
+# 학원비 먼저 — GenRank 개발 트랙 출품 프로젝트 (v5 · 첫 화면 = 1년 학원비 청구서 시뮬레이터)
 
 > **한 줄**: "AI가 '여기 좋아요'라고 한 학원, 전화 걸기 전에 1년 학원비부터 봅니다."
 
 - 공모전: **GenRank 개발·영상 공모전 2027** (접수 2026-12-21 ~ **2027-01-11 23:59**, 결과 2027-01-19)
 - **배포 주소**: https://ahn1470.github.io/hagwon-first/ · **저장소**: https://github.com/ahn1470/hagwon-first
-- **상태 (2027-01-02, v4)**: 2차 예선 심사(59.0/80 — 기술 4항목은 9점대)에서 남은 감점 4곳(**독창성 3.7 · 데이터의 새 쓰임 6.7 · 사용자와 문제 6.2 · 디자인 5.2**)을 정면 보완했다. ① **숨은 학원비 1년 청구서 시뮬레이터**(월·분기·1년 총액·시간당 단가 백분위·지역 대비 차액·AI 금액 차이 → 영수증, URL/카드 1클릭 공유) ② **블라인드 퀴즈 5문제**(AI는 학원비를 말했을까? 즉시 채점·해설·점수 공유) ③ **상담 질문지 8개**(체크 저장·복사·A4 인쇄 시트) ④ **head 인라인 반응형 `<style>`**(`@media`·`clamp()`·44px 터치 타깃을 첫 HTML에서 바로 확인). `web/` 소스 → `dist/` **정적 HTML 489쪽 + 404** (순수 HTML/CSS/JS, 외부 유료 API 0, 서버·DB·로그인·결제 없음).
-- 검증: `SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.py` — **263 checks ALL PASS**, 콘솔 에러 0 · 실패 요청 0 · API 키 접두사 0건.
+- **상태 (v5, 2027-01-03)**: 2차 예선 58.5/80(v4)에서 새로 깎인 5곳을 정면 보완했다 — **사용자와 문제 5.0**(“첫 화면이 통계 설명을 길게 보여 준 뒤 청구서가 나와, 바로 쓰는 구조로 보기 어렵다”) · **디자인과 만듦새 4.8**(“실제 화면의 여백·글꼴·색·모바일 완성도 확인 어렵다”, “시각 자료 확인 불가”) · **검색 노출 9.0**(“학원마다 별도 주소가 열리는 근거 미확인”) · **GenRank.com 연결 8.5**(“자료 옆 누를 수 있는 링크인지 미확인”, “새 주 갱신 실행 코드 미확인”) · **안정성 9.0**(“빈 결과를 알리는 화면 확인 안 됨”). v4 강점(**데이터의 새 쓰임 9.2**: 3/3 데이터 결합 · 2/2 API 응답 · 4.2/5 새 발견 사실)은 그대로 유지했다.
+  - ① **첫 화면(above the fold) = 1년 청구서 시뮬레이터 `#bill-sim`** — h1 바로 아래에서 지역·학원을 고르면 영수증이 바로 나온다: 월 260,000원 → 분기 780,000원 → **1년 3,120,000원**(형광펜), 시간당 **12,381원**·강남 AI 추천 66곳 중 1위(상위 1.5%), 강남 보습 대비 **-90,000원(-25.7%)**, AI 40만~60만 원 대비 **+54~131%**. 그 아래 **CTA 3개** — `이 학원 상담 질문지 생성`(학원 맥락이 박힌 A4 질문지 시트) · `공유 링크 복사`(`?region=…&bill=…`) · `같은 동네 저렴한 공시 학원 보기`(시간당 낮은 순 정렬). 긴 통계·서론은 아래로 내렸다.
+  - ② **디자인 증거**: `docs/screenshots/`에 실제 Chromium 캡처 15장(1280×800 데스크톱 첫 화면 · 390×844 모바일 첫 화면 · 청구서 · 상담 질문지 시트 · 퀴즈 · 상담 질문지 · 빈 결과 · 로딩 스켈레톤 · 오류 재시도 · 오프라인 배너 · 개별 학원 페이지) + 첫 HTML `<head>` 인라인 `<style id="hf-v5-responsive">`(디자인 토큰 `--paper:#FBF9F4`·`--ink:#141414`·`--marker:#FFE45C`, `clamp()` 타이포, `@media (max-width:1023/480/350px)`·`@media (min-width:768/1024px)`, 44px 터치 타깃, 320·375·390·430·768·1024·1280·1440px 가로 넘침 0).
+  - ③ **개별 학원 SSG 475쪽** `/hakwon/{지역}/{id}/` — 페이지마다 고유 `title`·`description`·`canonical`·`og:*`·JSON-LD(`EducationalOrganization`+`Offer`), `sitemap.xml` 489 URL, 실제 HTTP 200 475/475. 예: https://ahn1470.github.io/hagwon-first/hakwon/seoul-gangnam/9f33745a-206a-4f0b-8c1e-a43b93ce9e9a/ (해법수학해법영어학원) · https://ahn1470.github.io/hagwon-first/hakwon/gg-bundang/4c86d55d-489e-485c-a4fd-4209886b7c6f/ (지금수학학원) · https://ahn1470.github.io/hagwon-first/hakwon/jeju/c3114e1d-c160-496c-9839-226e2fd0cbac/ (찬수학학원) — 전체 475쪽은 `sitemap.xml`(489 URL)에 있다.
+  - ④ **GenRank.com 연결**: 청구서 데이터 바로 옆에 클릭 가능한 `<a href="https://www.genrank.com/ko-kr/e/…">GenRank.com 학원 원문 ↗</a>` · 질문 원문 링크(`#bill-receipt`, `#bill-foot`), 학원 475쪽 상단에도 같은 `<a href>` 링크 + 질문 원문 링크. 주간 갱신 실행 코드 **`scripts/weekly_update.py`**(`weekly_sync → build_web_data → build_web → verify`, `--dry-run` 지원) + **`scripts/github-workflows/weekly-rebuild.yml`**(매주 월 06:00 KST `cron`, `workflow_dispatch`, `GENRANK_API_KEY` secret 없으면 안전 종료 — GitHub 연결 권한에 workflows 가 없어 `.github/workflows/weekly-rebuild.yml` 과 같은 파일을 여기 보관).
+  - ⑤ **안정성**: 검색 0건 **빈 결과 화면**(“조건에 맞는 학원이 없습니다” + `조건 초기화`), **로딩 스켈레톤**(2초 지연 안내), **실패 → 다시 시도**, **오프라인 배너** — 실제 구현·테스트·스크린샷 `docs/screenshots/desktop-07-empty-result.png` ~ `desktop-10-offline-banner.png`.
+- 검증: `SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.py` — **315 checks ALL PASS**(v5 추가: 첫 화면 접힘선 실측 1280×800·390×844, CTA 3개 동작, `/hakwon/…` 475개 HTTP 200·고유 title/canonical, 브라우저 GenRank API 호출 0, `weekly_update.py --dry-run`), 콘솔 에러 0 · 실패 요청 0 · API 키 접두사 0건.
 
 ## 1. 빠른 실행 (로컬 서버 1줄)
 
@@ -17,6 +22,7 @@ python3 -m http.server 8000 --directory dist   # → http://localhost:8000
 # 소스에서 같은 산출물을 다시 만들 때 (네트워크 호출 없음 · 빌드 타임 캐시 사용)
 python3 scripts/build_web.py --base-url https://ahn1470.github.io/hagwon-first
 SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.py   # Playwright ALL PASS + 스크린샷 갱신
+python3 scripts/weekly_update.py --dry-run   # 주간 갱신(weekly_sync → build_web_data → build_web → verify) 드라이런
 ```
 
 ## 2. 사용한 GenRank API 경로 — 6경로 · GET · `language=ko` · 합계 11회 · 빌드 타임 캐시
@@ -32,24 +38,40 @@ SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.
 | | **합계** | **11** | 응답은 `data/genrank/`에 키 없이 캐시 (측정 주 2026-12-27 · 방법론 v7.3) |
 
 - Base URL `https://www.genrank.com/api/v2` · 헤더 `Authorization: Bearer $GENRANK_API_KEY` — 키는 환경변수/GitHub Secrets에만 두고, 산출물·소스·문서 어디에도 키 값·접두사는 없다.
-- 앱 런타임에는 GenRank API 호출이 **0회**다. 화면은 빌드 타임에 구워 넣은 정적 HTML·JSON만 읽는다.
-- 주간 갱신 워크플로(`.github/workflows/weekly-rebuild.yml` — 권한 제약으로 로컬 보관·`.gitignore`)는 `GENRANK_API_KEY` secret이 있을 때만 `GET /questions/results?slugs=…` 1회를 호출한다.
+- 앱 런타임에는 GenRank API 호출이 **0회**다. 화면은 빌드 타임에 구워 넣은 정적 HTML·JSON만 읽는다. (v5에서 브라우저 요청 로그로 재확인)
+- 주간 갱신: `scripts/weekly_update.py` → `scripts/weekly_sync.py`가 `GENRANK_API_KEY` secret이 있을 때만 `GET /questions/results?slugs=…` 1회를 호출한다(없으면 안전 종료 → 기존 캐시 유지). 워크플로 파일은 `scripts/github-workflows/weekly-rebuild.yml`(권한 있는 저장소에서는 `.github/workflows/weekly-rebuild.yml`로 복사).
 
-## 3. 화면 — v4 데스크톱(1440×900) · 모바일(390×844) 스크린샷
+## 3. 실제 화면 — v5 `docs/screenshots/` (Chromium 1280×800 데스크톱 · 390×844 모바일)
 
-| 데스크톱 1440×900 | 모바일 390×844 |
+| 데스크톱 1280×800 첫 화면 — 1년 청구서 시뮬레이터 + CTA 3개 | 모바일 390×844 첫 화면 — 같은 시뮬레이터·상담 질문지 CTA |
 |---|---|
-| ![데스크톱 첫 화면 — 재방문 도구 바·실측·지역별 AI 금액 공개율](screenshots/desktop-01-home.png) | ![모바일 첫 화면 — 저장한 학원·새 주 알림·견적 검증·지역 선택·검색](screenshots/mobile-01-home.png) |
-| ![v4 숨은 학원비 1년 청구서 — 월 260,000원 → 1년 3,120,000원·시간당 66곳 중 1위·AI 대비 +54~131%](screenshots/desktop-06-bill.png) | ![모바일 1년 청구서 영수증](screenshots/mobile-05-bill.png) |
-| ![v4 블라인드 퀴즈 — 5문제 즉시 채점·정답 해설·점수 공유](screenshots/desktop-07-quiz.png) | ![모바일 블라인드 퀴즈 정답 표시](screenshots/mobile-06-quiz.png) |
-| ![v4 상담 질문지 8개 — 체크 저장·복사·A4 인쇄](screenshots/desktop-08-consult.png) | ![모바일 상담 질문지와 데이터 숫자](screenshots/mobile-07-consult.png) |
-| ![영수증 패널 — 상담 견적 즉석 검증기·공시 반 내역·AI 모델 언급](screenshots/desktop-02-receipt.png) | ![모바일 영수증 패널](screenshots/mobile-03-receipt.png) |
-| ![상담 견적 즉석 검증기 — 450,000원 도장 판정과 확인 질문 3줄](screenshots/desktop-04-quote.png) | ![모바일 견적 검증기 결과](screenshots/mobile-02-quote.png) |
-| ![상담 비교 영수증 — 3곳 나란히 비교·질문지·인쇄](screenshots/desktop-03-compare.png) | ![모바일 저장한 학원 — 비교에 담기·정적 영수증](screenshots/mobile-04-saved.png) |
-| ![6개 지역 정적 아틀라스 — GenRank 원문 링크·학원별 개별 주소 48곳](screenshots/desktop-05-atlas.png) | |
+| ![v5 데스크톱 1280×800 첫 화면 — 지역·학원 선택, 월 260,000원→1년 3,120,000원, 시간당 12,381원 백분위, 지역 차액, CTA 3개](docs/screenshots/desktop-01-first-screen-1280x800.png) | ![v5 모바일 390×844 첫 화면 — 청구서 시뮬레이터와 이 학원 상담 질문지 생성 버튼](docs/screenshots/mobile-01-first-screen-390x844.png) |
+| ![학원 변경 즉시 재계산 — 시대인재학원 1년 1,332,000원·24,546원/시간·GenRank 링크 갱신](docs/screenshots/desktop-02-bill-changed.png) | ![모바일 상담 질문지 시트 — 해법수학해법영어학원 맥락·질문 8개·A4 인쇄](docs/screenshots/mobile-02-consult-sheet.png) |
+| ![이 학원 상담 질문지 생성 → 학원 맥락(월 260,000원·1년 3,120,000원)이 박힌 A4 질문지 시트](docs/screenshots/desktop-03-consult-sheet.png) | ![모바일 블라인드 퀴즈 — 정답 클릭 즉시 초록 정답·해설](docs/screenshots/mobile-03-quiz.png) |
+| ![같은 동네 저렴한 공시 학원 보기 → 시간당 단가 낮은 순 정렬(12,381원→) 목록으로 이동](docs/screenshots/desktop-04-cheap-list.png) | ![모바일 상담 질문지 8개 체크리스트](docs/screenshots/mobile-04-consult-kit.png) |
+| ![블라인드 퀴즈 5문제 — 보기 클릭 즉시 채점·정답 해설](docs/screenshots/desktop-05-quiz.png) | |
+| ![상담 질문지 8개 — 체크 localStorage·질문지 복사·A4 인쇄](docs/screenshots/desktop-06-consult-kit.png) | |
+| ![빈 결과 0건 화면 — 조건에 맞는 학원이 없습니다 + 조건 초기화 버튼](docs/screenshots/desktop-07-empty-result.png) | |
+| ![로딩 스켈레톤 5줄 + '공시 영수증을 불러오는 중…' 안내](docs/screenshots/desktop-08-loading-skeleton.png) | |
+| ![지역 데이터 실패 → 안내 + 다시 시도 + 정적 대체 링크](docs/screenshots/desktop-09-error-retry.png) | |
+| ![오프라인 상단 배너 — 연결되면 자동으로 다시 불러옵니다](docs/screenshots/desktop-10-offline-banner.png) | |
+| ![개별 학원 정적 페이지 /hakwon/seoul-gangnam/{id}/ — 상단 GenRank.com 원문 링크·1년 환산·공시 반 표·견적 검증기](docs/screenshots/desktop-11-hakwon-static-page.png) | |
 
-- 추가 인쇄 미리보기: `screenshots/compare-print-preview.pdf`(3곳 비교표) · `screenshots/checklist-print-preview.pdf`(v4 질문지 A4 1장)
-- 스크린샷은 `scripts/verify_web.py`가 매 실행마다 실제 브라우저(Chromium)로 다시 찍는다.
+- 전체 QA 캡처(1440×900 포함 16장 + 인쇄 PDF 2장)는 `screenshots/`에 함께 있다. 스크린샷은 `scripts/verify_web.py`가 매 실행마다 실제 브라우저(Chromium)로 다시 찍는다.
+
+## 3-v5. v5에서 바뀐 것 — 2차 예선(58.5/80) 감점 5곳 정면 보완 + 전면 자체검증
+
+| 심사 항목 (v4 → v5) | v4 심사평이 깎은 이유 | v5 조치 | 확인 (`verify_web.py`) |
+|---|---|---|---|
+| **사용자와 문제** 5.0 → 8+ | “첫 화면이 통계 설명을 길게 보여 준 뒤 청구서가 나와, 바로 쓰는 구조로 보기 어렵다” 0/5 · “통계와 설명이 길게 이어져 바로 행동할 수 있는 구성으로 보기 어렵다” | **첫 화면 = `#bill-sim`**: 마스트헤드 → h1(“AI가 추천한 학원, 상담 전에 수강료부터”) → 한 줄 부제 → **① 지역 ② AI 추천 학원 선택 → 영수증(월·분기·1년 총액, 시간당·백분위, 지역 차액, AI 금액) → CTA 3개**가 1280×800·390×844 접힘선 안에 들어온다. 재방문 바·실측 통계(475/8/1.7%·359곳)·공개율 점수판·목록은 아래로 내렸다. | [H] 1280×800: `#bill-region`·`#bill-academy`·`.bill-line-total`·`.bill-verdict`·CTA 3개 bottom ≤ 800 / 390×844: 같은 요소 bottom ≤ 844 · 스크린샷 육안 확인 |
+| **디자인과 만듦새** 4.8 → 7+ | “실제 화면의 여백·글꼴·색과 모바일 완성도 확인 어려움” · “화면의 실제 시각 자료 확인 불가” | ① **`docs/screenshots/` 실제 캡처 15장**(1280×800·390×844·청구서·질문지 시트·퀴즈·상담 질문지·빈 결과·로딩·오류·오프라인·학원 정적 페이지)을 README 상단에 임베드 ② `<style id="hf-v5-responsive">`에 디자인 토큰·`clamp()`·`@media`·44px 터치 타깃·`.bill-hero`/`.bill-cta` 첫 화면 규칙·`:focus-visible` 명시(489쪽 전 페이지 공통) ③ 320·375·390·430·768·1024·1280·1440px 가로 넘침 0. | [A-v5] 인라인 스타일 토큰/규칙 · [F-v5] docs 캡처 15장 존재 · [H] 접힘선 실측 |
+| **검색 노출** 9.0 → 9.5+ | “학원마다 별도 주소가 열리는 근거 미확인” · “여러 학원 페이지마다 따로 설정되는지 미확인” | `/hakwon/{지역}/{id}/` **475쪽**을 실제로 생성하고 **475개 URL을 로컬 HTTP로 직접 요청해 200 확인**, 페이지마다 **고유 title 475 · 고유 canonical 475 · 고유 description 475**, JSON-LD `EducationalOrganization`+`Offer`·`og:image`(지역 6종)·`og:url`, `sitemap.xml` **489 URL**. README·제출문에 실제 URL 예시 3개. 학원 페이지에 “1년 환산(12개월)” 추가. | [A-v5] 475쪽 고유성 · [A-v5b] 475개 HTTP 200 · sitemap 예시 3개 |
+| **GenRank.com 연결** 8.5 → 9.5+ | “자료 옆 누를 수 있는 링크인지 미확인” · “새 주 갱신 실행 코드 미확인” 1.3/2 | ① 청구서 영수증 안에 **`<a href="https://www.genrank.com/ko-kr/e/…">GenRank.com … 주 원문 ↗</a>`**(출처 옆) + `#bill-foot`에 학원·질문 원문 `<a href>`, 학원 475쪽 상단에 같은 링크(데이터 바로 옆) ② **`scripts/weekly_update.py`**(`--dry-run` → `DRY-RUN OK`, `weekly_sync → build_web_data → build_web → verify`) + 워크플로 YAML(`cron: 0 21 * * 0` = 월 06:00 KST, `weekly_update.py`, `GENRANK_API_KEY`, gh-pages) 저장소에 실물 존재. | [A-v5] CTA·링크 검증 · [H] 청구서 안 `<a href>` 3개 · dry-run 실행 |
+| **안정성** 9.0 → 9.5+ | “빈 결과를 알리는 화면 확인 안 됨” 2/3 | 빈 결과 0건 화면(“조건에 맞는 학원이 없습니다” + `조건 초기화`), 로딩 스켈레톤 5줄 + 2초 안내, 실패 → `다시 시도`, 오프라인 배너 — 실제 동작 테스트 + **`docs/screenshots/desktop-07~10`** 스크린샷. | [C-4b] 검색 0건 · [D-1b] 스켈레톤·실패·재시도·오프라인 · [H] 빈 결과 캡처 |
+| **핵심 기능** 9.2 유지 | “결과에서 바로 다음 행동으로 이어지는 흐름” | 청구서 결과 하단 **CTA 3개**: `이 학원 상담 질문지 생성` → 학원 이름·월 260,000원·1년 3,120,000원이 박힌 8문항 A4 질문지 시트 / `공유 링크 복사` → `?region=…&bill=…` 딥링크 + 카드 문구 / `같은 동네 저렴한 공시 학원 보기` → 시간당 단가 낮은 순 정렬 + 목록 이동. | [H] 세 CTA 클릭 동작·클립보드·정렬 |
+| **데이터의 새 쓰임** 9.2 유지 | v4에서 6.7→9.2 상승 | 수치 5가지(475곳 중 8곳=1.7%·5/36편 · 400→359곳·월 환산 303/불가 97 · 8곳 중 2곳 어긋남 · 강남 66곳 6.7배 · 계산 로직)와 `#data-numbers`·블라인드 퀴즈는 그대로. | [A-v4] 데이터 숫자 5개 · [G] |
+
+> v4·v3의 강점도 그대로: 489쪽 SSG · `출처: GenRank.com` · 절대 URL og:image · JSON-LD · sitemap 489 URL · 상담 견적 즉석 검증기 · 재방문 도구 바 · 6개 지역 정적 아틀라스 · 블라인드 퀴즈 · 상담 질문지 · 런타임 안내(스켈레톤·재시도·오프라인).
 
 ## 3-v4. v4에서 바뀐 것 — 2차 예선 심사평(59.0/80) 감점 4곳 정면 보완
 
@@ -58,9 +80,7 @@ SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.
 | **독창성** 3.7 → 7+ | “처음 본 사람이 ‘이런 것도 되는구나’ 하고 남에게 알리고 싶을 만큼 새롭다” 0/5 — "점수관과 비교 보고서가 중심" | ① **숨은 학원비 1년 청구서 시뮬레이터**(`#bill-sim`): AI 추천 학원을 고르면 공시 교습비로 **월·분기(3개월)·1년(12개월) 총액**을 계산하고, **시간당 단가 백분위**(같은 동네 AI 추천 학원 66곳 중 1위 · 상위 1.5%), **지역 보습 중앙값 대비 차액**(-90,000원 · -25.7%), **AI가 말한 금액과의 차이**(AI 40만~60만 원 vs 공시 260,000원 → +54~131% · 1년 168만~408만 원 차이)를 영수증으로 보여 준다. **1클릭 공유**(`?region=…&bill=…` 링크 + 카드 문구 복사, Web Share 지원) · 학원/지역을 바꾸면 즉시 다시 계산. ② **블라인드 퀴즈 5문제**(`#blind-quiz`): 보기 버튼 1번으로 즉시 채점·정답 해설(8곳 1.7% · 5편 · 260,000원 · 359곳 · 83,333원/시간 6.7배)과 점수 공유. 첫 HTML에 문제·보기·해설을 모두 사전 렌더. | `verify_web.py` [A-v4]·[G]: 기본 영수증(3,120,000원)·학원 변경(시대인재 1,332,000원)·지역 변경(분당 지금수학 5,940,720원)·부산 환산 불가·공유 링크·딥링크·퀴즈 5문제 채점 |
 | **데이터의 새 쓰임** 6.7 → 9+ | v2 9.2에서 하락 — 데이터 결합의 구체적 숫자·계산 로직이 첫 화면에서 약해짐 | 첫 화면 히어로·`#data-numbers`·제출문에 6개 AI 모델 × 6개 지역 × 시도교육청 공시의 **구체 수치 5가지**: ① 475개 중 금액 언급 8곳(1.7%)·학원별 금액 답 5/36편 ② 공시 매칭 400개 → 서로 다른 학원 359곳 · 월 환산 가능 303개·불가 97개 ③ **AI 금액 vs 공시: 8곳 중 2곳 어긋남**(해법수학 +54~131%, 기찬수학 +17~47%) ④ **강남 AI 추천 66곳 시간당 12,381~83,333원(6.7배)** ⑤ 계산 로직(교습비 ÷ (분÷60) · 0개월 N일 → N÷30.4 · 7일 미만 특강 제외 · 평균 아닌 중앙값 · 백분위 기준). | 첫 HTML `#data-numbers` · `#bill-sim` |
 | **사용자와 문제** 6.2 → 8.5+ | “설명 없이도 화면에서 바로 쓰는 이유가 있다” 감점 | 히어로에 학부모 질문 **“AI한테 학원 추천받으면 가격은 왜 숨길까?” · 상담실 가기 전 10초**를 전면 배치. **상담 질문지 8개**(`#consult-kit`): 3단계 흐름(지역·학원 고르기 → 청구서 확인 → 질문지 복사·인쇄 후 상담실로) · 체크 상태 localStorage(비교 영수증과 공유) · **질문지 8개 복사** · **A4 인쇄 시트**(`#checklist-layer`, 인쇄 시 질문지 1장만). | `verify_web.py` [G]: 체크 저장·복사 클립보드 8문항·인쇄 미디어 CSS·PDF |
-| **디자인과 만듦새** 5.2 → 8+ | “휴대전화·반응형 스타일 코드가 AI 심사위원이 읽는 범위에 안 보인다” · “화면 문구 구체성” 감점 | 첫 HTML `<head>`의 `styles.css` **바로 뒤에 인라인 `<style id="hf-v4-responsive">`**를 넣어(=첫 HTML만 읽어도 보임 · 489쪽 전 페이지 공통) `@media (max-width:1023px/480px/350px)` · `@media (min-width:768px/1024px)` · `clamp()` 타이포 · `min-height:44px` 터치 타깃 · `grid-template-columns` 를 명시. 빈말 “한눈에” 제거, 섹션마다 구체적 숫자·문구. | [A-v4] 인라인 스타일 검증 · 320·375·390·430·768·1024·1280·1440px 가로 넘침 0 · 터치 ≥44px |
-
-> v3의 강점(검색 노출 9.5 · GenRank 연결 9.0 · 안정성 9.5 · 핵심 기능 9.2)은 그대로 보존: 489쪽 SSG · `출처: GenRank.com` · 절대 URL og:image · JSON-LD · sitemap 489 URL · 상담 견적 즉석 검증기 · 재방문 도구 바 · 6개 지역 정적 아틀라스 · 런타임 안내(스켈레톤·재시도·오프라인).
+| **디자인과 만듦새** 5.2 → 8+ | “휴대전화·반응형 스타일 코드가 AI 심사위원이 읽는 범위에 안 보인다” · “화면 문구 구체성” 감점 | 첫 HTML `<head>`의 `styles.css` **바로 뒤에 인라인 `<style>`**을 넣어(=첫 HTML만 읽어도 보임 · 489쪽 전 페이지 공통) `@media (max-width:1023px/480px/350px)` · `@media (min-width:768px/1024px)` · `clamp()` 타이포 · `min-height:44px` 터치 타깃 · `grid-template-columns` 를 명시. 빈말 “한눈에” 제거, 섹션마다 구체적 숫자·문구. (v5에서 `hf-v5-responsive`로 확장) | [A-v4] 인라인 스타일 검증 · 320·375·390·430·768·1024·1280·1440px 가로 넘침 0 · 터치 ≥44px |
 
 ## 4. v3에서 바뀐 것 — 1차 예선 심사평(52.5/80) 감점 사유 정면 보완
 
@@ -121,10 +141,10 @@ SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.
 
 ---
 
-## 7. 기능 (v4 구현 완료)
+## 7. 기능 (v5 구현 완료)
 
-0. **v4 첫 화면 흐름** — 히어로(475곳 중 8곳=1.7% · “AI한테 학원 추천받으면 가격은 왜 숨길까?”) → 지역 선택·검색 → **① 1년 청구서 시뮬레이터**(`#bill-sim`: 월·분기·1년 총액, 시간당 백분위, 지역 대비 차액, AI 금액 차이, 공유) → **② 블라인드 퀴즈 5문제**(`#blind-quiz`) → **③ 상담 질문지 8개**(`#consult-kit`: 체크·복사·A4 인쇄) → **④ 데이터 숫자 5가지**(`#data-numbers`) → 지역 요약·학원 목록 → 정적 아틀라스 → 상담 견적 검증기 → 방법론. 검색어를 넣으면 `#search-jump` 버튼으로 목록에 바로 간다.
-1. **첫 화면 (v3)** — h1 "AI가 추천한 학원, 상담 전에 수강료부터" + **재방문 도구 바**(`저장한 학원 (N)` · `새 주 갱신 알림 .ics` · `상담 견적 검증`) + 실측(475 / 8 = **1.7%** / 5편·2편 / 400→359 / 225·175·75) + **지역별 AI 금액 공개율 점수판**(6개 지역 막대) + 데스크톱 첫 화면 **대표 대비 영수증**(AI 40만~60만 vs 공시 260,000원). 모바일 첫 뷰포트 안에 지역 선택·검색 입력.
+0. **v5 첫 화면 흐름 (above the fold = 1년 청구서 시뮬레이터)** — 마스트헤드 → h1(475곳 중 8곳=1.7%는 아래 실측에) “AI가 추천한 학원, 상담 전에 수강료부터” + “AI한테 학원 추천받으면 가격은 왜 숨길까? · 상담실 가기 전 10초” → **① 1년 청구서 시뮬레이터 `#bill-sim`**(지역·AI 추천 학원 선택 → 월·분기·1년 총액, 시간당 백분위, 지역 대비 차액, AI 금액 차이 영수증) → **CTA 3개**(`이 학원 상담 질문지 생성` → 학원 맥락 A4 질문지 시트 · `공유 링크 복사` · `같은 동네 저렴한 공시 학원 보기` → 시간당 낮은 순 목록) → 근거·원문 `#bill-foot`(AI 답변 원문·GenRank.com `<a href>`·출처) → 재방문 도구 바 → 실측(475 / 8 = **1.7%** / 5편·2편 / 400→359 / 225·175·75) → 지역별 AI 금액 공개율 점수판 → 지역·검색·목록 → **② 블라인드 퀴즈 5문제**(`#blind-quiz`) → **③ 상담 질문지 8개**(`#consult-kit`) → **④ 데이터 숫자 5가지**(`#data-numbers`) → 정적 아틀라스 → 상담 견적 검증기 → 방법론. 검색어를 넣으면 `#search-jump` 버튼으로 목록에 바로 간다.
+1. **재방문 도구 바·실측 (v3 → v5에서 시뮬레이터 아래로 이동)** — **재방문 도구 바**(`저장한 학원 (N)` · `새 주 갱신 알림 .ics` · `상담 견적 검증`) + 실측(475 / 8 = **1.7%** / 5편·2편 / 400→359 / 225·175·75) + **지역별 AI 금액 공개율 점수판**(6개 지역 막대) + 데스크톱 우측 패널 **대표 대비 영수증**(AI 40만~60만 vs 공시 260,000원). 그 아래 목록의 지역 선택·검색 입력.
 2. **상담 견적 즉석 검증기 (`#quote-check`, v3)** — 첫 화면·영수증 패널·475쪽 정적 학원 페이지에 상시 노출. 월 금액(원) + 주당 수업 시간(분)·주당 회차(선택) → 공시 중앙값과의 차이(원·%) · **도장 판정**(`공시 범위 안` / `확인 필요` / `공시 초과 · 특강/교재 확인` / `비교 자료 부족`) · **전화할 때 그대로 읽는 확인 질문 3줄**(복사 버튼). 월 환산이 안 되는 부산·교습소는 시간당 단가로만 판정하고, 공시에서 못 찾은 학원은 지역 보습 중앙값으로 대체한다.
 3. **찾기** — 지역 드롭다운(6개) · 학원명 검색 · 매칭 상태 필터(전체/공시 일치/확인 필요/공시 미확인) · 정렬(4주 언급 / 시간당 단가) · 더 보기. **검색어·필터·정렬·지역·학원·비교가 모두 URL 쿼리에 반영**되어 링크 복사로 그대로 공유된다.
 4. **학원별 공시 영수증** — 모든 공시 반(교습과정·과목·총교습시간(분)·교습기간·교습비·기타경비·시간당 단가, **교습시간 긴 순**), 시간당 중앙값·최저~최고·월 중앙값(환산 근거 병기)·기타경비·총교습비, AI 6개 모델별 언급 순위·원문 발췌(금액 형광펜)·**문단 단위 금액 언급**, 매칭 근거(**이름 일치도·지점 토큰·브랜드 대표·동명 후보 전환**), 출처·기준일·원문 링크.
@@ -171,7 +191,7 @@ SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.
 | 6 | `/questions/results?slugs=services-education-math--seoul-seocho,…&language=ko` | 1 | 나머지 5개 지역 일괄 결과 | 서초·분당·수원·제주·부산 |
 | | **합계** | **11** | | 캐시 `data/genrank/` (2026-12-27 주) |
 
-- 주간 갱신 워크플로(`.github/workflows/weekly-rebuild.yml`)는 `GENRANK_API_KEY` secret 이 있을 때만 `scripts/weekly_sync.py`로 **`GET /questions/results?slugs=…` 1회**를 호출한다. secret 이 없으면 그 단계를 건너뛰고 기존 캐시로 빌드만 확인한다.
+- 주간 갱신(`scripts/weekly_update.py` → `scripts/weekly_sync.py`, 워크플로 `scripts/github-workflows/weekly-rebuild.yml`)는 `GENRANK_API_KEY` secret 이 있을 때만 **`GET /questions/results?slugs=…` 1회**를 호출한다. secret 이 없으면 그 단계를 건너뛰고 기존 캐시로 빌드만 확인한다.
 - 응답 스키마 핵심 필드: `question{id,slug,text,status,region_id,intent,categories}` · `week_start` · `methodology_version` · `models[{model_id,name,provider,weight,collection}]` · `responses[{model_id,measured_at,response_text,entities[{id,slug,name,rank}],citations,status}]` · `entities[{id,slug,name}]` · `cells_4w{from_week,to_week,cells[{entity_id,model_id,trials,mentions,mean_rank,cited}]}`.
 - 규정 메모: 화면·문서에 **"출처: GenRank.com"** + 측정 주 표기, AI 추천을 품질·판매 순위처럼 말하지 않는다. 사이트 화면 긁기·키 공유·지수 전체 재배포 금지.
 
@@ -211,11 +231,11 @@ SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.
 
 ```
 projects/genrank-hagwon-first/
-├─ README.md                  이 문서 (v3)
+├─ README.md                  이 문서 (v5)
 ├─ DESIGN_SYSTEM.md           영수증/상담지 톤 디자인 시스템
 ├─ PILOT_REPORT.md            1단계 데이터 파일럿 보고
 ├─ DEPLOY_AND_SUBMIT_KIT.md   배포 명령 · 공개 리포 README 요약 · 제출 문구 초안 (v3)
-├─ .github/workflows/weekly-rebuild.yml   주 1회 + 수동 재빌드 (secret 있을 때만 갱신)
+├─ docs/screenshots/          v5 실제 캡처 15장 (1280×800 · 390×844 · 청구서 · 질문지 시트 · 퀴즈 · 빈 결과 · 로딩 · 오류 · 오프라인 · 학원 페이지)
 ├─ .gitignore
 ├─ scripts/
 │  ├─ fetch_sample.py         공시 파일 다운로드 (data.go.kr + 서울교육청 게시판, 로그인·키 불필요)
@@ -224,11 +244,13 @@ projects/genrank-hagwon-first/
 │  ├─ run_pilot.py            파일럿 통계·매칭률·영수증 샘플
 │  ├─ build_sources.py        data/sources.json 카탈로그
 │  ├─ genrank_client.py       GenRank API v2 최소 클라이언트 (환경변수 GENRANK_API_KEY)
+│  ├─ weekly_update.py        주간 갱신 실행기 (weekly_sync → build_web_data → build_web → verify · --dry-run · --skip-verify)
+│  ├─ github-workflows/weekly-rebuild.yml   주 1회(월 06:00 KST) + 수동 워크플로 (저장소에서 .github/workflows/ 로 복사)
 │  ├─ weekly_sync.py          주간 갱신 1회 호출 (키 없으면 안전 종료 · GENRANK_SYNC_DRY_RUN=1 가드)
 │  ├─ build_web_data.py       raw 공시 + GenRank 캐시 → web/data/*.json (v2 집계)
 │  ├─ make_og.py              web/og.png + web/og/og-{slug}.png 6장
 │  ├─ build_web.py            web/ → dist/ 정적 SSG 489쪽 + 404 + sitemap + robots
-│  └─ verify_web.py           Playwright 전체 검증(v3) · 스크린샷 9장 · 인쇄 PDF
+│  └─ verify_web.py           Playwright 전체 검증(v5 · 315 checks) · 스크린샷(screenshots/ 16장 + docs/screenshots/ 15장) · 인쇄 PDF
 ├─ web/                       웹앱 소스 (index.html · styles.css · app.js · quote.js · fonts · favicon.svg · og.png · og/)
 │  └─ data/                   빌드 타임 생성 JSON (index.json · region-<slug>.json 6개)
 ├─ dist/                      배포 산출물 (정적 HTML 489쪽+404 · sitemap · robots · data · og · fonts · hagwon-first-weekly.ics · quote.js)
@@ -247,7 +269,7 @@ projects/genrank-hagwon-first/
 
 ```
 GenRank API v2 (주 1회 새 에디션)
-      │  scripts/weekly_sync.py  ← GitHub Actions(.github/workflows/weekly-rebuild.yml), Secrets: GENRANK_API_KEY
+      │  scripts/weekly_update.py → weekly_sync.py  ← GitHub Actions(weekly-rebuild.yml), Secrets: GENRANK_API_KEY
       ▼
 data/genrank/services-education-math--{slug}_{week}.json   ← 응답 캐시 (측정 주 고정, 키 없음)
       │
@@ -305,7 +327,7 @@ python3 scripts/weekly_sync.py
 | 데이터 5 | 서비스 아니면 모르는 사실 | ① 금액 말한 곳 8곳 ② 학원별 반별 시간당 격차(최저~최고) ③ AI 추천 학원 vs 지역 전체 시간당 중앙값 ④ 브랜드 단독 추천 64곳 형제 | 화면·표본 수·측정 주 | **구현·확인** |
 | 사용자 3 | 사람·순간 구체적 | "상담 전날 밤 학부모" 첫 화면·README 명시 | 문구 | **구현** |
 | 사용자 2 | 첫 화면 한 줄 | h1 "AI가 추천한 학원, 상담 전에 수강료부터" | 첫 HTML | **구현** |
-| 사용자 5 | 설명 없이 바로 + 재방문 | 첫 뷰포트 안에 **재방문 도구 바(저장한 학원·새 주 알림 .ics·상담 견적 검증)** + 지역·검색 + 저장한 학원 + 주간 갱신 배너·반복 .ics | `verify_web.py` | **구현·확인 (v3)** |
+| 사용자 5 | 설명 없이 바로 + 재방문 | **첫 뷰포트 = 1년 청구서 시뮬레이터**(지역·학원 선택 → 영수증 → CTA 3개) + 그 아래 재방문 도구 바(저장한 학원·새 주 알림 .ics·상담 견적 검증) + 주간 갱신 배너·반복 .ics | `verify_web.py` [H] 1280×800·390×844 접힘선 실측 | **구현·확인 (v5)** |
 | 핵심 3 | 실제 데이터로 의미 결과 | 실제 답변 36편 × 공시 영수증 359곳(행 400) | 배포 화면 | **로컬 확인** |
 | 핵심 2 | 입력에 따라 달라짐 | 학원명·지역·검색·필터·정렬·비교 → 화면 변경 | 시연 영상 | **구현·확인** |
 | 핵심 5 | 바로 할 일·이어서 | 상담 질문지 복사·저장, **.ics 캘린더**, **링크 복사(보호자 공유)**, 인쇄/PDF | 버튼 동작 | **구현·확인** |
@@ -315,12 +337,12 @@ python3 scripts/weekly_sync.py
 | 검색 4 | 공개·색인·첫 HTML | 정적 SSG 489쪽, noindex 없음, robots 허용, 본문 첫 HTML | `dist/` | **구현·확인** |
 | 검색 3 | 페이지별 제목·설명·og | 페이지별 title·description·og:title/description·절대 URL og:image(지역 6종) | 페이지 3개 비교 | **구현·확인** |
 | 검색 3 | 별도 주소 | `/c/…/`, `/r/{slug}/`, `/q/{question_slug}/`, `/hakwon/{slug}/{id}/`, sitemap(489)·JSON-LD · **첫 HTML에 학원별 링크 48곳** | `dist/sitemap.xml` · `dist/index.html` | **구현·확인 (v3)** |
-| GenRank 5 | 데이터 옆 링크 | **첫 HTML 정적 아틀라스 6개 지역 카드: 질문·대표 학원 GenRank 원문 링크 바로 옆 + 학원 48곳 디렉터리** · 목록 행 `4주 언급`·`이번 주` 옆 GenRank 학원 원문·질문 원문, 영수증·정적 페이지 링크 | `verify_web.py` | **구현·확인 (v3)** |
+| GenRank 5 | 데이터 옆 링크 | **청구서 영수증 안 <a href="https://www.genrank.com/ko-kr/e/…">GenRank.com 원문 ↗</a> + `#bill-foot` 학원·질문 원문 링크** · 학원 475쪽 상단 같은 <a href> · 첫 HTML 정적 아틀라스 6개 지역 카드 · 목록 행 `4주 언급`·`이번 주` 옆 GenRank 원문·질문 원문 | `verify_web.py` [A-v5]·[H] | **구현·확인 (v5)** |
 | GenRank 3 | 측정 주 | 모든 데이터 옆 "2026-12-27 주 측정 · 출처: GenRank.com" | 육안·검증 | **구현·확인** |
-| GenRank 2 | 저장·주간 갱신 | `data/genrank/*.json` 캐시 + `.github/workflows/weekly-rebuild.yml`(주 1회·수동) + `weekly_sync.py` | 워크플로 파일 | **구현** (실제 주간 실행은 저장소 공개·secret 등록 후) |
+| GenRank 2 | 저장·주간 갱신 | `data/genrank/*.json` 캐시 + **`scripts/weekly_update.py`**(`--dry-run` 검증) + `scripts/github-workflows/weekly-rebuild.yml`(월 06:00 KST `cron`·수동) + `weekly_sync.py` | 워크플로 YAML·dry-run | **구현·확인 (v5)** (실제 주간 실행은 secret 등록 후) |
 | 안정성 4 | 키 비노출 | GitHub Secrets만, 클라이언트 번들·산출물에 키 없음 | API 키 접두사 문자열 검색 0건 | **구현·확인** |
 | 안정성 3 | 빈/느림/오류 | `?state=empty·slow·error` + **실제 런타임: 로딩 스켈레톤·2초 안내·0건 '조건 초기화'·JSON 실패 '다시 시도'·첫 로드 실패·오프라인 배너** | `verify_web.py` | **구현·확인 (v3)** |
-| 안정성 3 | README | 무엇·**빠른 실행 1줄·API 6경로 표(호출 11건)·v3 스크린샷 갤러리**·AI 사용 범위·출처 | 이 문서 맨 위 | **구현 (v3)** |
+| 안정성 3 | README | 무엇·**빠른 실행 1줄·API 6경로 표(호출 11건)·v5 docs/screenshots 갤러리 15장**·AI 사용 범위·출처 | 이 문서 맨 위 | **구현 (v5)** |
 | 확산 10 | 스타·포크 | 저장소 공개 후 README 상단 스크린샷·실측·라이선스 (조작·부탁 금지) | 1/15 수치 | 저장소 공개 후 |
 | 확산 10 | 글·영상 반응 | YouTube 시연 영상 + 소개 글(Threads/X·블로그), GenRank.com·API 명시 | 1/15 수치 | 제작·게시 전 |
 

@@ -1,0 +1,63 @@
+name: weekly-rebuild
+
+# 「학원비 먼저」 주간 갱신 — 매주 월요일 06:00 KST(UTC 일요일 21:00) + 수동 실행
+# 실행 본체: scripts/weekly_update.py (weekly_sync → build_web_data → build_web → verify_web)
+# 키: GitHub Secrets 의 GENRANK_API_KEY (없으면 weekly_sync 가 아무 것도 하지 않고 안전 종료 → 기존 캐시 유지)
+on:
+  schedule:
+    - cron: "0 21 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: weekly-rebuild
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 의존성 설치
+        run: pip install -r requirements.txt
+
+      - name: 공시 원본 확인 (없을 때만 — 105MB, 저장소에는 매니페스트만 커밋)
+        run: |
+          if [ ! -f data/raw/gyeonggi_hagwon_20260930.xlsx ]; then
+            python3 scripts/fetch_sample.py --all
+          else
+            echo "data/raw 준비됨"
+          fi
+
+      - name: 주간 갱신 실행 (sync → data → build)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 scripts/weekly_update.py --base-url https://ahn1470.github.io/hagwon-first --skip-verify
+
+      - name: 자체검증 (Playwright)
+        env:
+          SITE_BASE_URL: https://ahn1470.github.io/hagwon-first
+        run: python3 scripts/verify_web.py
+
+      - name: 변경분 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/genrank web/data dist || true
+          git diff --cached --quiet || git commit -m "chore: 주간 갱신 $(date -u +%F)"
+          git push
+
+      - name: gh-pages 배포
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist

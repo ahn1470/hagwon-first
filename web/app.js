@@ -52,6 +52,12 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
+  // v5: 첫 화면 시뮬레이터(#bill-sim)와 목록(#controls)을 함께 보이거나 숨긴다 (오류·상태 화면에서)
+  function setInteractiveVisible(on) {
+    const controls = $('#controls'); if (controls) controls.hidden = !on;
+    const sim = $('#bill-sim'); if (sim) sim.hidden = !on;
+  }
+
   // ── 형식 도우미 ──────────────────────────────────────────────
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -168,8 +174,7 @@
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     state.stateMode = 'runtime-error';
     const box = $('#state-screen');
-    const controls = $('#controls');
-    if (controls) controls.hidden = true;
+    setInteractiveVisible(false);
     if (!box) return;
     box.innerHTML =
       '<div class="state-box" role="alert">' +
@@ -1169,8 +1174,7 @@
   function renderStateScreen(kind) {
     state.stateMode = kind;
     const box = $('#state-screen');
-    const controls = $('#controls');
-    if (controls) controls.hidden = true;
+    setInteractiveVisible(false);
     $('#drawer-layer').hidden = true;
     const regionLinks = (state.index ? state.index.regions : []).map((r) =>
       '<button type="button" class="btn btn-secondary" data-goto-region="' + esc(r.slug) + '">' + esc(r.name) + '</button>'
@@ -1378,7 +1382,7 @@
         const box = $('#state-screen');
         if (box) box.hidden = true;
         state.stateMode = null;
-        const controls = $('#controls'); if (controls) controls.hidden = false;
+        setInteractiveVisible(true);
         boot();
       }
     });
@@ -1463,6 +1467,12 @@
     if (billCopyBtn) billCopyBtn.addEventListener('click', function () {
       copyToClipboard(billCardText(currentBillTarget()), billCopyBtn, '청구서 문구 복사됨');
     });
+    const billConsultBtn = $('#bill-consult');
+    if (billConsultBtn) billConsultBtn.addEventListener('click', function () {
+      openChecklistSheet(currentBillTarget());
+    });
+    const billCheapBtn = $('#bill-cheap');
+    if (billCheapBtn) billCheapBtn.addEventListener('click', function () { goCheapAcademies(); });
 
     const quizList = $('#quiz-list');
     if (quizList) quizList.addEventListener('click', function (ev) {
@@ -1515,7 +1525,7 @@
         if (state.stateMode === 'runtime-error') {
           const box = $('#state-screen'); if (box) box.hidden = true;
           state.stateMode = null;
-          const controls = $('#controls'); if (controls) controls.hidden = false;
+          setInteractiveVisible(true);
           boot();
         } else if (state._retry && state.stateMode !== 'empty' && state.stateMode !== 'slow' && state.stateMode !== 'error') {
           const r = state._retry; state._retry = null; r();
@@ -1720,6 +1730,7 @@
     return {
       slug: doc.slug, id: ent.id, name: name,
       aiName: (ac && ac.name !== ent.name) ? ent.name : null,
+      genrankUrl: ent.url || '', questionUrl: meta.question_url || '',
       regionName: meta.name, regionShort: meta.short || meta.name,
       authority: doc.disclosure.authority, asOf: doc.disclosure.as_of, week: doc.week_start,
       status: ent.status, statusLabel: ent.status_label || '',
@@ -1747,9 +1758,9 @@
     h.push('<p class="bill-doc-kicker">1년 학원비 청구서 <span class="bill-flag ' + flagCls + '">' + esc(t.statusLabel || '') + '</span></p>');
     h.push('<p class="bill-doc-name">' + esc(t.name) + '</p>');
     let sub = esc(t.regionName) + ' · ' + esc(t.authority) + ' 공시 ' + esc(t.asOf);
-    if (t.rowCount != null) sub += ' · 공시 반 ' + fmt(t.rowCount) + '개';
-    sub += ' · 출처: GenRank.com ' + esc(t.week) + ' 주';
-    h.push('<p class="caption">' + sub + '</p>');
+    if (t.genrankUrl) sub += ' · 출처: <a class="ext-link bill-src-link" href="' + esc(t.genrankUrl) + '" target="_blank" rel="noopener">GenRank.com ' + esc(t.week) + ' 주 원문 ↗</a>';
+    else sub += ' · 출처: GenRank.com ' + esc(t.week) + ' 주';
+    h.push('<p class="caption bill-doc-sub">' + sub + '</p>');
     if (t.aiName) h.push('<p class="caption">AI 추천명 “' + esc(t.aiName) + '” → 공시 학원명 ' + esc(t.name) + '</p>');
     h.push('</div>');
     h.push('<dl class="bill-lines">');
@@ -1797,8 +1808,8 @@
       if (ai.status === 'ai_high' && acMonth != null) {
         const hiTxt = ai.annualMax ? '~' + wonFmt(ai.annualMax) : ' 이상';
         const diffTxt = ai.diffMax ? ' — 1년 기준 ' + wonFmt(ai.diffMin) + '~' + wonFmt(ai.diffMax) + ' 차이' : '';
-        verdict = 'AI(' + esc(ai.model) + ')는 “' + esc(ai.text) + '”이라고 했지만 공시 월 중앙값은 ' + wonFmt(acMonth) + '으로 AI가 ' + esc(ai.gap) + ' 높습니다. '
-          + '1년으로 환산하면 AI ' + wonFmt(ai.annualMin) + hiTxt + ' vs 공시 ' + wonFmt(t.annual) + diffTxt + '입니다.';
+        verdict = 'AI(' + esc(ai.model) + ') “' + esc(ai.text) + '” vs 공시 월 중앙값 ' + wonFmt(acMonth) + ' → AI가 ' + esc(ai.gap) + ' 높음. '
+          + '1년 환산: AI ' + wonFmt(ai.annualMin) + hiTxt + ' vs 공시 ' + wonFmt(t.annual) + diffTxt + '.';
       } else if (ai.status === 'ai_low' && acMonth != null) {
         verdict = 'AI(' + esc(ai.model) + ')는 “' + esc(ai.text) + '”이라고 했지만 공시 월 중앙값은 ' + wonFmt(acMonth) + '으로 AI보다 ' + esc(ai.gap) + ' 높습니다. 1년 공시 기준 ' + wonFmt(t.annual) + '입니다.';
       } else if (ai.status === 'in' && acMonth != null) {
@@ -1816,16 +1827,29 @@
       verdict = 'AI 6개 모델은 이 학원의 학원비 금액을 말하지 않았습니다. 답변 36편 중 학원별 금액을 말한 답은 5편뿐이라, 공시 교습비로만 계산했습니다.';
     }
     h.push('<p class="bill-verdict">' + verdict + '</p>');
+    return '<article class="bill-doc">' + h.join('') + '</article>';
+  }
+
+  // v5: 청구서 아래쪽 근거·원문 블록 (CTA 3개 바로 밑 #bill-foot) — Python bill_foot_html 과 같은 구조
+  function billFootHtml(t) {
+    const h = [];
+    const ai = t.ai;
     if (ai && ai.quote) {
       let q = String(ai.quote).trim();
       if (q.length > 140) q = q.slice(0, 140) + '…';
       h.push('<p class="caption bill-quote">AI 답변 원문: “' + esc(q) + '”</p>');
     }
+    if (t.genrankUrl || t.questionUrl) {
+      const lk = [];
+      if (t.genrankUrl) lk.push('<a href="' + esc(t.genrankUrl) + '" target="_blank" rel="noopener">GenRank.com 학원 원문 ↗</a>');
+      if (t.questionUrl) lk.push('<a href="' + esc(t.questionUrl) + '" target="_blank" rel="noopener">GenRank 질문 원문 ↗</a>');
+      h.push('<p class="caption bill-links">' + lk.join(' · ') + '</p>');
+    }
     h.push('<p class="caption bill-source">공시 ' + esc(t.authority) + ' ' + esc(t.asOf) + ' 기준 · 출처: GenRank.com ' + esc(t.week) + ' 주. '
       + '1년 총액은 같은 반을 12개월 유지한다고 가정한 공시 기준 계산이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. '
       + 'AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>');
     h.push('<a class="btn btn-secondary bill-receipt-link" href="' + esc(t.receiptPath) + '">이 학원 공시 영수증 전체 보기 →</a>');
-    return '<article class="bill-doc">' + h.join('') + '</article>';
+    return '<div class="bill-foot">' + h.join('') + '</div>';
   }
 
   function billSortKey(e) {
@@ -1882,6 +1906,8 @@
       box.setAttribute('data-bill-target', JSON.stringify(t));
       box.innerHTML = billReceiptHtml(t);
     }
+    const foot = $('#bill-foot');
+    if (foot) foot.innerHTML = billFootHtml(t);
     billState.slug = slug; billState.id = ent.id;
     const rs = $('#bill-region'); if (rs) rs.value = slug;
     const as = $('#bill-academy');
@@ -1962,6 +1988,28 @@
     }
   }
 
+  // ── v5: 청구서 결과 → 같은 동네 저렴한 공시 학원 보기 (시간당 단가 낮은 순) ──
+  async function goCheapAcademies() {
+    const t = currentBillTarget();
+    const slug = (t && t.slug) || ($('#bill-region') ? $('#bill-region').value : state.regionSlug);
+    if (slug && state.regionSlug !== slug) {
+      try { await switchRegion(slug); } catch (e) { return; }
+    }
+    state.query = '';
+    state.filter = 'all';
+    state.sort = 'hourly-asc';
+    state.limit = PAGE_SIZE;
+    const q = $('#q'); if (q) q.value = '';
+    const ss = $('#sort-select'); if (ss) ss.value = 'hourly-asc';
+    if (state.regionDoc) { renderFilters(); renderList(); }
+    updateUrl();
+    const listEl = $('#list');
+    if (listEl) {
+      try { listEl.scrollIntoView({ block: 'start' }); } catch (e) { listEl.scrollIntoView(); }
+    }
+    flashLoadNote('시간당 단가 낮은 순으로 정렬했습니다 — ' + ((t && t.regionShort) || regionShort(slug)) + ' 공시 교습비 기준');
+  }
+
   // ── v4 블라인드 퀴즈 ────────────────────────────────────────
   const quizState = { answered: {}, correct: 0 };
   function answerQuiz(btn) {
@@ -2016,15 +2064,29 @@
     const arr = readChecklist();
     $$('#consult-list [data-hc]').forEach(function (cb) { cb.checked = !!arr[Number(cb.getAttribute('data-hc'))]; });
   }
-  function openChecklistSheet() {
+  function checklistContextHtml(t) {
+    if (!t || !t.name) return '';
+    const bits = [];
+    bits.push(esc(t.regionName || '') + (t.authority ? ' · ' + esc(t.authority) + ' 공시 ' + esc(t.asOf || '') : ''));
+    if (t.monthly != null) bits.push('공시 월 교습비 중앙값 ' + wonFmt(t.monthly) + ' · 1년 환산 ' + wonFmt(t.annual));
+    if (t.hourly != null) bits.push('시간당 ' + hrFmt(t.hourly));
+    return '<div class="cl-ctx">' +
+      '<p class="cl-ctx-kicker">상담 대상 학원 · 이 학원 공시 기준</p>' +
+      '<p class="cl-ctx-name">' + esc(t.name) + '</p>' +
+      '<p class="cl-ctx-line">' + bits.join(' · ') + '</p>' +
+      '<p class="cl-ctx-line">출처: GenRank.com ' + esc(t.week || '') + ' 주 · 상담 전화에서 아래 8개를 그대로 물어보세요.</p>' +
+      '</div>';
+  }
+  function openChecklistSheet(t) {
     const body = $('#checklist-body');
     if (!body) return;
     const today = new Date().toLocaleDateString('ko-KR');
     body.innerHTML =
       '<div class="cl-head"><div><p class="caption">상담 질문지 · A4 1장 인쇄</p>' +
-        '<h2 class="cl-title" id="checklist-title">상담실에서 그대로 읽는 질문 8개</h2>' +
+        '<h2 class="cl-title" id="checklist-title">' + (t && t.name ? esc(t.name) + ' 상담 질문 8개' : '상담실에서 그대로 읽는 질문 8개') + '</h2>' +
         '<p class="cl-sub">인쇄일 ' + esc(today) + ' · 「학원비 먼저」 · 출처: GenRank.com · 시도교육청 교습비 공시</p></div>' +
         '<button type="button" class="btn btn-text no-print" data-close="checklist">닫기</button></div>' +
+      checklistContextHtml(t) +
       '<ol class="cl-list">' + CHECKLIST.map(function (q, i) {
         return '<li><span class="cl-box"></span><span class="cl-num">' + (i + 1) + '.</span><span>' + esc(q) + '</span></li>';
       }).join('') + '</ol>' +
@@ -2073,7 +2135,7 @@
       return;
     }
     const box = $('#state-screen'); if (box) box.hidden = true;
-    const controls = $('#controls'); if (controls) controls.hidden = false;
+    setInteractiveVisible(true);
     renderContrast();
     renderVisited();
     checkWeekBanner();
