@@ -1,3 +1,81 @@
+# DEPLOY_AND_SUBMIT_KIT — 「학원비 먼저」 v5 (첫 화면 개편·감점 5곳 보완·전면 자체검증)
+
+> 2027-01-04 00:00 KST 이후 재제출용. 2차 예선 58.5/80(v4)에서 새로 깎인 5곳(**사용자와 문제 5.0** · **디자인과 만듦새 4.8** · **검색 노출 9.0** · **GenRank.com 연결 8.5** · **안정성 9.0**)을 정면 보완하고 v4 강점(**데이터의 새 쓰임 9.2**)을 유지했습니다. 아래 v4·v3·v2 기록은 그대로 두고 맨 앞에 v5를 더했습니다.
+
+---
+
+## 0-v5. v5 상태 — 2027-01-04 00:00 KST 재제출용 (2027-01-03 작성)
+
+| 항목 | 상태 |
+|---|---|
+| **v5 새 커밋** | `35a1bcf3fdba1ea0add7e5646f57888fd05ec4d1` — https://github.com/ahn1470/hagwon-first/commit/35a1bcf3fdba1ea0add7e5646f57888fd05ec4d1 |
+| 라이브 배포 | ✅ https://ahn1470.github.io/hagwon-first/ (GitHub Pages `gh-pages`, v5 dist 514파일 · 22.90 MB) |
+| 정적 빌드 | ✅ `dist/` HTML 489쪽 + 404 · 파일 514개 · 22.90 MB · 순수 HTML/CSS/JS · 외부 유료 API 0 |
+| 로컬 검증 | ✅ `SITE_BASE_URL=https://ahn1470.github.io/hagwon-first python3 scripts/verify_web.py` — **315 checks ALL PASS**, 콘솔 에러 0 · 실패 요청 0 · API 키 접두사 0건 (전문 로그 `docs/verify_web_v5_output.txt`) |
+| v5 변경 ① 첫 화면 | ✅ h1 → **`#bill-sim` 1년 청구서 시뮬레이터**(지역·학원 선택 → 월 260,000원→분기 780,000원→1년 3,120,000원 · 시간당 12,381원/강남 66곳 중 1위·상위 1.5% · 강남 보습 대비 -90,000원·-25.7% · AI 40만~60만 원 대비 +54~131%) → **CTA 3개**. 1280×800: 선택·1년 총액·판정·CTA 3개 모두 접힘선 안(bottom ≤ 800). 390×844: 선택·1년 총액·판정·상담 질문지 CTA bottom ≤ 844. 재방문 바·실측 통계·공개율 점수판·목록은 아래로 이동 |
+| v5 변경 ② CTA 3개 | ✅ `이 학원 상담 질문지 생성`(해법수학해법영어학원·월 260,000원·1년 3,120,000원 맥락이 박힌 8문항 A4 질문지 시트) · `공유 링크 복사`(`?region=seoul-gangnam&bill=…` + 카드 문구) · `같은 동네 저렴한 공시 학원 보기`(시간당 낮은 순 정렬 12,381원→ + 목록 이동) |
+| v5 변경 ③ 디자인 증거 | ✅ `docs/screenshots/` 실제 Chromium 캡처 15장(1280×800 첫 화면 · 390×844 첫 화면 · 청구서 변경 · 질문지 시트 · 저렴한 목록 · 퀴즈 · 상담 질문지 · 빈 결과 · 로딩 스켈레톤 · 오류 재시도 · 오프라인 배너 · 학원 정적 페이지) + `README.md` 상단 임베드 · `<style id="hf-v5-responsive">`(토큰 `--paper:#FBF9F4`·`--ink:#141414`·`--marker:#FFE45C`, `clamp()`, `@media`, 44px 터치) |
+| v5 변경 ④ 개별 학원 URL | ✅ `/hakwon/{지역}/{id}/` 475쪽 · 475개 URL HTTP 200 · 고유 title 475 · 고유 canonical 475 · 고유 description 475 · JSON-LD `EducationalOrganization`+`Offer` · `sitemap.xml` 489 URL · 「1년 환산(12개월)」 추가. 예: https://ahn1470.github.io/hagwon-first/hakwon/seoul-gangnam/9f33745a-206a-4f0b-8c1e-a43b93ce9e9a/ · https://ahn1470.github.io/hagwon-first/hakwon/gg-bundang/4c86d55d-489e-485c-a4fd-4209886b7c6f/ · https://ahn1470.github.io/hagwon-first/hakwon/jeju/c3114e1d-c160-496c-9839-226e2fd0cbac/ |
+| v5 변경 ⑤ GenRank 연결 | ✅ 청구서 영수증 안 출처 옆 `<a href="https://www.genrank.com/ko-kr/e/…" target="_blank">GenRank.com … 주 원문 ↗</a>` + `#bill-foot` 학원·질문 원문 `<a href>` · 학원 475쪽 상단 데이터 옆 같은 `<a href>` · `scripts/weekly_update.py --dry-run` → `DRY-RUN OK` · 워크플로 `scripts/github-workflows/weekly-rebuild.yml`(매주 월 06:00 KST `cron: 0 21 * * 0`, `workflow_dispatch`, `GENRANK_API_KEY`, gh-pages) |
+| v5 변경 ⑥ 안정성 | ✅ 검색 0건 빈 결과 화면(“조건에 맞는 학원이 없습니다” + `조건 초기화`) · 로딩 스켈레톤 5줄 · 실패 `다시 시도` · 오프라인 배너 — 테스트 + `docs/screenshots/desktop-07~10`. (빈 결과에서도 숨겨지지 않던 `더 보기` 버튼 `#more-btn[hidden]` CSS 버그 수정) |
+| 키・API | ✅ GenRank API 추가 호출 **0건** (빌드 타임 캐시 재사용 · 브라우저 요청 로그 `/api/` 0) · API 키 접두사 0건 |
+| GenRank 제출 버튼 | ⛔ 누르지 않음 (`2027-01-04 00:00 KST` 이후 재제출 가능) |
+
+### 재제출용 작품 설명 (v5 · 1,600~1,950자 · **1909자**)
+
+```text
+AI 6개 모델이 추천한 학원 이름 475개 중 학원비 금액을 말한 곳은 8곳(1.7%)뿐이었습니다. 「학원비 먼저」는 AI가 추천한 학원의 시도교육청 공시 교습비를 이름으로 맞춰 '1년 학원비 청구서'로 계산하는 무료 정적 웹앱입니다.
+
+[첫 화면 = 1년 청구서 시뮬레이터] h1 바로 아래에서 지역·AI 추천 학원을 고르면 영수증이 바로 나옵니다. 월 260,000원→분기 780,000원→1년 3,120,000원, 시간당 12,381원이 강남구 AI 추천 학원 66곳 중 1위(상위 1.5%), 강남 보습 대비 -90,000원(-25.7%), AI가 말한 40만~60만 원과는 +54~131%(1년 4,800,000~7,200,000원 vs 공시 3,120,000원). 결과 아래 CTA 3개 — 이 학원 상담 질문지 생성(학원 이름·금액이 박힌 A4 시트) · 공유 링크 복사(?region=…&bill=…) · 같은 동네 저렴한 공시 학원 보기(시간당 낮은 순 정렬)로 바로 이어집니다.
+
+[데이터 숫자 5가지·블라인드 퀴즈] 475곳 중 금액 언급 8곳(1.7%)·학원별 금액 답 5/36편, 공시 매칭 400개→서로 다른 학원 359곳(월 환산 303·불가 97), 8곳 중 2곳은 AI 금액과 공시가 어긋남, 강남 66곳 시간당 12,381~83,333원(6.7배), 계산 로직(시간당=교습비÷(분÷60), 0개월 N일→N÷30.4개월, 7일 미만 제외, 평균 아닌 중앙값). 블라인드 퀴즈 5문제는 보기 클릭 즉시 채점·해설·점수 공유.
+
+[상담 도구] 상담 질문지 8개 체크(브라우저 저장)·복사·A4 인쇄. 상담에서 들은 월 금액을 공시와 대조하는 견적 검증기(도장 판정: 공시 범위 안/확인 필요/공시 초과·특강/교재 확인 + 확인 질문 3줄). 재방문 도구 바(저장한 학원 localStorage·매주 월 06:00 KST 반복 .ics·상담 견적 검증).
+
+[검색 노출·GenRank 연결] 개별 학원 정적 페이지 475쪽(/hakwon/{지역}/{id}/, 고유 title·description·canonical·JSON-LD Offer) + sitemap.xml 489 URL. 예: https://ahn1470.github.io/hagwon-first/hakwon/seoul-gangnam/9f33745a-206a-4f0b-8c1e-a43b93ce9e9a/ · …/hakwon/gg-bundang/4c86d55d-489e-485c-a4fd-4209886b7c6f/ · …/hakwon/jeju/c3114e1d-c160-496c-9839-226e2fd0cbac/. 청구서 영수증과 학원 페이지 데이터 옆에 클릭 가능한 <a href="https://www.genrank.com/ko-kr/e/…">GenRank.com 원문</a> 링크. 주간 갱신 실행 코드 scripts/weekly_update.py(--dry-run) + scripts/github-workflows/weekly-rebuild.yml(월 06:00 KST). GenRank API는 6경로 11회 빌드 타임 캐시(실행 중 호출 0).
+
+[안정성·디자인] 빈 결과 0건 화면(조건 초기화)·로딩 스켈레톤·실패 다시 시도·오프라인 배너 구현. docs/screenshots/에 실제 캡처 15장(1280×800·390×844·청구서·질문지 시트·퀴즈·빈 결과·오류·오프라인·학원 페이지)을 README 상단에 임베드. head 인라인 <style id="hf-v5-responsive">에 디자인 토큰·clamp()·@media·44px 터치 타깃. 측정 주 2026-12-27·방법론 v7.3, 외부 데이터: 서울·경기·제주·부산교육청 교습비 공시(경남 제외). 출처: GenRank.com. 로그인·결제·광고 없음.
+
+실행: 배포 주소 → 학원 선택 → 1년 청구서 → 상담 질문지 → 퀴즈 → 견적 검증기.
+```
+
+- 재제출 양식 값(변경 없음): 작품 이름 `학원비 먼저 — AI가 추천한 학원, 상담 전에 공시 교습비부터` · 커밋 주소 `https://github.com/ahn1470/hagwon-first/commit/35a1bcf3fdba1ea0add7e5646f57888fd05ec4d1` · 배포 `https://ahn1470.github.io/hagwon-first/` · 시연 영상 `https://www.youtube.com/watch?v=za1kOORPhf4` · 소셜 1 `https://www.youtube.com/shorts/rYL3erQ_vQI`
+- 제출 경로: `https://www.genrank.com/ko-kr/contest/submit/dev` → 「수정해서 다시 제출」 (참가 번호 1239 안채원). **2027-01-04 00:00 KST 이후에만 재심사**되므로 채원님 확인 후 클릭.
+- 측정 주 2026-12-27 · 방법론 v7.3 · 공시 서울 2026-01-01 / 경기 2026-09-30 / 제주 2026-10-20 / 부산 2026-06-15 기준 · 경남(제4유형) 제외 · AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.
+
+### v5 항목별 자체검증 체크리스트 (전부 PASS · 315 checks)
+
+| # | 점검 | 결과 |
+|---|---|---|
+| 1 | 로컬 빌드 & SSG | ✅ 489쪽 + 404 · 파일 514 · 22.90 MB · 깨진 링크 0 |
+| 2 | 첫 화면 above-the-fold (1280×800) | ✅ `#bill-region`·`#bill-academy`·`.bill-line-total`·`.bill-verdict`·`#bill-consult`·`#bill-share`·`#bill-cheap` bottom ≤ 800 · `docs/screenshots/desktop-01-first-screen-1280x800.png` 육안 확인 |
+| 3 | 첫 화면 above-the-fold (390×844) | ✅ 선택(319)·1년 총액(520)·판정(760)·상담 질문지 CTA(821) bottom ≤ 844 · 가로 넘침 0 · `docs/screenshots/mobile-01-first-screen-390x844.png` 육안 확인 |
+| 4 | CTA 3개 동작 | ✅ 상담 질문지 시트(학원명·260,000원·3,120,000원·8문항) / 공유 클립보드(`?region=seoul-gangnam&bill=…`) / 시간당 낮은 순 정렬(12,381→12,500→12,646…) |
+| 5 | 빈 결과 0건 UI | ✅ `.entry-empty` + `조건 초기화` + `docs/screenshots/desktop-07-empty-result.png` |
+| 6 | 개별 학원 URL | ✅ 475/475 HTTP 200 · 고유 title/canonical/description 475/475/475 · sitemap 489 · 예시 3개 |
+| 7 | 데이터 옆 GenRank `<a href>` | ✅ 청구서 영수증 1 + `#bill-foot` 2 + 학원 475쪽 상단 1 · 첫 HTML `/e/` 48개+ · `/q/` 6개 |
+| 8 | 주간 갱신 스크립트 | ✅ `scripts/weekly_update.py --dry-run` → DRY-RUN OK · `weekly_sync.py` 드라이런 skip · 워크플로 YAML(`cron: 0 21 * * 0`) · 문법 OK |
+| 9 | GenRank API 추가 호출 | ✅ 0건 (브라우저 요청 로그 `/api/` 0 · `weekly_sync`는 드라이런만 실행) |
+| 10 | 콘솔 에러 · 실패 요청 | ✅ 0 |
+| 11 | 라이브 배포 | ✅ main `35a1bcf` push · gh-pages 배포 → https://ahn1470.github.io/hagwon-first/ HTTP 200 · 개별 학원 URL 라이브 200 |
+| 12 | 재심사 | ⏳ 2027-01-04 00:00 KST 이후 GenRank 재제출 클릭은 채원님 확인 후 (v5 1차 점수는 아직 없음) |
+
+### v3 → v4 → v5 비교
+
+| 구분 | v3 (59.0) | v4 (58.5) | v5 (재제출용) |
+|---|---|---|---|
+| 첫 화면 | h1 → 재방문 바 → 실측 통계 → 지역·검색 → 청구서 | (같음) 청구서가 통계·검색 아래 | **h1 → 1년 청구서 시뮬레이터 → CTA 3개**, 통계·재방문 바·목록은 아래 |
+| 청구서 | — (v4 신규) | 통계·검색 아래 `#bill-sim` | 첫 화면 above-the-fold + 결과 하단 CTA 3개 + 근거 블록 `#bill-foot` |
+| GenRank 링크 | 아틀라스·목록 행·영수증 | (같음) | + **청구서 영수증 안 출처 옆 `<a href>`**, 학원 475쪽 상단 `<a href>` |
+| 주간 갱신 코드 | weekly_sync.py | (같음) | + **`scripts/weekly_update.py`(--dry-run)** + 워크플로 YAML |
+| 개별 학원 URL | 475쪽 + sitemap | (같음) | **475/475 HTTP 200 · 고유 meta 475 · URL 예시 3개 명시 · 1년 환산** |
+| 안정성 화면 | 스켈레톤·재시도·오프라인·빈 결과 | (같음) | + **빈 결과·로딩·오류·오프라인 스크린샷 4장** + `#more-btn[hidden]` 수정 |
+| 디자인 증거 | screenshots 9장 | + 청구서·퀴즈·질문지 6장 | + **`docs/screenshots/` 15장 + README 상단 임베드**, `<style id="hf-v5-responsive">` |
+| 제출 설명문 | (별도) | 862자 | **1909자** (v4 수치 + v3 복구 문구 + v5 변경·경로·URL) |
+| 검증 | 210 checks | 263 checks | **315 checks ALL PASS** |
+
+---
+
 # DEPLOY_AND_SUBMIT_KIT — 「학원비 먼저」 v4 (2차 예선 심사평 보완·재제출 준비)
 
 > 2027-01-03 00:00 KST 이후 재제출용. 2차 예선 심사평(59.0/80)에서 남은 감점 4곳(독창성 3.7 · 데이터의 새 쓰임 6.7 · 사용자와 문제 6.2 · 디자인과 만듦새 5.2)을 정면 보완했습니다. 아래 v3·v2 기록은 그대로 두고, 맨 앞에 v4 재제출 문구를 더했습니다.
@@ -40,6 +118,21 @@ AI 6개 모델이 추천한 학원 이름 475개 중 학원비 금액을 말한 
 - 재제출 양식 값(변경 없음): 작품 이름 `학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터` · 커밋 주소 `https://github.com/ahn1470/hagwon-first/commit/a816217615b35598f23cd28561e92c9031fa9439` · 배포 `https://ahn1470.github.io/hagwon-first/` · 시연 영상 `https://www.youtube.com/watch?v=za1kOORPhf4` · 소셜 1 `https://www.youtube.com/shorts/rYL3erQ_vQI`
 - 심사위원 감점 4곳 대응 요약: ① 독창성 3.7 → 1년 청구서 시뮬레이터·블라인드 퀴즈 ② 데이터의 새 쓰임 6.7 → 데이터 숫자 5가지(2곳 어긋남·6.7배·303/97곳·계산 로직) ③ 사용자와 문제 6.2 → “AI한테 학원 추천받으면 가격은 왜 숨길까?” + 질문지 8개 복사·A4 인쇄 ④ 디자인과 만듦새 5.2 → head 인라인 `<style>`에 @media·clamp()·44px·grid + 구체적 문구.
 - 측정 주 2026-12-27 · 방법론 v7.3 · 공시 서울 2026-01-01 / 경기 2026-09-30 / 제주 2026-10-20 / 부산 2026-06-15 기준 · 경남(제4유형) 제외 · AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.
+
+### v4 제출 결과 (2027-01-03 01:16 KST)
+
+| 항목 | 값 |
+|---|---|
+| 제출 경로 | `https://www.genrank.com/ko-kr/contest/submit/dev` — 「수정해서 다시 제출」 (참가 번호 1239 안채원, 로그인 유지) |
+| 낸 시각 | 2027. 1. 3. 오전 1:16 KST · 접수 직후 상태 「개발 트랙 예선 기다리는 중 — 보통 5분 안에 끝납니다」 → 즉시 재심사 |
+| 입력값 | 커밋 주소 `a816217615b35598f23cd28561e92c9031fa9439` · 설명 v4 원문 862 / 2,000자 · 동의 체크. 작품 이름·배포 주소·시연 영상·소셜 1·AI 도구 문구는 기존 값 유지 |
+| 참고 | 작품 이름은 폼·기존 제출본 값 `학원비 먼저 — AI가 추천한 학원, 상담 전에 공시 교습비부터`를 그대로 둠 (위 「재제출 양식 값」의 `…수강료부터`는 오기로 판단) |
+| 새 1차 점수 | **58.5 / 80** — 상태 「개발 트랙 공개됨」 (v3 59.0 → **−0.5**) |
+| 항목별 (v3 → v4) | 독창성 3.7→3.8 · 데이터의 새 쓰임 6.7→**9.2** · 사용자와 문제 6.2→**5.0** · 핵심 기능 9.2→9.2 · 디자인과 만듦새 5.2→4.8 · 검색 노출 9.5→9.0 · GenRank.com 연결 9.0→8.5 · 안정성 9.5→9.0 |
+| 심사위원별 (v4) | Claude Haiku 5.5 55.0 · GPT-6 Luna 46.0 · Gemini Decision 2 65.0 · TypeSafe JEV 1.16 57.0 · Nace.AI Drex Max v2 65.0 · Liquid AI d1.3 Ultra 63.0 |
+| 새 심평(감점) | 「첫 화면이 통계 설명을 길게 보여 준 뒤 청구서가 나와, 바로 쓰는 구조로는 보기 어렵다」 0/5 · 「실제 화면의 여백·글꼴·색·모바일 완성도 확인 어렵다」 · 「학원마다 별도 주소 근거 미확인」 2.5/3 · 「빈 결과 화면 확인 안 됨」 2/3 · 「새 주 갱신 실행 코드 미확인」 1.3/2 |
+| 제출 여유 | 오늘 치 1일 1회 재심사 소진 — 오늘 더 내면 `2027-01-04 00:00 KST`부터 재심사. 마감 `2027-01-11 23:59`, 마감 뒤 마지막 제출본을 AI 6명이 60점으로 재채점 |
+| 스크린샷 | `downloads/genrank-dev-submit-2027-01-03/1_form_top_before_submit.png` · `2_form_desc_862_check.png` · `3_resubmitted_v4_confirm.png` · `4_score_v4_58.5.png` · `5_score_v4_breakdown.png` |
 
 ---
 
