@@ -552,6 +552,7 @@
 
     const total = state.regionDoc.entities.length;
     $('#list-count').textContent = '전체 ' + total + '개 중 ' + list.length + '개 · 지금 ' + shown.length + '개 표시';
+    updateSearchJump(list.length);
     const foot = $('#list-foot');
     if (foot) {
       foot.textContent = '출처: GenRank.com · ' + state.regionDoc.week_start + ' 주. 정렬은 비용·언급 횟수 기준이며 품질 순위가 아닙니다. 공시에 없음 ≠ 나쁨: 신규 개원·이름 차이·교습소 파일 누락으로 찾지 못할 수 있습니다.';
@@ -1153,6 +1154,7 @@
     renderRegionSummary();
     renderFilters();
     renderList();
+    syncBillToRegion(slug);
     updateCompareBar();
     if (state.isDesktop) {
       ensurePanel();
@@ -1431,6 +1433,79 @@
       }
     });
 
+    // ── v4: 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 검색 바로가기 ──
+    const billRegion = $('#bill-region');
+    const billAcademy = $('#bill-academy');
+    if (billRegion) {
+      billRegion.addEventListener('change', function () {
+        const slug = this.value;
+        loadRegion(slug).then(function () {
+          const doc = state.regionCache[slug];
+          if (billAcademy) {
+            billAcademy.innerHTML = billAcademyOptions(doc, null);
+            billAcademy.setAttribute('data-bill-for', slug);
+          }
+          const rep = billDefaultEntity(doc);
+          if (rep) renderBill(slug, rep.id);
+        }).catch(function () {
+          flashLoadNote('지역 데이터를 불러오지 못했습니다. 잠시 뒤 다시 선택해 주세요.');
+        });
+      });
+    }
+    if (billAcademy) {
+      billAcademy.addEventListener('change', function () {
+        renderBill(billRegion ? billRegion.value : state.regionSlug, this.value);
+      });
+    }
+    const billShareBtn = $('#bill-share');
+    if (billShareBtn) billShareBtn.addEventListener('click', shareBill);
+    const billCopyBtn = $('#bill-copy');
+    if (billCopyBtn) billCopyBtn.addEventListener('click', function () {
+      copyToClipboard(billCardText(currentBillTarget()), billCopyBtn, '청구서 문구 복사됨');
+    });
+
+    const quizList = $('#quiz-list');
+    if (quizList) quizList.addEventListener('click', function (ev) {
+      const btn = ev.target.closest ? ev.target.closest('.quiz-opt') : null;
+      if (!btn || btn.disabled) return;
+      answerQuiz(btn);
+    });
+    const quizShareBtn = $('#quiz-share');
+    if (quizShareBtn) quizShareBtn.addEventListener('click', function () { shareQuiz(quizShareBtn); });
+
+    const consultList = $('#consult-list');
+    if (consultList) consultList.addEventListener('change', function (ev) {
+      const cb = ev.target.closest ? ev.target.closest('[data-hc]') : null;
+      if (!cb) return;
+      const arr = readChecklist();
+      arr[Number(cb.getAttribute('data-hc'))] = cb.checked;
+      try { localStorage.setItem(LS_CHECK, JSON.stringify(arr)); } catch (e) {}
+    });
+    const consultCopyBtn = $('#consult-copy');
+    if (consultCopyBtn) consultCopyBtn.addEventListener('click', function () {
+      copyToClipboard(consultText(), consultCopyBtn, '질문지 8개 복사됨');
+    });
+    const consultPrintBtn = $('#consult-print');
+    if (consultPrintBtn) consultPrintBtn.addEventListener('click', openChecklistSheet);
+    const clLayer = $('#checklist-layer');
+    if (clLayer) {
+      clLayer.addEventListener('click', function (ev) {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#cl-print')) { window.print(); return; }
+        if (t.closest('#cl-close') || (t.getAttribute && t.getAttribute('data-close') === 'checklist')) closeChecklistSheet();
+      });
+    }
+    window.addEventListener('afterprint', function () {
+      if (document.body.classList.contains('checklist-open')) closeChecklistSheet();
+    });
+    const searchJumpBtn = $('#search-jump');
+    if (searchJumpBtn) searchJumpBtn.addEventListener('click', function () {
+      const listEl = $('#list');
+      if (!listEl) return;
+      try { listEl.scrollIntoView({ block: 'start' }); } catch (e) { listEl.scrollIntoView(); }
+    });
+
     // ── 온라인/오프라인 안내 ─────────────────────────────────
     const onNet = function () {
       const off = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -1453,6 +1528,7 @@
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
+        if (document.body.classList.contains('checklist-open')) { closeChecklistSheet(); return; }
         if (state.savedOpen) { closeSaved(); return; }
         if (state.compareOpen) { closeCompare(); return; }
         if (state.drawerId && !state.isDesktop) { closeDrawer(); return; }
@@ -1554,6 +1630,433 @@
     }
   }
 
+  // ══════════════════════════════════════════════════════════════
+  // v4 — 숨은 학원비 1년 청구서 시뮬레이터 · 블라인드 퀴즈 ·
+  //      상담 질문지 복사/인쇄 · 검색 결과 바로가기
+  // ══════════════════════════════════════════════════════════════
+  function parseAiAmount(quote) {
+    const q = String(quote || '').replace(/,/g, '');
+    const nums = [];
+    const re = /(\d+(?:\.\d+)?)\s*만/g;
+    let m;
+    while ((m = re.exec(q))) nums.push(parseFloat(m[1]) * 10000);
+    if (!nums.length) return null;
+    const lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+    const openLow = q.indexOf('부터') >= 0;
+    return { min: lo, max: openLow ? null : hi, openLow: openLow };
+  }
+  function manTxt(n) {
+    const v = n / 10000;
+    return Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) + '만' : v.toFixed(1) + '만';
+  }
+  function aiAmountText(p) {
+    if (p.openLow) return '월 ' + manTxt(p.min) + ' 원부터';
+    if (p.max == null || p.max === p.min) return '월 ' + manTxt(p.min) + ' 원';
+    return '월 ' + manTxt(p.min) + '~' + manTxt(p.max) + ' 원';
+  }
+  function aiAmountStatus(p, monthly) {
+    if (monthly == null) return { status: 'no_monthly', gap: '' };
+    if (p.openLow) {
+      if (monthly < p.min) return { status: 'ai_high', gap: '+' + Math.round((p.min / monthly - 1) * 100) + '%' };
+      return { status: 'in', gap: '' };
+    }
+    if (monthly < p.min) {
+      const hi = p.max || p.min;
+      return { status: 'ai_high', gap: '+' + Math.round((p.min / monthly - 1) * 100) + '~' + Math.round((hi / monthly - 1) * 100) + '%' };
+    }
+    if (p.max != null && monthly > p.max) return { status: 'ai_low', gap: '+' + Math.round((monthly / p.max - 1) * 100) + '%' };
+    return { status: 'in', gap: '' };
+  }
+  function swon(v) { return (v > 0 ? '+' : '') + fmt(Math.round(v)) + '원'; }
+  function spct(v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }
+  function swonW(v) { return (v > 0 ? '+' : '') + fmt(Math.round(v)) + '원'; }
+
+  function billTargetFor(ent, ac, doc, meta) {
+    const b = doc.baseline || {};
+    const peers = doc.entities.filter((e) => e.academy && e.academy.hourly_median != null)
+      .map((e) => e.academy.hourly_median).sort((a, c) => a - c);
+    const name = ac ? ac.name : ent.name;
+    let monthly = ac ? ac.monthly_median : null;
+    let monthlyN = ac ? ac.monthly_n : null;
+    const monthlyBasis = ac ? ac.monthly_basis : null;
+    let monthlyFrom;
+    if (monthly != null) monthlyFrom = 'academy';
+    else if (b.monthly_median != null) { monthly = b.monthly_median; monthlyN = b.monthly_rows; monthlyFrom = ac ? 'baseline' : 'no_academy'; }
+    else monthlyFrom = 'none';
+    const hourly = ac ? ac.hourly_median : b.hourly_median;
+    const hourlyN = ac ? ac.hourly_n : null;
+    const hourlyMin = ac ? ac.hourly_min : null;
+    const hourlyMax = ac ? ac.hourly_max : null;
+    let peerN = null, peerRank = null, peerTopPct = null;
+    if (ac && hourly != null && peers.length) {
+      peerN = peers.length;
+      let lower = 0;
+      for (let i = 0; i < peers.length; i++) if (peers[i] < hourly - 1e-9) lower++;
+      peerRank = lower + 1;
+      peerTopPct = Math.round(peerRank / peerN * 1000) / 10;
+    }
+    const baseMonthly = b.monthly_median, baseHourly = b.hourly_median;
+    const diffMonthly = (monthly != null && baseMonthly != null) ? monthly - baseMonthly : null;
+    const diffMonthlyPct = diffMonthly != null ? diffMonthly / baseMonthly * 100 : null;
+    const diffHourly = (hourly != null && baseHourly != null) ? hourly - baseHourly : null;
+    const diffHourlyPct = diffHourly != null ? diffHourly / baseHourly * 100 : null;
+    let ai = null;
+    if (ent.amount) {
+      const p = parseAiAmount(ent.amount.quote || '');
+      if (p) {
+        const acMonth = ac ? ac.monthly_median : null;
+        const st = aiAmountStatus(p, acMonth);
+        ai = {
+          model: ent.amount.model_name || '', min: p.min, max: p.max, openLow: !!p.openLow,
+          text: aiAmountText(p), quote: ent.amount.quote || '',
+          status: st.status, gap: st.gap,
+          annualMin: p.min * 12,
+          annualMax: (p.max && !p.openLow) ? p.max * 12 : null,
+          diffMin: acMonth != null ? (p.min - acMonth) * 12 : null,
+          diffMax: (acMonth != null && p.max && !p.openLow) ? (p.max - acMonth) * 12 : null
+        };
+      }
+    }
+    return {
+      slug: doc.slug, id: ent.id, name: name,
+      aiName: (ac && ac.name !== ent.name) ? ent.name : null,
+      regionName: meta.name, regionShort: meta.short || meta.name,
+      authority: doc.disclosure.authority, asOf: doc.disclosure.as_of, week: doc.week_start,
+      status: ent.status, statusLabel: ent.status_label || '',
+      brandSiblings: ent.brand ? ent.brand.siblings : null,
+      rowCount: ac ? ac.row_count : null, kindName: ac ? ac.kind_name : null,
+      monthly: monthly == null ? null : monthly, monthlyN: monthlyN == null ? null : monthlyN,
+      monthlyFrom: monthlyFrom, monthlyBasis: monthlyBasis || null,
+      quarter: monthly != null ? monthly * 3 : null,
+      annual: monthly != null ? monthly * 12 : null,
+      hourly: hourly == null ? null : hourly, hourlyN: hourlyN == null ? null : hourlyN,
+      hourlyMin: hourlyMin == null ? null : hourlyMin, hourlyMax: hourlyMax == null ? null : hourlyMax,
+      peerN: peerN, peerRank: peerRank, peerTopPct: peerTopPct,
+      baseLabel: b.label || '지역 보습', baseRows: b.rows == null ? null : b.rows,
+      baseMonthly: baseMonthly == null ? null : baseMonthly, baseHourly: baseHourly == null ? null : baseHourly,
+      diffMonthly: diffMonthly, diffMonthlyPct: diffMonthlyPct, diffHourly: diffHourly, diffHourlyPct: diffHourlyPct,
+      ai: ai, aiMentioned: !!ent.amount,
+      receiptPath: 'hakwon/' + doc.slug + '/' + ent.id + '/'
+    };
+  }
+
+  function billReceiptHtml(t) {
+    const flagCls = statusClass(t.status);
+    const h = [];
+    h.push('<div class="bill-doc-head">');
+    h.push('<p class="bill-doc-kicker">1년 학원비 청구서 <span class="bill-flag ' + flagCls + '">' + esc(t.statusLabel || '') + '</span></p>');
+    h.push('<p class="bill-doc-name">' + esc(t.name) + '</p>');
+    let sub = esc(t.regionName) + ' · ' + esc(t.authority) + ' 공시 ' + esc(t.asOf);
+    if (t.rowCount != null) sub += ' · 공시 반 ' + fmt(t.rowCount) + '개';
+    sub += ' · 출처: GenRank.com ' + esc(t.week) + ' 주';
+    h.push('<p class="caption">' + sub + '</p>');
+    if (t.aiName) h.push('<p class="caption">AI 추천명 “' + esc(t.aiName) + '” → 공시 학원명 ' + esc(t.name) + '</p>');
+    h.push('</div>');
+    h.push('<dl class="bill-lines">');
+    const monthly = t.monthly, mfrom = t.monthlyFrom;
+    if (mfrom === 'academy') {
+      h.push('<div class="bill-line"><dt>월 교습비 중앙값 <small>' + fmt(t.monthlyN) + '개 반 환산</small></dt><dd class="num">' + wonFmt(monthly) + '</dd></div>');
+    } else if (mfrom === 'baseline') {
+      h.push('<div class="bill-line"><dt>지역 보습 월 중앙값 <small>이 학원은 월 환산 불가 → 지역 보습으로 대체</small></dt><dd class="num">' + wonFmt(monthly) + '</dd></div>');
+    } else if (mfrom === 'no_academy') {
+      h.push('<div class="bill-line"><dt>지역 보습 월 중앙값 <small>공시에서 학원을 찾지 못해 대체 · ' + fmt(t.baseRows) + '개 반</small></dt><dd class="num">' + wonFmt(monthly) + '</dd></div>');
+    } else {
+      h.push('<div class="bill-line"><dt>월 교습비</dt><dd class="num">환산 불가 <small>' + esc(t.monthlyBasis || '공시 파일에 교습기간 항목 없음') + '</small></dd></div>');
+    }
+    if (monthly != null) {
+      h.push('<div class="bill-line"><dt>분기 (3개월)</dt><dd class="num">' + wonFmt(t.quarter) + '</dd></div>');
+      h.push('<div class="bill-line bill-line-total"><dt>1년 (12개월)</dt><dd class="num">' + wonFmt(t.annual) + '</dd></div>');
+    } else {
+      h.push('<div class="bill-line bill-line-total"><dt>1년 (12개월)</dt><dd class="num">계산 불가 <small>공시에 교습기간 항목 없음</small></dd></div>');
+    }
+    if (t.hourly != null) {
+      const subH = t.hourlyN != null ? '공시 반별 중앙값 · ' + fmt(t.hourlyN) + '개 반' : (esc(t.baseLabel || '지역 보습') + ' 중앙값');
+      const rng = (t.hourlyMin != null && t.hourlyMax != null)
+        ? ' <small>최저 ' + fmt(t.hourlyMin) + ' ~ 최고 ' + fmt(t.hourlyMax) + '원</small>' : '';
+      h.push('<div class="bill-line"><dt>시간당 단가 <small>' + subH + '</small></dt><dd class="num">' + hrFmt(t.hourly) + rng + '</dd></div>');
+    }
+    if (t.peerN && t.monthlyFrom === 'academy') {
+      h.push('<div class="bill-line"><dt>같은 동네 AI 추천 학원 중</dt><dd class="num">' + fmt(t.peerN) + '곳 중 ' + t.peerRank + '위로 낮음 · 상위 ' + Number(t.peerTopPct).toFixed(1) + '%</dd></div>');
+    }
+    if (t.diffMonthly != null || t.diffHourly != null) {
+      const bits = [];
+      if (t.diffMonthly != null) bits.push('월 ' + swon(t.diffMonthly) + ' (' + spct(t.diffMonthlyPct) + ')');
+      if (t.diffHourly != null) bits.push('시간당 ' + swon(t.diffHourly) + ' (' + spct(t.diffHourlyPct) + ')');
+      h.push('<div class="bill-line"><dt>' + esc(t.baseLabel) + ' 전체(' + fmt(t.baseRows) + '개 반) 대비</dt><dd class="num">' + bits.join(' · ') + '</dd></div>');
+    }
+    const ai = t.ai;
+    if (ai) {
+      h.push('<div class="bill-line bill-line-ai"><dt>AI가 말한 금액 <small>' + esc(ai.model) + '</small></dt><dd class="num">' + esc(ai.text) + '</dd></div>');
+    } else {
+      h.push('<div class="bill-line"><dt>AI가 말한 금액</dt><dd class="num">금액 언급 없음</dd></div>');
+    }
+    h.push('</dl>');
+    let verdict;
+    if (ai) {
+      const acMonth = t.monthlyFrom === 'academy' ? t.monthly : null;
+      if (ai.status === 'ai_high' && acMonth != null) {
+        const hiTxt = ai.annualMax ? '~' + wonFmt(ai.annualMax) : ' 이상';
+        const diffTxt = ai.diffMax ? ' — 1년 기준 ' + wonFmt(ai.diffMin) + '~' + wonFmt(ai.diffMax) + ' 차이' : '';
+        verdict = 'AI(' + esc(ai.model) + ')는 “' + esc(ai.text) + '”이라고 했지만 공시 월 중앙값은 ' + wonFmt(acMonth) + '으로 AI가 ' + esc(ai.gap) + ' 높습니다. '
+          + '1년으로 환산하면 AI ' + wonFmt(ai.annualMin) + hiTxt + ' vs 공시 ' + wonFmt(t.annual) + diffTxt + '입니다.';
+      } else if (ai.status === 'ai_low' && acMonth != null) {
+        verdict = 'AI(' + esc(ai.model) + ')는 “' + esc(ai.text) + '”이라고 했지만 공시 월 중앙값은 ' + wonFmt(acMonth) + '으로 AI보다 ' + esc(ai.gap) + ' 높습니다. 1년 공시 기준 ' + wonFmt(t.annual) + '입니다.';
+      } else if (ai.status === 'in' && acMonth != null) {
+        verdict = 'AI(' + esc(ai.model) + ')가 말한 “' + esc(ai.text) + '”과 공시 월 중앙값 ' + wonFmt(acMonth) + '이 어긋나지 않습니다. 1년 공시 기준 ' + wonFmt(t.annual) + '입니다.';
+      } else {
+        verdict = 'AI(' + esc(ai.model) + ')가 말한 “' + esc(ai.text) + '”이 있지만 이 학원은 공시 월 환산이 불가능해 1년 총액을 계산하지 못했습니다.';
+      }
+    } else if (t.monthlyFrom === 'no_academy') {
+      verdict = '공시 파일에서 이 학원 이름을 찾지 못해 ' + esc(t.regionShort) + ' 지역 보습 월 중앙값으로 계산했습니다. 공시에 없음 ≠ 나쁨(신규 개원·이름 차이·파일 누락 가능).';
+    } else if (t.monthlyFrom === 'none') {
+      verdict = '이 지역 공시 파일에는 교습기간 항목이 없어 월·1년 총액을 계산할 수 없습니다. 시간당 단가 ' + hrFmt(t.hourly) + '로 같은 동네 중앙값과 비교하세요.';
+    } else if (t.monthlyFrom === 'baseline') {
+      verdict = '이 학원은 공시에 있지만 교습기간 항목이 없어 월 환산이 불가능합니다. ' + esc(t.baseLabel) + ' 월 중앙값으로 대체 계산했으니 상담 때 반별 기간을 확인하세요.';
+    } else {
+      verdict = 'AI 6개 모델은 이 학원의 학원비 금액을 말하지 않았습니다. 답변 36편 중 학원별 금액을 말한 답은 5편뿐이라, 공시 교습비로만 계산했습니다.';
+    }
+    h.push('<p class="bill-verdict">' + verdict + '</p>');
+    if (ai && ai.quote) {
+      let q = String(ai.quote).trim();
+      if (q.length > 140) q = q.slice(0, 140) + '…';
+      h.push('<p class="caption bill-quote">AI 답변 원문: “' + esc(q) + '”</p>');
+    }
+    h.push('<p class="caption bill-source">공시 ' + esc(t.authority) + ' ' + esc(t.asOf) + ' 기준 · 출처: GenRank.com ' + esc(t.week) + ' 주. '
+      + '1년 총액은 같은 반을 12개월 유지한다고 가정한 공시 기준 계산이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. '
+      + 'AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>');
+    h.push('<a class="btn btn-secondary bill-receipt-link" href="' + esc(t.receiptPath) + '">이 학원 공시 영수증 전체 보기 →</a>');
+    return '<article class="bill-doc">' + h.join('') + '</article>';
+  }
+
+  function billSortKey(e) {
+    return [
+      -((e.academy && e.amount) ? 1 : 0),
+      -((e.academy && e.status === 'confirmed') ? 1 : 0),
+      -(e.academy ? 1 : 0),
+      -(e.mentions4w || 0),
+      -(e.answer_models || 0)
+    ];
+  }
+  function billCmp(a, b) {
+    const ka = billSortKey(a), kb = billSortKey(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    return 0;
+  }
+  function billAcademyOptions(doc, selectedId) {
+    return doc.entities.slice().sort(billCmp).map(function (e) {
+      const ac = e.academy;
+      let label;
+      if (ac) {
+        label = ac.name;
+        if (e.amount) label += ' · AI 금액 언급';
+        else if (e.status === 'check') label += ' · 확인 필요';
+      } else label = e.name + ' (공시 미확인)';
+      return '<option value="' + esc(e.id) + '"' + (selectedId && e.id === selectedId ? ' selected' : '') + '>' + esc(label) + '</option>';
+    }).join('');
+  }
+  function billDefaultEntity(doc) {
+    return doc.entities.slice().sort(function (a, b) {
+      const ka = [
+        (a.academy && a.amount) ? 1 : 0, (a.academy && a.status === 'confirmed') ? 1 : 0,
+        a.academy ? 1 : 0, a.mentions4w || 0, a.answer_models || 0
+      ];
+      const kb = [
+        (b.academy && b.amount) ? 1 : 0, (b.academy && b.status === 'confirmed') ? 1 : 0,
+        b.academy ? 1 : 0, b.mentions4w || 0, b.answer_models || 0
+      ];
+      for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
+      return 0;
+    })[0];
+  }
+
+  const billState = { slug: null, id: null };
+
+  function renderBill(slug, id) {
+    const doc = state.regionCache[slug];
+    const meta = regionMeta(slug);
+    if (!doc || !meta) return;
+    let ent = doc.entities.find(function (e) { return e.id === id; }) || billDefaultEntity(doc);
+    const t = billTargetFor(ent, ent.academy || null, doc, meta);
+    const box = $('#bill-receipt');
+    if (box) {
+      box.setAttribute('data-bill-target', JSON.stringify(t));
+      box.innerHTML = billReceiptHtml(t);
+    }
+    billState.slug = slug; billState.id = ent.id;
+    const rs = $('#bill-region'); if (rs) rs.value = slug;
+    const as = $('#bill-academy');
+    if (as) {
+      if (!as.options.length || !Array.from(as.options).some(function (o) { return o.value === ent.id; }) || as.getAttribute('data-bill-for') !== slug) {
+        as.innerHTML = billAcademyOptions(doc, ent.id);
+        as.setAttribute('data-bill-for', slug);
+      }
+      as.value = ent.id;
+    }
+  }
+
+  function syncBillToRegion(slug) {
+    const rs = $('#bill-region'), as = $('#bill-academy');
+    if (!rs || !as || !state.regionCache[slug] || !regionMeta(slug)) return;
+    if (billState.slug === slug) { rs.value = slug; return; }
+    const doc = state.regionCache[slug];
+    as.innerHTML = billAcademyOptions(doc, null);
+    as.setAttribute('data-bill-for', slug);
+    renderBill(slug, billDefaultEntity(doc).id);
+  }
+
+  function currentBillTarget() {
+    const box = $('#bill-receipt');
+    if (!box) return {};
+    try { return JSON.parse(box.getAttribute('data-bill-target') || '{}'); } catch (e) { return {}; }
+  }
+  function billShareUrl(t) {
+    if (!t || !t.slug || !t.id) return location.origin + location.pathname;
+    return location.origin + location.pathname + '?region=' + encodeURIComponent(t.slug) + '&bill=' + encodeURIComponent(t.id) + '#bill-sim';
+  }
+  function billCardText(t) {
+    if (!t || !t.name) return '';
+    const lines = ['[학원비 먼저] 1년 학원비 청구서 — ' + t.name];
+    lines.push('· ' + t.regionName + ' · ' + t.authority + ' 공시 ' + t.asOf + (t.rowCount != null ? ' · 공시 반 ' + fmt(t.rowCount) + '개' : ''));
+    if (t.monthly != null) {
+      lines.push('· 월 ' + wonFmt(t.monthly) + ' → 분기 ' + wonFmt(t.quarter) + ' → 1년 ' + wonFmt(t.annual));
+    } else {
+      lines.push('· 월·1년 환산 불가 (' + (t.monthlyBasis || '공시에 교습기간 항목 없음') + ')');
+    }
+    if (t.hourly != null) lines.push('· 시간당 ' + hrFmt(t.hourly) + (t.peerN ? ' · 같은 동네 AI 추천 학원 ' + fmt(t.peerN) + '곳 중 ' + t.peerRank + '위로 낮음(상위 ' + Number(t.peerTopPct).toFixed(1) + '%)' : ''));
+    if (t.diffMonthly != null) lines.push('· ' + t.baseLabel + ' 전체 대비 월 ' + swon(t.diffMonthly) + ' (' + spct(t.diffMonthlyPct) + ')');
+    if (t.ai) lines.push('· AI(' + t.ai.model + ') “' + t.ai.text + '”' + (t.ai.status === 'ai_high' ? ' → AI가 공시보다 ' + t.ai.gap + ' 높게 말함' : ''));
+    lines.push('출처: GenRank.com ' + t.week + ' 주 · 시도교육청 교습비 공시');
+    return lines.join('\n');
+  }
+  function shareBill() {
+    const t = currentBillTarget();
+    const url = billShareUrl(t);
+    const text = billCardText(t);
+    const btn = $('#bill-share');
+    if (navigator.share) {
+      navigator.share({ title: '학원비 먼저 — 1년 학원비 청구서', text: text, url: url }).catch(function () {});
+      return;
+    }
+    copyToClipboard(text + '\n' + url, btn, '청구서 링크·문구 복사됨');
+  }
+
+  async function applyBillDeepLink(id, preferSlug) {
+    if (!state.index) return;
+    const order = state.index.regions.map(function (r) { return r.slug; });
+    if (preferSlug && order.indexOf(preferSlug) >= 0) {
+      order.splice(order.indexOf(preferSlug), 1);
+      order.unshift(preferSlug);
+    }
+    for (let i = 0; i < order.length; i++) {
+      const slug = order[i];
+      try { await loadRegion(slug); } catch (e) { continue; }
+      const doc = state.regionCache[slug];
+      const ent = doc.entities.find(function (x) { return x.id === id; });
+      if (ent) {
+        if (state.regionSlug !== slug) await switchRegion(slug);
+        const as = $('#bill-academy');
+        if (as) { as.innerHTML = billAcademyOptions(doc, ent.id); as.setAttribute('data-bill-for', slug); }
+        renderBill(slug, ent.id);
+        return;
+      }
+    }
+  }
+
+  // ── v4 블라인드 퀴즈 ────────────────────────────────────────
+  const quizState = { answered: {}, correct: 0 };
+  function answerQuiz(btn) {
+    const q = btn.closest ? btn.closest('[data-quiz-q]') : null;
+    if (!q || q.getAttribute('data-answered') === '1') return;
+    const qi = q.getAttribute('data-quiz-q');
+    const ans = q.getAttribute('data-answer');
+    const picked = btn.getAttribute('data-quiz-opt');
+    const right = picked === ans;
+    q.setAttribute('data-answered', '1');
+    Array.from(q.querySelectorAll('.quiz-opt')).forEach(function (b) {
+      b.disabled = true;
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      if (b.getAttribute('data-quiz-opt') === ans) b.classList.add('is-correct');
+    });
+    if (!right) btn.classList.add('is-wrong');
+    btn.classList.add('is-picked');
+    const rev = q.querySelector('[data-quiz-reveal]');
+    if (rev) { rev.hidden = false; rev.classList.add(right ? 'is-correct' : 'is-wrong'); }
+    quizState.answered[qi] = right ? 1 : 0;
+    const keys = Object.keys(quizState.answered);
+    let c = 0; keys.forEach(function (k) { c += quizState.answered[k]; });
+    quizState.correct = c;
+    const status = $('#quiz-status');
+    if (status) {
+      status.textContent = keys.length >= 5
+        ? '5문제 중 ' + c + '개 맞혔습니다. — 정답은 모두 공시 데이터에서 확인한 숫자입니다.'
+        : keys.length + '문제 풀이 · ' + c + '개 맞힘 (남은 문제 ' + (5 - keys.length) + '개)';
+    }
+    const sh = $('#quiz-share'); if (sh) sh.hidden = false;
+  }
+  function shareQuiz(btn) {
+    const n = Object.keys(quizState.answered).length, c = quizState.correct;
+    const url = location.origin + location.pathname + '#blind-quiz';
+    const text = '「학원비 먼저」 블라인드 퀴즈 — 나는 ' + n + '문제 중 ' + c + '개 맞혔습니다. AI 6개 모델이 추천한 학원 475곳 중 학원비를 말한 곳은 8곳(1.7%).';
+    if (navigator.share) {
+      navigator.share({ title: '학원비 먼저 블라인드 퀴즈', text: text, url: url }).catch(function () {});
+      return;
+    }
+    copyToClipboard(text + '\n' + url, btn, '점수 복사됨');
+  }
+
+  // ── v4 상담 질문지 (복사 · A4 인쇄 시트) ────────────────────
+  function consultText() {
+    const lines = ['상담실에서 그대로 읽는 질문 8개 — 「학원비 먼저」'];
+    CHECKLIST.forEach(function (q, i) { lines.push((i + 1) + '. ' + q); });
+    lines.push('');
+    lines.push('출처: GenRank.com 2026-12-27 주 · 시도교육청 교습비 공시');
+    return lines.join('\n');
+  }
+  function syncConsultFromStorage() {
+    const arr = readChecklist();
+    $$('#consult-list [data-hc]').forEach(function (cb) { cb.checked = !!arr[Number(cb.getAttribute('data-hc'))]; });
+  }
+  function openChecklistSheet() {
+    const body = $('#checklist-body');
+    if (!body) return;
+    const today = new Date().toLocaleDateString('ko-KR');
+    body.innerHTML =
+      '<div class="cl-head"><div><p class="caption">상담 질문지 · A4 1장 인쇄</p>' +
+        '<h2 class="cl-title" id="checklist-title">상담실에서 그대로 읽는 질문 8개</h2>' +
+        '<p class="cl-sub">인쇄일 ' + esc(today) + ' · 「학원비 먼저」 · 출처: GenRank.com · 시도교육청 교습비 공시</p></div>' +
+        '<button type="button" class="btn btn-text no-print" data-close="checklist">닫기</button></div>' +
+      '<ol class="cl-list">' + CHECKLIST.map(function (q, i) {
+        return '<li><span class="cl-box"></span><span class="cl-num">' + (i + 1) + '.</span><span>' + esc(q) + '</span></li>';
+      }).join('') + '</ol>' +
+      '<div class="cl-memo"><p class="caption">상담 후 메모 (추가비·환불 규정·보강 등)</p>' +
+        '<p class="cl-memo-line"></p><p class="cl-memo-line"></p><p class="cl-memo-line"></p></div>' +
+      '<div class="cl-actions no-print">' +
+        '<button type="button" class="btn btn-primary" id="cl-print">인쇄 / PDF 저장</button>' +
+        '<button type="button" class="btn btn-secondary" id="cl-close">닫기</button></div>' +
+      '<p class="caption cl-foot">AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다. 공시 교습비는 공시된 과목(반)과 기간 기준이며 실제 상담에서는 할인·추가비가 다를 수 있습니다.</p>';
+    $('#checklist-layer').hidden = false;
+    document.body.classList.add('locked');
+    document.body.classList.add('checklist-open');
+    const sheet = $('#checklist-sheet'); if (sheet) sheet.scrollTop = 0;
+  }
+  function closeChecklistSheet() {
+    const layer = $('#checklist-layer');
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    document.body.classList.remove('checklist-open');
+    if (!state.compareOpen && !state.savedOpen && !(state.drawerId && !state.isDesktop)) document.body.classList.remove('locked');
+  }
+
+  // ── v4 검색 결과 바로가기 ───────────────────────────────────
+  function updateSearchJump(n) {
+    const row = $('#search-jump-row'), btn = $('#search-jump');
+    if (!row || !btn) return;
+    const q = state.query.trim();
+    if (!q) { row.hidden = true; return; }
+    btn.textContent = '‘' + q + '’ 검색 결과 ' + n + '곳 보기 ↓';
+    row.hidden = false;
+  }
+
   // ── 시작 ────────────────────────────────────────────────────
   async function boot() {
     const params = new URLSearchParams(location.search);
@@ -1609,6 +2112,9 @@
     }
     if (window.HagwonQuote) window.HagwonQuote.enhance(document);
     setupQuoteHome();
+    syncConsultFromStorage();
+    const billParam = params.get('bill');
+    if (billParam) applyBillDeepLink(billParam, params.get('region'));
   }
 
   async function init() {

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터</title>
-  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 시도교육청 공시 교습비를 학원별 영수증으로 확인하고, 상담에서 들은 월 금액을 공시와 즉시 대조(도장 판정)하며 2~3곳을 비교·인쇄합니다. 출처: GenRank.com">
+  <title>학원비 먼저 — AI가 추천한 학원, 상담 전에 1년 수강료 청구서부터</title>
+  <meta name="description" content="AI 6개 모델이 추천한 학원 이름 {{t.entities}}개 중 학원비 금액을 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 시도교육청 공시 교습비로 학원별 1년 청구서(월·분기·연간 총액·시간당 단가 백분위·지역 대비 차액)를 즉시 뽑고, 블라인드 퀴즈·상담 질문지 인쇄·상담 견적 도장 판정까지. 출처: GenRank.com">
   <meta name="theme-color" content="#FBF9F4">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="학원비 먼저 — AI가 추천한 학원, 상담 전에 수강료부터">
-  <meta property="og:description" content="AI 6개 모델이 추천한 학원 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 상담 견적 즉석 검증기로 월 금액을 공시와 대조합니다. 출처: GenRank.com">
+  <meta property="og:title" content="학원비 먼저 — AI가 추천한 학원, 상담 전에 1년 수강료 청구서부터">
+  <meta property="og:description" content="AI 6개 모델이 추천한 학원 {{t.entities}}개 중 학원비를 말해 준 곳은 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%). 공시에서 찾은 서로 다른 학원 {{t.matched_distinct}}곳. 1년 청구서 계산기·블라인드 퀴즈·상담 질문지로 상담 전에 가격부터 확인합니다. 출처: GenRank.com">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:image" content="{{ogImage}}">
@@ -19,6 +19,7 @@
   <script type="application/ld+json">{{jsonLd}}</script>
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <style id="hf-v4-responsive">{{responsiveStyle}}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로</a>
@@ -37,7 +38,7 @@
       <main id="main">
         <p class="caption top-caption">{{t.week}} 주 측정 · 출처: GenRank.com · 시도교육청 교습비 공시</p>
         <h1>AI가 추천한 학원,<br>상담 전에 수강료부터</h1>
-        <p class="lede">AI에게 “○○동 수학 학원”을 물어본 날 밤, 내일 전화하기 전에 보는 공시 영수증입니다. AI는 학원 이름은 잘 알려 주지만 학원비는 거의 말하지 않습니다.</p>
+        <p class="lede"><b>“AI한테 학원 추천받으면 가격은 왜 숨길까?”</b> 상담실 가기 전 10초, AI가 추천한 학원의 시도교육청 공시 교습비로 월·1년 학원비를 계산해 드립니다. AI 6개 모델은 학원 이름 {{t.entities}}개 중 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%)만 학원비를 말했습니다.</p>
 
         <nav class="revisit-bar" id="revisit-bar" aria-label="다시 찾을 때 쓰는 도구">
           <p class="revisit-kicker">다시 찾을 때 · 이 브라우저에만 저장 · 서버 없음</p>
@@ -87,6 +88,70 @@
               <input id="q" class="input" type="search" inputmode="search" autocomplete="off" placeholder="학원명 검색 (예: 시대인재)">
             </div>
           </div>
+          <p class="search-jump-row" id="search-jump-row" hidden><button type="button" class="btn btn-secondary search-jump-btn" id="search-jump">검색 결과 보기</button></p>
+
+          <section id="bill-sim" class="bill-section" aria-labelledby="bill-title">
+            <p class="caption">v4 · 숨은 학원비 1년 청구서 — 공시 교습비로 계산 · 이 브라우저에서만 계산</p>
+            <h2 id="bill-title">AI가 안 말한 학원비, 1년 청구서로 뽑아 드립니다</h2>
+            <p class="bill-lede">AI 추천 학원을 하나 고르면 <b>시도교육청 공시 교습비</b>로 <b>월·분기·1년 총액</b>을 계산하고, <b>시간당 단가</b>가 같은 동네 AI 추천 학원 중 어디쯤인지(백분위), <b>지역 보습 중앙값 대비 차액</b>, <b>AI가 말한 금액과의 차이</b>를 영수증으로 보여 줍니다. AI 6개 모델이 학원비를 말한 곳은 추천 {{t.entities}}곳 중 {{t.entities_with_amount}}곳({{t.amount_rate_pct}}%)뿐이었습니다.</p>
+            <div class="bill-picker">
+              <label class="bill-pick"><span class="quote-label">지역</span><select id="bill-region" class="select select-small">{{billRegionOptions}}</select></label>
+              <label class="bill-pick"><span class="quote-label">AI 추천 학원 (AI 금액 언급·공시 일치 우선)</span><select id="bill-academy" class="select select-small">{{billAcademyOptions}}</select></label>
+            </div>
+            <div id="bill-receipt" class="bill-receipt" data-bill-target="{{billDefaultTarget}}" aria-live="polite">
+{{billReceiptDefault}}
+            </div>
+            <div class="bill-actions">
+              <button type="button" class="btn btn-primary" id="bill-share">1년 청구서 링크·카드 공유</button>
+              <button type="button" class="btn btn-secondary" id="bill-copy">청구서 문구 복사</button>
+            </div>
+            <p class="caption bill-note">공시 금액은 순수 교습비 기준이며 교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다. 1년 총액은 같은 반을 12개월 유지한다고 가정한 계산입니다. 이 브라우저 안에서만 계산하며 입력값을 어디에도 보내지 않습니다.</p>
+            <nav class="v4-jump" aria-label="v4 바로가기">
+              <a href="#blind-quiz">블라인드 퀴즈 5문제</a>
+              <a href="#consult-kit">상담 질문지 8개</a>
+              <a href="#data-numbers">데이터 숫자</a>
+              <a href="#list">학원 목록</a>
+            </nav>
+          </section>
+
+          <section id="blind-quiz" class="quiz-section" aria-labelledby="quiz-title">
+            <p class="caption">v4 · 블라인드 퀴즈 — 내 동네 AI vs 교육청 현실 체크</p>
+            <h2 id="quiz-title">AI는 학원비를 말했을까? 5문제</h2>
+            <p class="quiz-lede">보기 버튼을 누르면 바로 채점되고 정답 해설이 열립니다. 다섯 문제 모두 실제 공시 데이터에서 확인한 숫자입니다.</p>
+            <div id="quiz-list" class="quiz-list" role="group" aria-label="블라인드 퀴즈 5문제">
+{{quizHtml}}
+            </div>
+            <div class="quiz-score">
+              <p id="quiz-status" aria-live="polite">아직 푼 문제가 없습니다. 보기 버튼을 누르면 바로 정답과 해설이 나옵니다.</p>
+              <button type="button" class="btn btn-secondary" id="quiz-share" hidden>내 점수 공유</button>
+            </div>
+          </section>
+
+          <section id="consult-kit" class="consult-section" aria-labelledby="consult-title">
+            <p class="caption">v4 · 상담실 가기 전 10초 체크리스트</p>
+            <h2 id="consult-title">상담실에서 그대로 읽는 질문 8개</h2>
+            <p class="consult-lede">상담 전화에서 교습비·교재비·환불 규정을 빠뜨리지 않도록 질문지를 복사하거나 A4로 인쇄해 가세요. 체크는 이 브라우저에만 저장됩니다.</p>
+            <ol class="consult-steps">
+              <li><b>1</b> 위에서 지역·학원 고르기</li>
+              <li><b>2</b> 1년 청구서로 공시 월·연간 총액 확인</li>
+              <li><b>3</b> 질문지 복사·인쇄 후 상담실로</li>
+            </ol>
+            <ul class="consult-list" id="consult-list">
+{{checklistHtml}}
+            </ul>
+            <div class="consult-actions">
+              <button type="button" class="btn btn-primary" id="consult-copy">질문지 8개 복사</button>
+              <button type="button" class="btn btn-secondary" id="consult-print">질문지 인쇄 (A4)</button>
+            </div>
+            <p class="caption">출처: GenRank.com 2026-12-27 주 · 시도교육청 교습비 공시. AI 언급 수는 추천 빈도이며 학원 품질·순위가 아닙니다.</p>
+          </section>
+
+          <section id="data-numbers" class="data-section" aria-labelledby="data-title">
+            <p class="caption">v4 · 숫자로 보는 데이터 — GenRank 6개 AI 모델 추천 × 시도교육청 교습비 공시</p>
+            <h2 id="data-title">어떤 숫자를 어떻게 계산했나</h2>
+            <p class="data-lede">첫 화면의 모든 숫자는 GenRank.com 추천 데이터와 시도교육청 교습비 공시 파일을 이름으로 맞춰 빌드 타임에 계산한 값입니다. 평균 대신 중앙값을 쓰고, 계산 근거를 화면마다 붙였습니다.</p>
+{{dataNumbers}}
+          </section>
 
           <section id="region-summary" class="region-summary" aria-live="polite" aria-label="선택한 지역 실측"></section>
 
@@ -119,7 +184,7 @@
 
         <section id="static-atlas" class="atlas" aria-labelledby="atlas-title">
           <p class="caption">정적 요약 · JavaScript 없이 첫 HTML에 그대로 들어 있는 6개 지역 표</p>
-          <h2 id="atlas-title">6개 지역 한눈에 — AI 금액 공개율과 GenRank 원문</h2>
+          <h2 id="atlas-title">6개 지역 실측표 — AI 금액 공개율과 GenRank 원문</h2>
           <p class="atlas-lede">AI 6개 모델이 추천한 학원 이름 <b>{{t.entities}}개</b> 중 학원비 금액을 함께 말해 준 곳은 <b>{{t.entities_with_amount}}곳 = {{t.amount_rate_pct}}%</b>입니다. 지역마다 질문 원문과 대표 추천 학원을 <b>GenRank.com 원문 링크</b>로 바로 옆에 붙였고, 같은 학원의 공시 영수증 주소도 함께 두었습니다.</p>
           <div class="atlas-grid">
 {{atlasCards}}
@@ -233,6 +298,14 @@
     <div class="layer-backdrop" data-close="saved"></div>
     <section id="saved-sheet" class="sheet saved-sheet" role="dialog" aria-modal="true" aria-labelledby="saved-title">
       <div id="saved-body"></div>
+    </section>
+  </div>
+
+  <!-- v4 상담 질문지 인쇄 시트 (A4 1장) -->
+  <div id="checklist-layer" class="layer checklist-layer" hidden>
+    <div class="layer-backdrop" data-close="checklist"></div>
+    <section id="checklist-sheet" class="sheet checklist-sheet" role="dialog" aria-modal="true" aria-labelledby="checklist-title">
+      <div id="checklist-body"></div>
     </section>
   </div>
 

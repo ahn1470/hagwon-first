@@ -234,6 +234,71 @@ def static_checks():
        rd_top.count("screenshots/") >= 6 and "mobile-01-home.png" in rd_top and "desktop-01-home.png" in rd_top and "desktop-04-quote.png" in rd_top and "mobile-02-quote.png" in rd_top)
 
 
+def v4_static_checks():
+    print("[A-v4] v4 첫 HTML: 인라인 반응형 <style> · 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 데이터 숫자")
+    pidx = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
+    head = pidx[:pidx.find("</head>")]
+    ok("첫 HTML <head>에 인라인 반응형 <style id=\"hf-v4-responsive\">", '<style id="hf-v4-responsive">' in head)
+    ok("인라인 스타일에 @media (max-width)·(min-width:1024px)·clamp()·44px 터치 타깃",
+       all(x in head for x in ("@media (max-width:1023px)", "@media (max-width:480px)", "@media (min-width:1024px)",
+                               "@media (min-width:768px)", "clamp(", "min-height:44px", "touch-action:manipulation",
+                               "grid-template-columns:repeat(3,minmax(0,1fr))")))
+    ok("인라인 스타일이 styles.css 링크 뒤에 위치", head.find('href="styles.css"') < head.find('<style id="hf-v4-responsive">'))
+    # 학원 정적 페이지에도 같은 반응형 스타일
+    he = find_ent(all_region_docs(), "seoul-gangnam", "해법수학해법영어학원")
+    hh = open(os.path.join(DIST, "hakwon", "seoul-gangnam", he["id"], "index.html"), encoding="utf-8").read()
+    ok("정적 학원 페이지에도 인라인 반응형 <style> 포함", '<style id="hf-v4-responsive">' in hh and "@media (max-width:1023px)" in hh and "clamp(" in hh)
+
+    # 히어로·페인포인트 문구
+    ok("히어로에 학부모 페인포인트 문구(가격은 왜 숨길까 · 상담실 가기 전 10초)",
+       "가격은 왜 숨길까" in pidx and "상담실 가기 전 10초" in pidx)
+    ok("빈말 ‘한눈에’ 제거", "한눈에" not in pidx)
+
+    # 1년 청구서 시뮬레이터 사전 렌더
+    bill_i = pidx.find('id="bill-sim"'); bill_j = pidx.find('id="blind-quiz"')
+    bill = pidx[bill_i:bill_j] if bill_i >= 0 and bill_j > bill_i else ""
+    ok("v4 1년 청구서 시뮬레이터 사전 렌더(선택·영수증·공유)",
+       'id="bill-academy"' in bill and 'id="bill-region"' in bill and 'id="bill-share"' in bill
+       and 'data-bill-target' in bill and 'class="bill-doc"' in bill and 'id="bill-receipt"' in bill)
+    ok("기본 영수증: 해법수학 월 260,000원 → 분기 780,000원 → 1년 3,120,000원",
+       all(x in bill for x in ("해법수학해법영어학원", "260,000원", "780,000원", "3,120,000원")))
+    ok("기본 영수증: 시간당 12,381원 · 66곳 중 1위(상위 1.5%) · 강남 보습 대비 -90,000원(-25.7%)",
+       all(x in bill for x in ("12,381원/시간", "66곳 중 1위로 낮음", "상위 1.5%", "-90,000원", "-25.7%", "40,602개 반")))
+    ok("기본 영수증: AI 40만~60만 원 vs 공시 → +54~131% · 1년 4,800,000~7,200,000원 차이",
+       all(x in bill for x in ("40만~60만 원", "+54~131%", "4,800,000원~7,200,000원", "1,680,000원~4,080,000원")))
+    ok("청구서 안 학원 영수증 링크 + 한계 문구", 'class="btn btn-secondary bill-receipt-link" href="hakwon/seoul-gangnam/' in bill
+       and "교재비·차량비·급식비 등 기타경비는 별도일 수 있습니다" in bill)
+
+    # 블라인드 퀴즈
+    qi = pidx.find('id="blind-quiz"'); qj = pidx.find('id="consult-kit"')
+    quiz = pidx[qi:qj] if qi >= 0 and qj > qi else ""
+    ok("v4 블라인드 퀴즈 5문제 · 보기 20개 · 정답 해설 사전 렌더",
+       quiz.count('class="quiz-q"') == 5 and quiz.count('class="quiz-opt"') == 20 and quiz.count('data-quiz-reveal') == 5)
+    ok("블라인드 퀴즈 정답 해설 숫자(8곳 1.7% · 5편 · 260,000원 · 359곳 · 83,333원/시간 6.7배)",
+       all(x in quiz for x in ("정답 8곳(1.7%)", "정답 5편", "정답 260,000원", "정답 359곳", "83,333원/시간", "6.7배")))
+
+    # 상담 질문지
+    ci = pidx.find('id="consult-kit"'); cj = pidx.find('id="data-numbers"')
+    cons = pidx[ci:cj] if ci >= 0 and cj > ci else ""
+    ok("v4 상담 질문지 체크리스트 8개 · 복사·인쇄 버튼 · 3단계 흐름",
+       cons.count('data-hc="') == 8 and 'id="consult-copy"' in cons and 'id="consult-print"' in cons
+       and cons.count('class="consult-item"') == 8 and "상담실 가기 전 10초" in cons and "복사·인쇄 후 상담실로" in cons)
+    ok("상담 질문지 8개 문항 문구", all(x in cons for x in ("교재비", "환불 규정", "보강", "반 정원", "담임 선생님", "형제·다자녀 할인")))
+
+    # 데이터 숫자
+    di = pidx.find('id="data-numbers"'); dj = pidx.find('id="region-summary"')
+    data = pidx[di:dj] if di >= 0 and dj > di else ""
+    ok("v4 데이터 숫자 5개 사실(6개 모델×6개 지역·359곳·8곳 중 2곳 어긋남·6.7배·계산 로직)",
+       data.count('class="data-fact"') == 5 and all(x in data for x in ("475개", "359곳", "+54~131%", "6.7배", "303개", "97개", "÷ 30.4")))
+
+    # v4 섹션 순서: 히어로 → picker → 1년 청구서 → 퀴즈 → 질문지 → 데이터 → 학원 목록
+    order = [pidx.find(x) for x in ('id="revisit-bar"', 'id="region-select"', 'id="bill-sim"', 'id="blind-quiz"', 'id="consult-kit"', 'id="data-numbers"', 'id="region-summary"', 'id="list"')]
+    ok("v4 섹션이 첫 화면(지역·검색) 바로 아래부터 목록 위까지 전면 배치", all(x > 0 for x in order) and order == sorted(order), str(order))
+
+    # 인쇄용 질문지 시트
+    ok("인쇄용 질문지 시트 레이어 존재", 'id="checklist-layer"' in pidx and 'id="checklist-sheet"' in pidx)
+
+
 def data_checks():
     print("[B] 데이터 v2 (매칭·금액·교습기간·중복)")
     idx = load_json(os.path.join(WEB, "data", "index.json"))
@@ -307,6 +372,7 @@ def main():
     if not os.path.exists(os.path.join(DIST, "index.html")):
         raise SystemExit("dist/index.html 이 없습니다. python3 scripts/build_web.py 먼저 실행하세요.")
     static_checks()
+    v4_static_checks()
     data_checks()
 
     index = load_json(os.path.join(WEB, "data", "index.json"))
@@ -821,6 +887,164 @@ def main():
         ok("390px 영수증 가로 넘침 0", over_d == 0, f"overflow={over_d}")
         mctx.close()
 
+        # ── v4: 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 반응형 ──────────
+        print("[G] v4 1년 청구서 · 블라인드 퀴즈 · 상담 질문지 · 데이터 숫자 · 반응형")
+        v4ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR",
+                                    permissions=["clipboard-read", "clipboard-write"])
+        vp = v4ctx.new_page()
+        attach_error_collectors(vp, "v4desk")
+        vp.goto(base + "/", wait_until="networkidle")
+        vp.wait_for_selector("#list .entry")
+        ok("v4 데스크톱: 1년 청구서 기본 영수증 표시", vp.locator("#bill-sim .bill-doc").is_visible()
+           and "3,120,000원" in vp.inner_text("#bill-receipt") and "해법수학해법영어학원" in vp.inner_text("#bill-receipt"))
+        vp.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#bill-sim').scrollIntoView({block:'start'}); window.scrollBy(0, -8);")
+        vp.wait_for_timeout(200)
+        vp.screenshot(path=os.path.join(SHOTS, "desktop-06-bill.png"))
+        # 다른 학원 선택 → 영수증 즉시 갱신
+        sj_id = vp.evaluate("() => { const s = document.querySelector('#bill-academy'); const o = Array.from(s.options).find(o => o.textContent.includes('시대인재학원') && o.textContent.includes('확인 필요')); return o ? o.value : ''; }")
+        vp.select_option("#bill-academy", sj_id)
+        vp.wait_for_timeout(200)
+        bt = vp.inner_text("#bill-receipt")
+        ok("v4 청구서: 학원 변경(시대인재학원) → 월 111,000원 · 1년 1,332,000원 · AI 금액 언급 없음",
+           "시대인재학원" in bt and "111,000원" in bt and "1,332,000원" in bt and "24,546원/시간" in bt and "금액 언급 없음" in bt, bt[:120].replace("\n", " "))
+        # 지역 변경 → 지역 기본 대표 학원·공시로 갱신
+        vp.select_option("#bill-region", "gg-bundang")
+        vp.wait_for_function("() => document.querySelector('#bill-receipt').innerText.includes('경기도교육청')", timeout=5000)
+        bt2 = vp.inner_text("#bill-receipt")
+        ok("v4 청구서: 지역 변경(분당) → 지금수학학원 월 495,060원 · 1년 5,940,720원 · AI 32만 원부터",
+           "지금수학학원" in bt2 and "495,060원" in bt2 and "5,940,720원" in bt2 and "월 32만 원부터" in bt2 and "경기도교육청" in bt2, bt2[:120].replace("\n", " "))
+        # 공유: 링크·카드 클립보드 복사
+        vp.locator("#bill-share").click()
+        vp.wait_for_timeout(200)
+        clip = vp.evaluate("navigator.clipboard.readText()")
+        ok("v4 청구서 공유: 카드 문구 + ?region=gg-bundang&bill=... 링크 복사",
+           "[학원비 먼저] 1년 학원비 청구서" in clip and "?region=gg-bundang&bill=" in clip and "5,940,720원" in clip, clip[:100].replace("\n", " "))
+        ok("v4 청구서 공유 버튼 피드백", "복사됨" in vp.inner_text("#bill-share"))
+        vp.locator("#bill-copy").click()
+        vp.wait_for_timeout(150)
+        ok("v4 청구서 문구 복사", "지금수학학원" in vp.evaluate("navigator.clipboard.readText()"))
+        # 부산: 교습기간 항목 없음 → 월·1년 계산 불가 안내
+        vp.select_option("#bill-region", "busan")
+        vp.wait_for_function("() => document.querySelector('#bill-receipt').innerText.includes('부산광역시교육청')", timeout=5000)
+        bt3 = vp.inner_text("#bill-receipt")
+        ok("v4 청구서: 부산(교습기간 항목 없음) → 월·1년 계산 불가 + 시간당 단가 안내",
+           "환산 불가" in bt3 and "계산 불가" in bt3 and "원/시간" in bt3 and "부산광역시교육청" in bt3)
+
+        # 블라인드 퀴즈
+        vp.locator("#blind-quiz").scroll_into_view_if_needed()
+        vp.wait_for_timeout(150)
+        ok("v4 퀴즈: 처음에는 점수 공유 버튼 숨김", vp.locator("#quiz-share").is_hidden())
+        vp.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt[data-quiz-opt="a"]').click()
+        vp.wait_for_timeout(120)
+        ok("v4 퀴즈: 오답 클릭 → 오답 표시 + 정답 공개 + 해설",
+           vp.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt.is-wrong').count() == 1
+           and vp.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt.is-correct').count() == 1
+           and vp.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-reveal').is_visible()
+           and "정답 8곳" in vp.inner_text('#quiz-list .quiz-q[data-quiz-q="0"]'))
+        ok("v4 퀴즈: 오답 뒤 점수 표시(1문제 · 0개 맞힘) · 공유 버튼 표시",
+           "0개 맞힘" in vp.inner_text("#quiz-status") and vp.locator("#quiz-share").is_visible())
+        for i in range(1, 5):
+            ans = vp.get_attribute(f'#quiz-list .quiz-q[data-quiz-q="{i}"]', "data-answer")
+            vp.locator(f'#quiz-list .quiz-q[data-quiz-q="{i}"] .quiz-opt[data-quiz-opt="{ans}"]').click()
+        vp.wait_for_timeout(120)
+        ok("v4 퀴즈: 5문제 모두 풀면 점수 확정(4개 맞힘)", "5문제 중 4개 맞혔습니다" in vp.inner_text("#quiz-status"), vp.inner_text("#quiz-status"))
+        vp.screenshot(path=os.path.join(SHOTS, "desktop-07-quiz.png"))
+        vp.locator("#quiz-share").click()
+        vp.wait_for_timeout(150)
+        qclip = vp.evaluate("navigator.clipboard.readText()")
+        ok("v4 퀴즈 점수 공유: 문구 + #blind-quiz 링크", "블라인드 퀴즈" in qclip and "4개 맞혔습니다" in qclip and "#blind-quiz" in qclip)
+
+        # 상담 질문지: 체크 저장 · 복사 · 인쇄 시트
+        vp.locator("#consult-kit").scroll_into_view_if_needed()
+        vp.wait_for_timeout(150)
+        vp.locator('#consult-list [data-hc="0"]').check()
+        vp.wait_for_timeout(120)
+        ok("v4 질문지: 첫 항목 체크 → localStorage 저장", "true" in (vp.evaluate("localStorage.getItem('hagwon-first-checklist-v1')") or ""))
+        vp.locator("#consult-copy").click()
+        vp.wait_for_timeout(150)
+        cclip = vp.evaluate("navigator.clipboard.readText()")
+        ok("v4 질문지 복사: 8문항 + 출처", all(x in cclip for x in ("1. 교습비 외에", "8. 형제·다자녀", "출처: GenRank.com")))
+        vp.screenshot(path=os.path.join(SHOTS, "desktop-08-consult.png"))
+        vp.locator("#consult-print").click()
+        vp.wait_for_selector("#checklist-layer:not([hidden])")
+        vp.wait_for_timeout(150)
+        ok("v4 질문지 인쇄 시트 열림: 8문항 · 메모 3줄 · 인쇄 버튼",
+           vp.locator(".cl-list li").count() == 8 and vp.locator(".cl-memo-line").count() == 3 and vp.locator("#cl-print").is_visible())
+        vp.emulate_media(media="print")
+        pr = vp.evaluate("() => ({col: getComputedStyle(document.querySelector('.column')).display, layer: getComputedStyle(document.querySelector('#checklist-layer')).display, pos: getComputedStyle(document.querySelector('#checklist-sheet')).position})")
+        ok("v4 질문지 인쇄: 본문 숨김 · 질문지 시트만 A4로", pr["col"] == "none" and pr["layer"] == "block" and pr["pos"] == "static", str(pr))
+        vp.pdf(path=os.path.join(SHOTS, "checklist-print-preview.pdf"), format="A4", print_background=True)
+        vp.emulate_media(media="screen")
+        vp.keyboard.press("Escape")
+        vp.wait_for_selector("#checklist-layer", state="hidden")
+        ok("v4 질문지 시트 닫기(Escape) 후 본문 복귀", vp.evaluate("() => !document.body.classList.contains('checklist-open')") is True
+           and vp.locator("#consult-kit").is_visible())
+
+        # 검색 결과 바로가기
+        vp.evaluate("window.scrollTo(0, 0)")
+        vp.fill("#q", "해법")
+        vp.wait_for_timeout(400)
+        ok("v4 검색 결과 바로가기 칩: 검색어 입력 시 표시", vp.locator("#search-jump-row").is_visible())
+        ok("v4 검색 결과 바로가기 칩: 결과 개수 표시", "‘해법’ 검색 결과" in vp.inner_text("#search-jump") and "곳 보기" in vp.inner_text("#search-jump"), vp.inner_text("#search-jump"))
+        vp.locator("#search-jump").click()
+        vp.wait_for_timeout(250)
+        ok("v4 검색 바로가기 클릭 → 목록이 화면 안으로", vp.evaluate("() => { const r = document.querySelector('#list').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }"))
+
+        # 데이터 숫자 · 딥링크
+        vp.goto(base + "/?region=jeju&bill=" + find_ent(all_region_docs(), "jeju", "찬수학학원")["id"], wait_until="networkidle")
+        vp.wait_for_timeout(600)
+        ok("v4 청구서 딥링크(?region=jeju&bill=...) → 찬수학학원 영수증 · 지역 연동",
+           "찬수학학원" in vp.inner_text("#bill-receipt") and "3,360,000원" in vp.inner_text("#bill-receipt")
+           and vp.input_value("#bill-region") == "jeju")
+        ok("v4 데이터 숫자 섹션 표시(6.7배·359곳)", "6.7배" in vp.inner_text("#data-numbers") and "359곳" in vp.inner_text("#data-numbers"))
+        v4ctx.close()
+
+        # v4 모바일 390×844: 청구서·퀴즈·질문지 터치 타깃·가로 넘침 0·스크린샷
+        v4m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, locale="ko-KR")
+        vm = v4m.new_page()
+        attach_error_collectors(vm, "v4mobile")
+        vm.goto(base + "/", wait_until="networkidle")
+        vm.wait_for_selector("#list .entry")
+        ok("v4 모바일: 1년 청구서 1년 총액 3,120,000원 표시 · 가로 넘침 0",
+           "3,120,000원" in vm.inner_text("#bill-receipt")
+           and vm.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
+        vsize = vm.evaluate("""() => {
+            const h = (s) => document.querySelector(s).getBoundingClientRect().height;
+            const opts = Array.from(document.querySelectorAll('#quiz-list .quiz-q:first-child .quiz-opt')).map(b => b.getBoundingClientRect().height);
+            const cons = Array.from(document.querySelectorAll('#consult-list .consult-item')).map(b => b.getBoundingClientRect().height);
+            return { sel: h('#bill-region'), sel2: h('#bill-academy'), share: h('#bill-share'), copy: h('#bill-copy'), quizOpt: opts, consult: cons };
+        }""")
+        ok("v4 모바일 터치 타깃 ≥44px (청구서 선택·공유·퀴즈 보기·질문지 8줄)",
+           vsize["sel"] >= 44 and vsize["sel2"] >= 44 and vsize["share"] >= 44 and vsize["copy"] >= 44
+           and all(x >= 44 for x in vsize["quizOpt"]) and all(x >= 44 for x in vsize["consult"]), str(vsize)[:160])
+        vm.evaluate("document.documentElement.style.scrollBehavior='auto'; document.querySelector('#bill-sim').scrollIntoView({block:'start'}); window.scrollBy(0, -8);")
+        vm.wait_for_timeout(200)
+        vm.screenshot(path=os.path.join(SHOTS, "mobile-05-bill.png"))
+        vm.evaluate("document.querySelector('#blind-quiz').scrollIntoView({block:'start'}); window.scrollBy(0, -8);")
+        vm.wait_for_timeout(150)
+        vm.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt[data-quiz-opt="b"]').click()
+        vm.wait_for_timeout(150)
+        ok("v4 모바일 퀴즈 정답 클릭 → 초록 정답 표시 + 해설",
+           vm.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-opt.is-correct').count() == 1
+           and vm.locator('#quiz-list .quiz-q[data-quiz-q="0"] .quiz-reveal').is_visible())
+        ok("v4 모바일 퀴즈 점수 공유 버튼 ≥44px 표시", vm.locator("#quiz-share").is_visible()
+           and vm.evaluate("document.querySelector('#quiz-share').getBoundingClientRect().height") >= 44)
+        vm.screenshot(path=os.path.join(SHOTS, "mobile-06-quiz.png"))
+        vm.evaluate("document.querySelector('#consult-kit').scrollIntoView({block:'start'}); window.scrollBy(0, -8);")
+        vm.wait_for_timeout(150)
+        vm.screenshot(path=os.path.join(SHOTS, "mobile-07-consult.png"))
+        ok("v4 모바일: 청구서·퀴즈·질문지 섹션 가로 넘침 0",
+           vm.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
+        vm.locator("#consult-print").click()
+        vm.wait_for_selector("#checklist-layer:not([hidden])")
+        vm.wait_for_timeout(150)
+        ok("v4 모바일 인쇄 시트: 전체 폭 · 8문항",
+           abs(vm.evaluate("document.querySelector('#checklist-sheet').getBoundingClientRect().width") - 390) < 1
+           and vm.locator(".cl-list li").count() == 8)
+        vm.keyboard.press("Escape")
+        v4m.close()
+
         browser.close()
 
     srv.shutdown()
@@ -832,9 +1056,11 @@ def main():
         raise SystemExit(f"FAIL: {len(errors)} console/request errors")
     ok("콘솔 에러 0 · 페이지 예외 0 · 실패 요청 0")
 
-    print("[F] v3 스크린샷 파일")
+    print("[F] v3·v4 스크린샷 파일")
     for shot in ("desktop-01-home.png", "desktop-02-receipt.png", "desktop-03-compare.png", "desktop-04-quote.png", "desktop-05-atlas.png",
-                 "mobile-01-home.png", "mobile-02-quote.png", "mobile-03-receipt.png", "mobile-04-saved.png"):
+                 "desktop-06-bill.png", "desktop-07-quiz.png", "desktop-08-consult.png",
+                 "mobile-01-home.png", "mobile-02-quote.png", "mobile-03-receipt.png", "mobile-04-saved.png",
+                 "mobile-05-bill.png", "mobile-06-quiz.png", "mobile-07-consult.png", "checklist-print-preview.pdf"):
         p = os.path.join(SHOTS, shot)
         ok(f"스크린샷 파일 존재: {shot}", os.path.exists(p) and os.path.getsize(p) > 20000, f"{os.path.getsize(p) // 1024 if os.path.exists(p) else 0} KB")
 
