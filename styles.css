@@ -1402,3 +1402,50 @@ mark.amt { background: var(--marker); color: var(--ink); padding: 0 1px; }
   .bill-line { font-size: 12px; }
   .bill-line dt small { font-size: 11px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   v5 — 첫 화면(above the fold)을 1년 청구서 시뮬레이터로 / 결과→행동 CTA 3개
+   ═══════════════════════════════════════════════════════════════ */
+.hero-h1 { margin-top: 2px; }
+.hero-sub { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.hero-sub b { color: var(--ink); }
+.bill-hero { margin-top: 6px; padding-top: 8px; border-top: 2px solid var(--ink); }
+.bill-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.bill-badge { display: inline-block; padding: 0 5px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; line-height: 1.7; }
+.bill-hero > h2 { margin-top: 3px; }
+.bill-hero .bill-lede { margin-top: 6px; font-size: 12px; }
+.bill-doc-sub { margin-top: 1px; }
+.bill-src-link { text-decoration: underline; text-underline-offset: 2px; font-size: inherit; }
+.bill-links { margin-top: 4px; }
+.bill-links a { font-weight: 600; }
+.bill-cta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bill-cta .btn { min-height: 44px; flex: 1 1 150px; font-size: 13.5px; }
+.bill-cta .btn-primary { flex: 1 1 100%; font-size: 14px; }
+.bill-sub-actions { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 4px; }
+.bill-sub-actions .btn { min-height: 44px; font-size: 12px; padding: 0; }
+.src-links { margin-top: 4px; }
+.src-links a { font-weight: 600; }
+
+/* 상담 질문지 시트의 학원 맥락 블록 (v5: 청구서 → 상담 질문지 생성) */
+.cl-ctx { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--ink); background: var(--paper); }
+.cl-ctx-kicker { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.cl-ctx-name { margin-top: 2px; font-size: 15px; font-weight: 800; line-height: 1.35; }
+.cl-ctx-line { margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--ink); }
+@media print {
+  .cl-ctx { border: 1px solid #000; background: #fff; }
+}
+
+@media (max-width: 1023px) {
+  .masthead { padding: 10px 0 8px; }
+  .top-caption { padding: 10px 0 4px; }
+}
+@media (max-width: 480px) {
+  .hero-h1 { font-size: 21px; }
+  .hero-sub { font-size: 12px; margin-top: 4px; }
+  .bill-hero { margin-top: 8px; padding-top: 8px; }
+  .bill-hero .bill-picker { grid-template-columns: 104px minmax(0, 1fr); gap: 6px; }
+  .bill-line { padding: 3px 0; }
+  .bill-cta .btn { flex: 1 1 100%; }
+}
+
+#more-btn[hidden] { display: none; }

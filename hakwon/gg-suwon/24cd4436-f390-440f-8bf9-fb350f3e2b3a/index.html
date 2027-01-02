@@ -23,24 +23,65 @@
   
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"장안삼일사고등수학학원","url":"https://ahn1470.github.io/hagwon-first/hakwon/gg-suwon/24cd4436-f390-440f-8bf9-fb350f3e2b3a/","description":"장안삼일사고등수학학원(경기 수원시) 시간당 중앙값 12,152원/시간 · 월 교습비 중앙값 286,088원 · 공시 10개 반. AI 추천명 “장안삼일사고등수학학원” · 출처: GenRank.com 2026-12-27 주 · 경기도교육청 2026-09-30 기준.","address":{"@type":"PostalAddress","streetAddress":"경기도 수원시 장안구 대평로90번길 12-9 , 2층 전체 (정자동,서강프라자)","addressCountry":"KR"},"telephone":"031-268-1337","makesOffer":[{"@type":"Offer","name":"중3","price":380000,"priceCurrency":"KRW","description":"2,064분 · 1개월0일 · 시간당 11,046원"},{"@type":"Offer","name":"고등 정규1","price":418000,"priceCurrency":"KRW","description":"2,064분 · 1개월0일 · 시간당 12,151원"},{"@type":"Offer","name":"고등 정규2","price":428000,"priceCurrency":"KRW","description":"2,064분 · 1개월0일 · 시간당 12,442원"},{"@type":"Offer","name":"고등 정규3","price":438000,"priceCurrency":"KRW","description":"2,064분 · 1개월0일 · 시간당 12,733원"},{"@type":"Offer","name":"고등 여름 특강3","price":243000,"priceCurrency":"KRW","description":"1,440분 · 0개월28일 · 시간당 10,125원"},{"@type":"Offer","name":"고등 여름 특강2","price":245000,"priceCurrency":"KRW","description":"1,260분 · 1개월0일 · 시간당 11,667원"},{"@type":"Offer","name":"고등 정규 특강","price":160500,"priceCurrency":"KRW","description":"774분 · 1개월0일 · 시간당 12,442원"},{"@type":"Offer","name":"고등 여름 특강1","price":142000,"priceCurrency":"KRW","description":"720분 · 0개월14일 · 시간당 11,833원"},{"@type":"Offer","name":"수학 집중(중등)","price":79000,"priceCurrency":"KRW","description":"390분 · 1개월0일 · 시간당 12,154원"},{"@type":"Offer","name":"수학 집중(고등)","price":78000,"priceCurrency":"KRW","description":"360분 · 1개월0일 · 시간당 13,000원"}],"additionalProperty":[{"@type":"PropertyValue","name":"시간당 중앙값","value":"12,152원/시간","description":"공시 반 10개 기준"},{"@type":"PropertyValue","name":"공시 기준일","value":"2026-09-30","description":"경기도교육청"}]}</script>
   <link rel="stylesheet" href="../../../styles.css">
-  <style id="hf-v4-responsive">
-  /* v4 반응형 레이아웃 — 모바일 우선(390px) → 768px → 1024px(2단) → 1280px+ */
-  :root{--paper:#FBF9F4;--ink:#141414;--ink-2:#55524C;--rule:#D8D3C8;--marker:#FFE45C;--stamp:#C8362B;--ok:#1F6B3B}
+  <style id="hf-v5-responsive">
+  /* 학원비 먼저 v5 — 종이(#FBF9F4)·먹(#141414)·형광펜 1색(#FFE45C) 영수증 톤 디자인 토큰과 반응형
+     타이포: clamp() 유동 스케일(h1 21→27px · h2 18→23px) / 여백: 4·6·8·10·12·16·24px 리듬 / 터치 목표 ≥44px
+     레이아웃: 모바일 390px 1열 → 768px 2열 그리드 → 1024px+ 좌(본문 520px)·우(영수증 패널) 2단
+     첫 화면(above the fold): .hero-h1 → #bill-sim(1년 청구서 시뮬레이터: 지역·학원 선택 → 영수증 → CTA 3개)
+     접근성: :focus-visible 2px · prefers-reduced-motion · prefers-color-scheme 기본 종이 톤 · aria/role */
+  :root{--paper:#FBF9F4;--paper-raised:#FFFFFF;--desk:#EFEBE1;--ink:#141414;--ink-2:#55524C;--rule:#D8D3C8;--marker:#FFE45C;--stamp:#C8362B;--ok:#1F6B3B;--r:4px}
   html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
-  body{margin:0;background:#EFEBE1;color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:clamp(14px,0.875rem + 0.12vw,15px);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
-  h1{font-size:clamp(23px,1.35rem + 1.4vw,32px);line-height:1.3;font-weight:800;letter-spacing:-.02em}
-  h2{font-size:clamp(19px,1.2rem + .7vw,24px);line-height:1.35;font-weight:800;letter-spacing:-.01em}
+  body{margin:0;background:var(--desk);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:clamp(14px,0.875rem + 0.12vw,15px);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  h1{font-size:clamp(21px,1.2rem + 1.1vw,27px);line-height:1.3;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(18px,1.14rem + .55vw,23px);line-height:1.35;font-weight:800;letter-spacing:-.01em}
   .column{width:100%;max-width:560px;margin:0 auto;padding:0 20px 140px;background:var(--paper);border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+  .masthead{padding:10px 0 9px}
+  .top-caption{padding:10px 0 4px}
   button,.btn,.select,.input,.quiz-opt,.revisit-btn{touch-action:manipulation}
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  /* v5 첫 화면: h1 아래에 1년 청구서 시뮬레이터가 바로 나온다 (긴 통계는 아래로) */
+  #more-btn[hidden]{display:none}
+  .hero-h1{margin-top:2px}
+  .hero-sub{margin-top:4px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .hero-sub b{color:var(--ink)}
+  .bill-hero{margin-top:6px;padding-top:8px;border-top:2px solid var(--ink)}
+  .bill-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+  .bill-badge{display:inline-block;padding:0 5px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;line-height:1.7}
+  .bill-hero > h2{margin-top:2px;font-size:clamp(17px,1.05rem + .4vw,20px)}
+  .bill-picker{display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px}
+  .bill-pick{display:flex;flex-direction:column;min-width:0}
+  .bill-pick .quote-label{font-size:11.5px;line-height:1.35}
+  .bill-pick .select{width:100%;min-height:44px;font-size:14px;font-weight:700;border-bottom:1px solid var(--ink);background-color:var(--paper-raised)}
+  .bill-receipt{margin-top:6px}
+  .bill-doc{padding:10px 12px 12px;border:1px solid var(--ink);background:var(--paper-raised);box-shadow:3px 3px 0 var(--rule)}
+  .bill-doc-head{padding-bottom:3px;border-bottom:2px solid var(--ink)}
+  .bill-doc-kicker{font-size:11.5px;font-weight:800;color:var(--ink-2)}
+  .bill-doc-name{margin-top:2px;font-size:clamp(18px,1.15rem + .5vw,22px);font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .bill-doc-sub{margin-top:1px;font-size:11.5px}
+  .bill-lines{margin:2px 0 0}
+  .bill-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;border-top:1px dashed var(--rule);font-size:13px}
+  .bill-line dt{color:var(--ink-2);flex:0 1 auto;min-width:0}
+  .bill-line dt small{display:inline;margin-left:4px;font-size:11.5px;line-height:1.35}
+  .bill-line dd{margin:0;text-align:right;font-weight:700;white-space:normal}
+  .bill-line-total{border-top:1px solid var(--ink);padding-top:5px}
+  .bill-line-total dt{color:var(--ink)!important;font-weight:800}
+  .bill-line-total dd{font-size:clamp(21px,1.3rem + .7vw,27px);font-weight:800;background:var(--marker);padding:0 4px;line-height:1.25}
+  .bill-line-ai dd{font-weight:800}
+  .bill-verdict{margin-top:3px;padding:4px 8px;background:#FFF7D1;border-left:3px solid var(--ink);font-size:12.5px;line-height:1.5;font-weight:600}
+  .bill-quote{margin-top:4px;font-size:11.5px}
+  .bill-links{margin-top:4px;font-size:11.5px}
+  .bill-source{margin-top:4px;font-size:11px;line-height:1.45}
+  .bill-receipt-link{margin-top:6px;min-height:44px;width:100%;font-size:12.5px}
+  .bill-cta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+  .bill-cta .btn{min-height:44px;flex:1 1 150px;font-size:13.5px}
+  .bill-cta .btn-primary{flex:1 1 100%;font-size:14px}
+  .bill-sub-actions{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:4px}
+  .bill-sub-actions .btn{min-height:44px;font-size:12px;padding:0}
+  .bill-note{margin-top:6px;font-size:11px}
+  .bill-hero .bill-lede{margin-top:6px;font-size:12px}
+  .bill-hero .v4-jump a{min-height:36px}
   .revisit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .revisit-btn{min-height:54px}
-  .bill-picker{display:grid;grid-template-columns:1fr;gap:6px}
-  .bill-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px dashed var(--rule);font-size:13px}
-  .bill-line dt{color:var(--ink-2);flex:0 1 auto;min-width:0}
-  .bill-line dt small{display:block;font-size:11.5px;line-height:1.4}
-  .bill-line dd{margin:0;text-align:right;font-weight:700;white-space:normal}
-  .bill-line-total dd{font-size:clamp(20px,1.25rem + .6vw,26px);font-weight:800;background:var(--marker);padding:0 4px}
-  .bill-line-ai dd{align-self:flex-start}
   .quiz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
   .quiz-opt{min-height:44px;padding:8px 10px;border:1px solid var(--ink);border-radius:4px;background:#fff;font-size:13px;font-weight:700;text-align:left}
   .consult-list{display:grid;grid-template-columns:1fr;gap:2px}
@@ -48,10 +89,10 @@
   .data-facts{display:grid;grid-template-columns:1fr;gap:8px}
   .data-fact{padding:8px 10px;border:1px solid var(--rule);background:#fff}
   .consult-actions,.bill-actions{display:flex;flex-wrap:wrap;gap:6px}
-  .consult-actions .btn,.bill-actions .btn{min-height:44px;flex:1 1 150px}
-  .consult-actions .btn,.bill-actions .btn{min-height:44px;flex:1 1 150px}
+  .consult-actions .btn{min-height:44px;flex:1 1 150px}
   @media (min-width:768px){
-    .bill-picker{grid-template-columns:220px 1fr;align-items:end}
+    .bill-picker{grid-template-columns:180px minmax(0,1fr);align-items:end}
+    .bill-cta .btn-secondary{flex:1 1 130px}
     .quiz-opts{grid-template-columns:repeat(4,minmax(0,1fr))}
     .consult-list{grid-template-columns:1fr 1fr;column-gap:16px}
     .data-facts{grid-template-columns:1fr 1fr}
@@ -61,16 +102,20 @@
     .column{max-width:none;margin:0;padding:0 28px 80px;min-height:100vh}
   }
   @media (max-width:1023px){
-    .masthead{padding:12px 0 8px}
-    h1{font-size:clamp(22px,1.3rem + .9vw,26px)}
+    .masthead{padding:10px 0 8px}
+    .top-caption{padding:10px 0 4px}
     .desktop-only{display:none}
     .mobile-only{display:block}
   }
   @media (max-width:480px){
-    .bill-line{flex-wrap:wrap;gap:2px 10px}
+    .hero-h1{font-size:21px}
+    .hero-sub{font-size:12px;margin-top:4px}
+    .bill-hero{margin-top:6px;padding-top:8px}
+    .bill-hero .bill-picker{grid-template-columns:104px minmax(0,1fr);gap:6px}
+    .bill-line{flex-wrap:wrap;gap:1px 10px;padding:3px 0}
     .bill-line dd{margin-left:auto}
     .quiz-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .consult-actions .btn,.bill-actions .btn{flex:1 1 100%}
+    .bill-cta .btn{flex:1 1 100%}
   }
   @media (max-width:350px){
     .revisit-grid{gap:4px}
@@ -93,8 +138,9 @@
 <h1>장안삼일사고등수학학원</h1>
 <p class="lede">AI 추천명 “장안삼일사고등수학학원”의 시도교육청 공시 교습비 영수증입니다.</p>
 <p><span class="tag ok">공시 일치</span> <span class="caption">이름 일치도 100 · 이름 완전 일치</span></p>
+<p class="caption src-links">AI 추천 근거: <a href="https://www.genrank.com/ko-kr/e/장안삼일사고등수학학원-gg-suwon" target="_blank" rel="noopener">GenRank.com 학원 원문 ↗</a> · <a href="https://www.genrank.com/ko-kr/q/services-education-math--gg-suwon" target="_blank" rel="noopener">질문 “수원 수학학원 추천해 줘” 원문 ↗</a> · 측정 주 2026-12-27 · 출처: GenRank.com</p>
 <p class="addr">경기도 수원시 장안구 대평로90번길 12-9 , 2층 전체 (정자동,서강프라자)<br><span class="tel">전화 031-268-1337</span> · 학원</p>
-<div class="section-rule summary"><div class="sum-line main"><span class="k">시간당 단가<small>반별 중앙값</small></span><span class="v num">12,152원/시간<small>10개 반 기준</small></span></div><div class="sum-line"><span class="k">시간당 최저 ~ 최고</span><span class="v num">10,125 ~ 13,000원</span></div><div class="sum-line"><span class="k">월 교습비 중앙값<small>10개 반 환산 — 1개월 미만 과정 2개 반 포함(일수 ÷ 30.4로 환산)</small></span><span class="v num">286,088원</span></div><div class="sum-line"><span class="k">공시 반 수</span><span class="v num">10개 반</span></div><div class="sum-line"><span class="k">기타경비 있는 반</span><span class="v num">0개 반</span></div><div class="sum-line"><span class="k">총교습비 중앙값</span><span class="v num">244,000원</span></div></div>
+<div class="section-rule summary"><div class="sum-line main"><span class="k">시간당 단가<small>반별 중앙값</small></span><span class="v num">12,152원/시간<small>10개 반 기준</small></span></div><div class="sum-line"><span class="k">시간당 최저 ~ 최고</span><span class="v num">10,125 ~ 13,000원</span></div><div class="sum-line"><span class="k">월 교습비 중앙값<small>10개 반 환산 — 1개월 미만 과정 2개 반 포함(일수 ÷ 30.4로 환산)</small></span><span class="v num">286,088원</span></div><div class="sum-line"><span class="k">1년 환산(12개월)<small>월 중앙값 × 12</small></span><span class="v num">3,433,056원</span></div><div class="sum-line"><span class="k">공시 반 수</span><span class="v num">10개 반</span></div><div class="sum-line"><span class="k">기타경비 있는 반</span><span class="v num">0개 반</span></div><div class="sum-line"><span class="k">총교습비 중앙값</span><span class="v num">244,000원</span></div></div>
 <section class="quote-section quote-static" id="quote-check" aria-labelledby="quote-static-title"><p class="caption">상담 견적 즉석 검증기 · 이 학원 공시 기준</p><h2 class="quote-h2" id="quote-static-title">학원에서 들은 월 금액, 공시와 바로 대조</h2><div class="quote-widget" data-quote-widget data-target="{&quot;name&quot;: &quot;장안삼일사고등수학학원&quot;, &quot;regionName&quot;: &quot;경기 수원시&quot;, &quot;authority&quot;: &quot;경기도교육청&quot;, &quot;asOf&quot;: &quot;2026-09-30&quot;, &quot;week&quot;: &quot;2026-12-27&quot;, &quot;monthlyMedian&quot;: 286088, &quot;monthlyN&quot;: 10, &quot;monthlyBasis&quot;: null, &quot;hourlyMedian&quot;: 12152, &quot;hourlyN&quot;: 10, &quot;hourlyMin&quot;: 10125, &quot;hourlyMax&quot;: 13000, &quot;rowCount&quot;: 10, &quot;extraRows&quot;: 0, &quot;extraMax&quot;: null, &quot;baselineMonthly&quot;: 250000, &quot;baselineMonthlyN&quot;: 17902, &quot;baselineHourly&quot;: 11163, &quot;baselineLabel&quot;: &quot;수원시 학원 보습 과정&quot;, &quot;note&quot;: &quot;&quot;}"><p class="quote-target" data-quote-target-line><span class="qt-k">대조 기준</span> <b>장안삼일사고등수학학원</b> · 공시 월 교습비 중앙값 <b class="num">286,088원</b>(10개 반 환산) · 시간당 중앙값 <b class="num">12,152원/시간</b> <span class="caption">(최저 10,125 ~ 최고 13,000원 · 10개 반)</span> · <span class="caption">경기도교육청 2026-09-30 기준 · 출처: GenRank.com 2026-12-27 주</span></p><form class="quote-form" data-quote-form novalidate><label class="quote-field quote-field-amount"><span class="quote-label">월 금액 <b>(원)</b></span><input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 450000" data-quote-amount></label><div class="quote-row"><label class="quote-field"><span class="quote-label">주당 수업 시간 <b>(분 · 선택)</b></span><input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="주 2회 90분 → 180" data-quote-minutes></label><label class="quote-field"><span class="quote-label">주당 회차 <b>(회 · 선택)</b></span><input class="input quote-input" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 2" data-quote-times></label></div><button type="submit" class="btn btn-primary quote-submit" data-quote-submit>공시와 대조하기</button></form><div class="quote-result" data-quote-result aria-live="polite"><p class="caption quote-hint">월 금액을 입력하고 ‘공시와 대조하기’를 누르면 <b>차이(원·%)</b> · <b>도장 판정</b> · <b>전화할 때 그대로 읽는 확인 질문 3줄</b>이 바로 나옵니다. 계산은 이 브라우저에서만 하며 어디에도 보내지 않습니다.</p></div><p class="caption quote-note">참고: 공시 금액은 순수 교습비 기준이며 교재비·차량비 등 기타경비는 별도일 수 있습니다. 이 도장 판정은 상담 전에 물어볼 것을 정리해 주는 참고값이며, 학원의 실제 견적을 확정하지 않습니다. 입력값은 이 브라우저 안에서만 계산하며 어디에도 저장·전송되지 않습니다.</p></div></section>
 <div class="section-rule"><p class="section-title">공시 반 내역</p><table class="courses"><thead><tr><th scope="col">과목(반)</th><th scope="col" class="r">시간</th><th scope="col" class="r">교습비</th><th scope="col" class="r">기타경비</th><th scope="col" class="r">시간당</th></tr></thead><tbody><tr><td><span class="subj">중3</span><span class="proc">보습 · 보통교과</span></td><td class="r num">2,064분<span class="per">1개월0일</span></td><td class="r num">380,000원</td><td class="r num">—</td><td class="r num hourly-cell">11,046원</td></tr><tr><td><span class="subj">고등 정규1</span><span class="proc">보습 · 보통교과</span></td><td class="r num">2,064분<span class="per">1개월0일</span></td><td class="r num">418,000원</td><td class="r num">—</td><td class="r num hourly-cell">12,151원</td></tr><tr><td><span class="subj">고등 정규2</span><span class="proc">보습 · 보통교과</span></td><td class="r num">2,064분<span class="per">1개월0일</span></td><td class="r num">428,000원</td><td class="r num">—</td><td class="r num hourly-cell">12,442원</td></tr><tr><td><span class="subj">고등 정규3</span><span class="proc">보습 · 보통교과</span></td><td class="r num">2,064분<span class="per">1개월0일</span></td><td class="r num">438,000원</td><td class="r num">—</td><td class="r num hourly-cell">12,733원</td></tr><tr><td><span class="subj">고등 여름 특강3</span><span class="proc">보습 · 보통교과</span></td><td class="r num">1,440분<span class="per">0개월28일 <b class="flag">1개월 미만</b></span></td><td class="r num">243,000원</td><td class="r num">—</td><td class="r num hourly-cell">10,125원</td></tr><tr><td><span class="subj">고등 여름 특강2</span><span class="proc">보습 · 보통교과</span></td><td class="r num">1,260분<span class="per">1개월0일</span></td><td class="r num">245,000원</td><td class="r num">—</td><td class="r num hourly-cell">11,667원</td></tr><tr><td><span class="subj">고등 정규 특강</span><span class="proc">보습 · 보통교과</span></td><td class="r num">774분<span class="per">1개월0일</span></td><td class="r num">160,500원</td><td class="r num">—</td><td class="r num hourly-cell">12,442원</td></tr><tr><td><span class="subj">고등 여름 특강1</span><span class="proc">보습 · 보통교과</span></td><td class="r num">720분<span class="per">0개월14일 <b class="flag">1개월 미만</b></span></td><td class="r num">142,000원</td><td class="r num">—</td><td class="r num hourly-cell">11,833원</td></tr><tr><td><span class="subj">수학 집중(중등)</span><span class="proc">보습 · 보통교과</span></td><td class="r num">390분<span class="per">1개월0일</span></td><td class="r num">79,000원</td><td class="r num">—</td><td class="r num hourly-cell">12,154원</td></tr><tr><td><span class="subj">수학 집중(고등)</span><span class="proc">보습 · 보통교과</span></td><td class="r num">360분<span class="per">1개월0일</span></td><td class="r num">78,000원</td><td class="r num">—</td><td class="r num hourly-cell">13,000원</td></tr></tbody></table><p class="caption">공시 반 10개 전체 · 교습시간(분) 긴 순.</p></div>
 <div class="section-rule"><p class="section-title">AI 6개 모델 언급 (4주 · 이번 주)</p><ul class="plain-list"><li><b>Claude Haiku 5.5</b> — 이번 주 답변 4순위 언급 · 4주 2/4회</li><li><b>Gemini 3.5 Flash-Lite</b> — 언급 없음 · 4주 0/4회</li><li><b>GPT-6 Luna</b> — 이번 주 답변 없음(4주 집계에만) · 4주 1/4회</li><li><b>Google AI Overviews</b> — 언급 없음 · 4주 0/4회</li><li><b>Naver AI Tab</b> — 언급 없음 · 4주 0/4회</li><li><b>Naver AI Briefing</b> — 언급 없음 · 4주 0/4회</li></ul><p class="caption">측정 주 2026-12-27 · 4주 2026-12-06~2026-12-27 · 출처: GenRank.com</p></div>
